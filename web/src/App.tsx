@@ -8,7 +8,9 @@ import { SettingsPanel } from './components/SettingsPanel';
 import {
   compile,
   fetchChapters,
+  fetchConfig,
   fetchProjects,
+  saveConfig,
   type ChapterTarget,
   type CompileMode,
   type CompileTarget,
@@ -61,6 +63,15 @@ export function App() {
 
   // --- M5: theme settings slide-over ---------------------------------------
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // --- M6: per-project auto-recompile toggle --------------------------------
+  // { [projectId]: boolean }, fetched once from GET /api/config on mount and
+  // kept in sync locally on every toggle (optimistic, same pattern
+  // handleCompile uses for `compiling`). Persisted via PUT /api/config
+  // { autoRecompile: {...} } -- the server merges this over the persisted
+  // `theme` slice rather than replacing the whole file (see NOTES-M5.md's
+  // warning this was carrying forward, now resolved in routes/config.js).
+  const [autoRecompileMap, setAutoRecompileMap] = useState<Record<string, boolean>>({});
 
   // --- M4: SyncTeX state ---------------------------------------------------
   // Live editor cursor, lifted from EditorPane via onCursorChange — the
@@ -134,6 +145,15 @@ export function App() {
       });
   }, []);
 
+  // M6: load the persisted auto-recompile map once on mount. If the server
+  // is unreachable, everything just stays off (fail-closed default, matches
+  // "OFF by default").
+  useEffect(() => {
+    fetchConfig()
+      .then((cfg) => setAutoRecompileMap(cfg.autoRecompile ?? {}))
+      .catch(() => {});
+  }, []);
+
   // Reset per-project UI/compile state whenever the selected project
   // changes, and (re-)default mainFile from that project's summary.
   useEffect(() => {
@@ -201,6 +221,38 @@ export function App() {
   const handleProjectChange = useCallback((id: string) => {
     setProject(id);
   }, []);
+
+  // M6: FileTree calls this after "New project", a zip upload (which
+  // creates a project), or a plain-file upload (project list itself doesn't
+  // change then, but re-fetching is harmless/cheap). When a new project id
+  // is given, switch to it -- the [project, projects] effect above already
+  // handles resetting activeFile/compile state and re-defaulting mainFile.
+  const handleProjectsChanged = useCallback((newProjectId?: string) => {
+    fetchProjects()
+      .then((list) => {
+        setProjects(list);
+        if (newProjectId) setProject(newProjectId);
+      })
+      .catch(() => {
+        // FileTree already toasted the underlying error if this was
+        // triggered by a failed create/upload; a failed re-list here just
+        // means the tree/switcher show slightly stale data until next load.
+      });
+  }, []);
+
+  // M6: per-project auto-recompile toggle, optimistic update + debounce-free
+  // PUT (this is a discrete on/off click, not a continuously-dragged
+  // control like the theme color pickers, so no debounce is needed).
+  const handleToggleAutoRecompile = useCallback(() => {
+    if (!project) return;
+    setAutoRecompileMap((prev) => {
+      const next = { ...prev, [project]: !prev[project] };
+      saveConfig({ autoRecompile: next }).catch(() => {
+        showToast('Failed to save auto-recompile setting.');
+      });
+      return next;
+    });
+  }, [project, showToast]);
 
   const handleCompile = useCallback(
     (target: CompileTarget, path?: string) => {
@@ -321,6 +373,8 @@ export function App() {
     return diagnostics.some((d) => /undefined/i.test(d.message));
   }, [lastCompileTarget, diagnostics]);
 
+  const autoRecompileEnabled = !!(project && autoRecompileMap[project]);
+
   return (
     <div className="lt-app">
       <Toolbar
@@ -340,6 +394,8 @@ export function App() {
         canForwardSync={!!activeFile && activeFile.toLowerCase().endsWith('.tex')}
         onForwardSync={handleForwardSync}
         onOpenSettings={() => setSettingsOpen(true)}
+        autoRecompileEnabled={autoRecompileEnabled}
+        onToggleAutoRecompile={handleToggleAutoRecompile}
       />
       <div className="lt-body">
         <FileTree
@@ -348,6 +404,8 @@ export function App() {
           activeFile={activeFile}
           onProjectChange={handleProjectChange}
           onFileSelect={setActiveFile}
+          onProjectsChanged={handleProjectsChanged}
+          onToast={showToast}
         />
         <EditorPane
           project={project}

@@ -2,6 +2,17 @@
 // (c:\Users\alexm\localtex\localtex.config.json), gitignored. Holds theming
 // state (plan section 10/12, M5): { theme: { preset, accent, overrides } }.
 //
+// M6 (plan section 11/12) adds a second, independent top-level sibling key:
+// `autoRecompile: { [projectId]: boolean }` — the per-project auto-recompile
+// toggle. PUT now MERGES at the top-level-key granularity: a body containing
+// only `{ theme }` (what ThemeProvider.tsx already sends) leaves any
+// persisted `autoRecompile` untouched, and a body containing only
+// `{ autoRecompile }` (the Toolbar's new toggle) leaves `theme` untouched.
+// This is the exact extension NOTES-M5.md flagged as required — the old
+// sanitizeConfig reconstructed a fresh `{ theme }` object from whatever the
+// PUT body contained and would have silently dropped any other top-level
+// key on every write.
+//
 // Written atomically (write to a tmp file in the same directory, then
 // rename over the target) so a crash mid-write never leaves a truncated/
 // corrupt config.json — the rename is effectively atomic on both NTFS and
@@ -16,6 +27,7 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT_DIR } from '../lib/workspace.js';
+import { reconcileAutoRecompile } from '../lib/autoRecompile.js';
 
 export const CONFIG_PATH = path.join(ROOT_DIR, 'localtex.config.json');
 
@@ -32,6 +44,7 @@ const PRESET_IDS = ['light', 'dark', 'sepia', 'solarized-light', 'solarized-dark
 
 export const DEFAULT_CONFIG = Object.freeze({
   theme: Object.freeze({ preset: 'dark', accent: null, overrides: Object.freeze({}) }),
+  autoRecompile: Object.freeze({}),
 });
 
 // A color value as stored in accent/overrides. The only producer today is
@@ -43,33 +56,79 @@ function isValidColorValue(v) {
   return typeof v === 'string' && v.length > 0 && v.length <= 64 && !/[<>{};]/.test(v);
 }
 
-/** Validates and normalizes a candidate config body into the canonical
- * { theme: { preset, accent, overrides } } shape, or returns null if the
- * shape is invalid in any way. Never throws. */
-function sanitizeConfig(input) {
-  const theme = input && typeof input === 'object' ? input.theme : null;
-  if (!theme || typeof theme !== 'object' || Array.isArray(theme)) return null;
-
-  if (typeof theme.preset !== 'string' || !PRESET_IDS.includes(theme.preset)) return null;
-  const preset = theme.preset;
+/** Validates and normalizes a candidate `theme` object into
+ * { preset, accent, overrides }, or returns null if invalid in any way. */
+function sanitizeThemeInput(themeInput) {
+  if (!themeInput || typeof themeInput !== 'object' || Array.isArray(themeInput)) return null;
+  if (typeof themeInput.preset !== 'string' || !PRESET_IDS.includes(themeInput.preset)) return null;
+  const preset = themeInput.preset;
 
   let accent = null;
-  if (theme.accent !== null && theme.accent !== undefined) {
-    if (!isValidColorValue(theme.accent)) return null;
-    accent = theme.accent;
+  if (themeInput.accent !== null && themeInput.accent !== undefined) {
+    if (!isValidColorValue(themeInput.accent)) return null;
+    accent = themeInput.accent;
   }
 
   const overrides = {};
-  if (theme.overrides !== undefined && theme.overrides !== null) {
-    if (typeof theme.overrides !== 'object' || Array.isArray(theme.overrides)) return null;
-    for (const [key, value] of Object.entries(theme.overrides)) {
+  if (themeInput.overrides !== undefined && themeInput.overrides !== null) {
+    if (typeof themeInput.overrides !== 'object' || Array.isArray(themeInput.overrides)) return null;
+    for (const [key, value] of Object.entries(themeInput.overrides)) {
       if (!TOKEN_KEYS.includes(key)) return null;
       if (!isValidColorValue(value)) return null;
       overrides[key] = value;
     }
   }
 
-  return { theme: { preset, accent, overrides } };
+  return { preset, accent, overrides };
+}
+
+// A project id as used as an autoRecompile map key — same shape workspace
+// project ids already take (see routes/projects.js's sanitizeProjectName
+// output): non-empty, no path separators, no '..'. Deliberately does NOT
+// require the project to currently exist on disk — a stale toggle for a
+// since-deleted project is inert (lib/autoRecompile.js's startWatching()
+// skips watching a missing directory), not harmful, so there's no need to
+// reject it here.
+function isValidProjectIdKey(key) {
+  return typeof key === 'string' && key.length > 0 && !/[\\/]/.test(key) && !key.includes('..');
+}
+
+/** Validates and normalizes a candidate `autoRecompile` object into a
+ * { [projectId]: boolean } map, or returns null if invalid in any way. */
+function sanitizeAutoRecompileInput(input) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) return null;
+  const result = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!isValidProjectIdKey(key)) return null;
+    if (typeof value !== 'boolean') return null;
+    result[key] = value;
+  }
+  return result;
+}
+
+/** Merges a candidate PUT body over `existing` (the currently-persisted,
+ * already-sanitized config): each top-level key present in `input` is
+ * independently validated and replaces its slice; any top-level key NOT
+ * present in `input` is carried forward unchanged from `existing`. Returns
+ * null if a key that IS present fails validation — an invalid `theme` fails
+ * the whole PUT even if `autoRecompile` in the same body was fine, so a
+ * caller never ends up with a half-applied write. */
+function sanitizeConfig(input, existing) {
+  const base = existing ?? DEFAULT_CONFIG;
+  const result = { theme: base.theme, autoRecompile: base.autoRecompile };
+  if (!input || typeof input !== 'object') return result;
+
+  if (Object.prototype.hasOwnProperty.call(input, 'theme')) {
+    const theme = sanitizeThemeInput(input.theme);
+    if (!theme) return null;
+    result.theme = theme;
+  }
+  if (Object.prototype.hasOwnProperty.call(input, 'autoRecompile')) {
+    const autoRecompile = sanitizeAutoRecompileInput(input.autoRecompile);
+    if (!autoRecompile) return null;
+    result.autoRecompile = autoRecompile;
+  }
+  return result;
 }
 
 async function writeConfigAtomic(config) {
@@ -83,12 +142,13 @@ async function writeConfigAtomic(config) {
 }
 
 /** Reads localtex.config.json, creating it with DEFAULT_CONFIG if it
- * doesn't exist yet. If the file exists but is malformed/fails validation,
- * the defaults are returned for this request WITHOUT touching the file on
- * disk (so a hand-edited-but-broken config isn't silently clobbered — only
- * the "file is genuinely missing" case per plan section 12/M5 gets an
- * on-disk write here). */
-async function readConfig() {
+ * doesn't exist yet. If the file exists but is malformed/fails validation
+ * (in EITHER top-level key — a full-document validation, since there's
+ * nothing to merge against on a read), DEFAULT_CONFIG is returned for this
+ * request WITHOUT touching the file on disk (so a hand-edited-but-broken
+ * config isn't silently clobbered — only the "file is genuinely missing"
+ * case gets an on-disk write here). */
+export async function readConfig() {
   let raw;
   try {
     raw = await fsp.readFile(CONFIG_PATH, 'utf8');
@@ -106,8 +166,16 @@ async function readConfig() {
   } catch {
     return DEFAULT_CONFIG;
   }
-  const sanitized = sanitizeConfig(parsed);
-  return sanitized ?? DEFAULT_CONFIG;
+
+  const hasTheme = parsed && typeof parsed === 'object' && 'theme' in parsed;
+  const hasAutoRecompile = parsed && typeof parsed === 'object' && 'autoRecompile' in parsed;
+  const theme = hasTheme ? sanitizeThemeInput(parsed.theme) : DEFAULT_CONFIG.theme;
+  const autoRecompile = hasAutoRecompile
+    ? sanitizeAutoRecompileInput(parsed.autoRecompile)
+    : DEFAULT_CONFIG.autoRecompile;
+
+  if (theme === null || autoRecompile === null) return DEFAULT_CONFIG;
+  return { theme, autoRecompile };
 }
 
 export default async function configRoutes(fastify) {
@@ -121,7 +189,16 @@ export default async function configRoutes(fastify) {
   });
 
   fastify.put('/api/config', async (request, reply) => {
-    const sanitized = sanitizeConfig(request.body);
+    let existing;
+    try {
+      existing = await readConfig();
+    } catch (err) {
+      request.log.error(err);
+      reply.code(500).send({ ok: false, error: 'config_read_failed' });
+      return;
+    }
+
+    const sanitized = sanitizeConfig(request.body, existing);
     if (!sanitized) {
       reply.code(400).send({ ok: false, error: 'invalid_config' });
       return;
@@ -133,6 +210,13 @@ export default async function configRoutes(fastify) {
       reply.code(500).send({ ok: false, error: 'config_write_failed' });
       return;
     }
+
+    // React to the new autoRecompile map: start/stop chokidar watchers so
+    // the toggle takes effect immediately, without a server restart.
+    reconcileAutoRecompile(sanitized.autoRecompile).catch((err) => {
+      request.log.error(err);
+    });
+
     return sanitized;
   });
 }

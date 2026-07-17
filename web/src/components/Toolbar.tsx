@@ -45,6 +45,11 @@ export interface ToolbarProps {
   onForwardSync: () => void;
   /** Opens the theme settings slide-over (M5). */
   onOpenSettings: () => void;
+  /** M6: per-project auto-recompile toggle (plan section 11/12), OFF by
+   * default. When on, the server watches this project's tree and replays
+   * the last compile target ~1.5s after a file change. */
+  autoRecompileEnabled: boolean;
+  onToggleAutoRecompile: () => void;
 }
 
 export function Toolbar({
@@ -64,6 +69,8 @@ export function Toolbar({
   canForwardSync,
   onForwardSync,
   onOpenSettings,
+  autoRecompileEnabled,
+  onToggleAutoRecompile,
 }: ToolbarProps) {
   const [mainCandidates, setMainCandidates] = useState<string[]>([]);
 
@@ -195,6 +202,19 @@ export function Toolbar({
             <span className="lt-spinner" /> Compiling…
           </span>
         ) : null}
+
+        <label
+          className="lt-toolbar__autorecompile"
+          title="Watch this project and recompile automatically ~1.5s after a file change (off by default)"
+        >
+          <input
+            type="checkbox"
+            checked={autoRecompileEnabled}
+            disabled={!project}
+            onChange={onToggleAutoRecompile}
+          />
+          Auto-recompile
+        </label>
 
         <div className="lt-toolbar__spacer" />
         <button className="lt-btn" type="button" onClick={onOpenSettings} title="Theme settings">

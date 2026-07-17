@@ -14,12 +14,15 @@ import fastifyWebsocket from '@fastify/websocket';
 import fastifyMultipart from '@fastify/multipart';
 import { ensureWorkspaceSeeded } from './lib/workspace.js';
 import { registerClient } from './lib/wsHub.js';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_FILES } from './lib/uploadLimits.js';
+import { reconcileAutoRecompile } from './lib/autoRecompile.js';
 import projectsRoutes from './routes/projects.js';
 import filesRoutes from './routes/files.js';
+import uploadRoutes from './routes/upload.js';
 import compileRoutes from './routes/compile.js';
 import chaptersRoutes from './routes/chapters.js';
 import synctexRoutes from './routes/synctex.js';
-import configRoutes from './routes/config.js';
+import configRoutes, { readConfig } from './routes/config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,14 +40,31 @@ const app = Fastify({
   logger: true,
 });
 
-await app.register(fastifyMultipart);
+await app.register(fastifyMultipart, {
+  limits: {
+    fileSize: MAX_UPLOAD_BYTES, // per multipart part (plan section 12: 200MB total cap)
+    files: MAX_UPLOAD_FILES,
+  },
+});
 await app.register(fastifyWebsocket);
 await app.register(projectsRoutes);
 await app.register(filesRoutes);
+await app.register(uploadRoutes);
 await app.register(compileRoutes);
 await app.register(chaptersRoutes);
 await app.register(synctexRoutes);
 await app.register(configRoutes);
+
+// M6: start watching every project whose autoRecompile toggle is already
+// persisted as `true` (e.g. across a server restart) so the setting doesn't
+// silently go inert until the next PUT /api/config. Never fatal — a watcher
+// failing to start shouldn't stop the app from serving.
+try {
+  const initialConfig = await readConfig();
+  await reconcileAutoRecompile(initialConfig.autoRecompile);
+} catch (err) {
+  app.log.error(err);
+}
 
 // Static SPA assets. wildcard: false because we add our own SPA-fallback
 // route below (so client-side routes don't 404 on refresh).

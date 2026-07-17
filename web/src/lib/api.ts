@@ -115,6 +115,64 @@ export function saveFile(
   );
 }
 
+// --- M6: upload + new project/file -----------------------------------------
+
+/** POST /api/projects -- create an empty project (sanitized name, 409 if a
+ * project with that id already exists) seeded with a starter main.tex. */
+export function createProject(name: string): Promise<ProjectSummary> {
+  return jsonFetch<ProjectSummary>('/api/projects', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+}
+
+export interface UploadFilesResult {
+  ok: true;
+  kind: 'files';
+  project: string;
+  dir: string;
+  files: string[];
+  rejected: string[];
+}
+
+export interface UploadZipResult {
+  ok: true;
+  kind: 'zip';
+  project: { id: string; name: string; mainFile: string | null };
+  files: string[];
+  rejected: string[];
+}
+
+export type UploadResult = UploadFilesResult | UploadZipResult;
+
+/**
+ * POST /api/upload?project=&dir= -- multipart upload. If `files` contains a
+ * .zip, the server routes the WHOLE request through the zip-import flow
+ * (unpacked into a brand-new project; `project`/`dir` are ignored for that
+ * request) regardless of what else was selected alongside it — callers
+ * should only ever pass a single zip, never mix it with other files (see
+ * FileTree.tsx's handleFiles, which enforces this before calling here).
+ * Non-zip files land in `project`'s tree at `dir/` (default project root).
+ */
+export function uploadFiles(
+  project: string | null,
+  files: File[],
+  dir = '',
+): Promise<UploadResult> {
+  const formData = new FormData();
+  for (const file of files) formData.append('files', file, file.name);
+
+  const params = new URLSearchParams();
+  if (project) params.set('project', project);
+  if (dir) params.set('dir', dir);
+
+  return jsonFetch<UploadResult>(`/api/upload?${params.toString()}`, {
+    method: 'POST',
+    body: formData,
+  });
+}
+
 export function compile(req: CompileRequest): Promise<CompileResult> {
   return jsonFetch<CompileResult>('/api/compile', {
     method: 'POST',
@@ -161,13 +219,21 @@ export interface ThemeConfigDTO {
 
 export interface AppConfig {
   theme: ThemeConfigDTO;
+  /** M6: per-project auto-recompile toggle, keyed by project id. Off
+   * (absent/false) by default. */
+  autoRecompile: Record<string, boolean>;
 }
 
 export function fetchConfig(): Promise<AppConfig> {
   return jsonFetch<AppConfig>('/api/config');
 }
 
-export function saveConfig(config: AppConfig): Promise<AppConfig> {
+/** PUT /api/config -- the server MERGES at the top-level-key granularity
+ * (server/src/routes/config.js's sanitizeConfig), so callers only need to
+ * send the slice they own: ThemeProvider sends `{ theme }`, the
+ * auto-recompile toggle sends `{ autoRecompile }`, and neither clobbers the
+ * other's persisted value. */
+export function saveConfig(config: Partial<AppConfig>): Promise<AppConfig> {
   return jsonFetch<AppConfig>('/api/config', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },

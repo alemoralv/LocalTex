@@ -1,8 +1,9 @@
-// POST /api/compile -- runs the compile engine (whole | file | chapter
-// target), returns { ok, pdfUrl, job, diagnostics }. Also serves the
-// resulting PDFs from GET /pdf/<project>/<job>.pdf, the raw compile log from
-// GET /api/log?project=&job=, and broadcasts compile lifecycle events over
-// the /ws hub.
+// POST /api/compile -- thin HTTP adapter over lib/compileRunner.js's
+// performCompile() (M6: extracted so the M6 auto-recompile watcher,
+// lib/autoRecompile.js, can share the exact same in-flight-tracking + WS
+// broadcast + last-target-tracking implementation). Also serves compiled
+// PDFs from GET /pdf/<project>/<job>.pdf and the raw compile log from
+// GET /api/log?project=&job=.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,144 +12,38 @@ import {
   resolveSafePath,
   PathTraversalError,
 } from '../lib/workspace.js';
-import { detectMainFile } from './projects.js';
-import { runCompile } from '../engine/compile.js';
-import { broadcast } from '../lib/wsHub.js';
+import { performCompile, CompileRequestError, isValidProjectId, JOB_NAME_RE } from '../lib/compileRunner.js';
 
-const VALID_TARGETS = new Set(['whole', 'file', 'chapter']);
-
-// Job names are always produced by sanitizeJobName() below (or the PS
-// engine's own Sanitize-JobName, which uses the identical pattern), so a
-// well-formed job name only ever contains these characters. Reject anything
-// else outright before it ever reaches resolveSafePath/path.join.
-const JOB_NAME_RE = /^[A-Za-z0-9_-]+$/;
-
-// One compile at a time per project (plan section 6/7): a second request
-// for a project that's already compiling is rejected outright rather than
-// queued, so the caller gets an immediate, unambiguous signal.
-const inFlight = new Set();
-
-function sanitizeJobName(name) {
-  return String(name).replace(/[^A-Za-z0-9_-]/g, '_');
-}
-
-function defaultJobName(target, main, fragRel) {
-  if (target === 'whole') {
-    return sanitizeJobName(path.basename(main, path.extname(main)));
-  }
-  const base = sanitizeJobName(path.basename(fragRel, path.extname(fragRel)));
-  return `${target}_${base}`;
-}
-
-function isValidProjectId(id) {
-  return typeof id === 'string' && id.length > 0 && !id.includes('/') && !id.includes('\\') && !id.includes('..');
-}
+const STATUS_FOR_CODE = {
+  invalid_project: 400,
+  project_not_found: 404,
+  invalid_target: 400,
+  invalid_main: 400,
+  main_not_found: 400,
+  missing_path: 400,
+  invalid_path: 400,
+  path_not_found: 404,
+  compile_in_progress: 409,
+};
 
 export default async function compileRoutes(fastify) {
   fastify.post('/api/compile', async (request, reply) => {
     const body = request.body && typeof request.body === 'object' ? request.body : {};
-    const projectId = body.project;
-    const target = body.target;
-    const rawPath = body.path;
-    const mainArg = body.main;
-    const mode = body.mode === 'quick' ? 'quick' : 'full';
-
-    if (!isValidProjectId(projectId)) {
-      return reply.code(400).send({ ok: false, error: 'invalid_project' });
-    }
-    const projectDir = getProjectDir(projectId);
-    if (!fs.existsSync(projectDir) || !fs.statSync(projectDir).isDirectory()) {
-      return reply.code(404).send({ ok: false, error: 'project_not_found' });
-    }
-
-    if (!VALID_TARGETS.has(target)) {
-      return reply.code(400).send({ ok: false, error: 'invalid_target' });
-    }
-
-    const main = typeof mainArg === 'string' && mainArg ? mainArg : detectMainFile(projectDir) || 'main.tex';
     try {
-      resolveSafePath(projectDir, main);
-    } catch (err) {
-      if (err instanceof PathTraversalError) {
-        return reply.code(400).send({ ok: false, error: 'invalid_main' });
-      }
-      throw err;
-    }
-    if (!fs.existsSync(path.join(projectDir, main))) {
-      return reply.code(400).send({ ok: false, error: 'main_not_found' });
-    }
-
-    let fragRel = null;
-    if (target !== 'whole') {
-      if (typeof rawPath !== 'string' || rawPath.length === 0) {
-        return reply.code(400).send({ ok: false, error: 'missing_path' });
-      }
-      let resolved;
-      try {
-        resolved = resolveSafePath(projectDir, rawPath);
-      } catch (err) {
-        if (err instanceof PathTraversalError) {
-          return reply.code(400).send({ ok: false, error: 'invalid_path' });
-        }
-        throw err;
-      }
-      if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
-        return reply.code(404).send({ ok: false, error: 'path_not_found' });
-      }
-      fragRel = rawPath.replace(/\\/g, '/');
-    }
-
-    if (inFlight.has(projectId)) {
-      return reply.code(409).send({ ok: false, error: 'compile_in_progress' });
-    }
-    inFlight.add(projectId);
-
-    const jobName = defaultJobName(target, main, fragRel || main);
-
-    broadcast({ type: 'compile:start', project: projectId, target, job: jobName });
-
-    try {
-      const result = await runCompile({
-        projectRoot: projectDir,
-        main,
-        target,
-        path: fragRel,
-        jobName,
-        mode,
+      return await performCompile({
+        project: body.project,
+        target: body.target,
+        path: body.path,
+        main: body.main,
+        mode: body.mode,
       });
-
-      const job = result.job || jobName;
-      const pdfUrl = result.pdfPath
-        ? `/pdf/${encodeURIComponent(projectId)}/${encodeURIComponent(job)}.pdf`
-        : null;
-
-      if (result.ok) {
-        broadcast({ type: 'compile:done', project: projectId, target, job, ok: true, pdfUrl });
-      } else {
-        broadcast({
-          type: 'compile:error',
-          project: projectId,
-          target,
-          job,
-          ok: false,
-          error: result.error || 'compile_failed',
-        });
-      }
-
-      return {
-        ok: result.ok,
-        pdfUrl,
-        job,
-        diagnostics: result.diagnostics,
-        durationMs: result.durationMs,
-        error: result.error,
-      };
     } catch (err) {
-      broadcast({ type: 'compile:error', project: projectId, target, job: jobName, ok: false, error: err.message });
+      if (err instanceof CompileRequestError) {
+        reply.code(STATUS_FOR_CODE[err.code] ?? 400);
+        return { ok: false, error: err.code };
+      }
       reply.code(500);
-      return { ok: false, error: err.message, job: jobName, diagnostics: [] };
-    } finally {
-      inFlight.delete(projectId);
+      return { ok: false, error: err.message, diagnostics: [] };
     }
   });
 

@@ -204,7 +204,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     if (putTimerRef.current) clearTimeout(putTimerRef.current);
     putTimerRef.current = setTimeout(() => {
-      const payload: AppConfig = {
+      // Partial<AppConfig>: the server merges this in over whatever
+      // `autoRecompile` is already persisted (server/src/routes/config.js),
+      // so ThemeProvider never needs to know that key exists.
+      const payload: Partial<AppConfig> = {
         theme: { preset: theme.preset, accent: theme.accent, overrides: theme.overrides as Record<string, string> },
       };
       saveConfig(payload).catch(() => {

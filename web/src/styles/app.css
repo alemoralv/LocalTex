@@ -122,6 +122,21 @@ body {
   background: transparent;
 }
 
+.lt-toolbar__autorecompile {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--lt-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lt-toolbar__autorecompile input[type='checkbox'] {
+  accent-color: var(--lt-accent);
+  cursor: pointer;
+}
+
 .lt-toolbar__spinner {
   display: flex;
   align-items: center;
@@ -215,6 +230,59 @@ body {
 
 .lt-filetree__switcher .lt-select {
   width: 100%;
+}
+
+/* --- Upload / new-project / new-file actions (M6) -------------------- */
+
+.lt-filetree {
+  position: relative;
+}
+
+.lt-filetree__actions {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--lt-border);
+  flex-wrap: wrap;
+}
+
+.lt-filetree__actions .lt-btn--sm {
+  flex: 1;
+  min-width: 0;
+}
+
+.lt-filetree__fileinput {
+  display: none;
+}
+
+.lt-filetree__uploading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--lt-muted);
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-filetree--dragover {
+  outline: 2px dashed var(--lt-accent);
+  outline-offset: -2px;
+}
+
+.lt-filetree__dropoverlay {
+  position: absolute;
+  inset: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--lt-accent) 12%, transparent);
+  color: var(--lt-accent);
+  font-weight: 600;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .lt-tree {
