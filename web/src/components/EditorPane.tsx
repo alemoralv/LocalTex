@@ -7,10 +7,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror, { EditorView, type Statistics } from '@uiw/react-codemirror';
-import { EditorSelection } from '@codemirror/state';
+import { EditorSelection, type Extension } from '@codemirror/state';
 import { linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from '@codemirror/lint';
 import { latex } from 'codemirror-lang-latex';
 import { fetchFile, saveFile, type Diagnostic } from '../lib/api';
+import { useTheme } from '../theme/ThemeProvider';
+import { PRESET_IS_DARK } from '../theme/presets';
+import type { TokenMap } from '../theme/tokens';
 
 /** Requested jump target for the "click a log row -> scroll editor to
  * line" flow (LogPanel -> App -> here). `nonce` changes on every click so
@@ -44,37 +47,57 @@ type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 
 const AUTOSAVE_DELAY_MS = 800;
 
-// Dark editor theme derived from the design tokens in styles/tokens.css
-// (hardcoded here for now, per plan section 8 — a live token-driven theme
-// lands with the rest of theming in M5).
-const editorTheme = EditorView.theme(
-  {
-    '&': {
-      backgroundColor: '#1e2127', // --lt-editor-bg
-      color: '#d8dbe2', // --lt-editor-text
-      height: '100%',
-      fontSize: '13px',
+// Editor theme (chrome only: background/text/caret/selection/gutters) built
+// from the *active* design tokens (M5) instead of hardcoded hex. Passed as
+// CodeMirror's `theme` prop; @uiw/react-codemirror's own useCodeMirror hook
+// already dispatches a `StateEffect.reconfigure` whenever the `theme` prop
+// object changes reference (see its source, useCodeMirror.ts) — this
+// reconfigures the view's extensions in place without recreating the
+// EditorState, so doc content/selection/undo history all survive a theme
+// switch. That's the same "don't lose editor state" guarantee a manually
+// wired Compartment would give; using the library's existing prop-diffing
+// avoids introducing a second, redundant reconfiguration mechanism (see
+// NOTES-M5.md for the full reasoning). `buildEditorTheme` itself stays a
+// pure function so it's trivially memoizable by the caller.
+//
+// Note: codemirror-lang-latex ships no theme/dark-mode-aware highlight
+// styles of its own (confirmed by inspecting its dist bundle) — LaTeX
+// syntax coloring comes from @uiw/codemirror-extensions-basic-setup's
+// default highlight style, which is unaffected by this theme extension.
+// This function only ever touches editor chrome, matching plan section 10's
+// token list for the editor (editor-bg, editor-text, gutter, selection,
+// accent for cursor/active-line accents) — it is not a general theme
+// system for syntax colors.
+function buildEditorTheme(tokens: TokenMap, dark: boolean): Extension {
+  return EditorView.theme(
+    {
+      '&': {
+        backgroundColor: tokens['editor-bg'],
+        color: tokens['editor-text'],
+        height: '100%',
+        fontSize: '13px',
+      },
+      '.cm-content': {
+        caretColor: tokens.accent,
+        fontFamily: "'Cascadia Code', 'Consolas', monospace",
+        padding: '8px 0',
+      },
+      '.cm-cursor, .cm-dropCursor': { borderLeftColor: tokens.accent },
+      '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
+        backgroundColor: tokens.selection,
+      },
+      '.cm-gutters': {
+        backgroundColor: tokens.surface,
+        color: tokens.gutter,
+        border: 'none',
+      },
+      '.cm-activeLine': { backgroundColor: dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' },
+      '.cm-activeLineGutter': { backgroundColor: dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
+      '&.cm-editor.cm-focused': { outline: 'none' },
     },
-    '.cm-content': {
-      caretColor: '#5b8cff', // --lt-accent
-      fontFamily: "'Cascadia Code', 'Consolas', monospace",
-      padding: '8px 0',
-    },
-    '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#5b8cff' },
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-      backgroundColor: '#3a5480', // --lt-selection
-    },
-    '.cm-gutters': {
-      backgroundColor: '#1b1e24', // --lt-surface
-      color: '#565c68', // --lt-gutter
-      border: 'none',
-    },
-    '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.03)' },
-    '.cm-activeLineGutter': { backgroundColor: 'rgba(255,255,255,0.05)' },
-    '&.cm-editor.cm-focused': { outline: 'none' },
-  },
-  { dark: true },
-);
+    { dark },
+  );
+}
 
 const latexExtension = latex({
   enableAutocomplete: true,
@@ -93,6 +116,12 @@ const latexExtension = latex({
 const extensions = [latexExtension, linter(() => []), lintGutter()];
 
 export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCursorChange }: EditorPaneProps) {
+  const { tokens, resolvedPreset } = useTheme();
+  const editorTheme = useMemo(
+    () => buildEditorTheme(tokens, PRESET_IS_DARK[resolvedPreset]),
+    [tokens, resolvedPreset],
+  );
+
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);

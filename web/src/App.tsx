@@ -4,6 +4,7 @@ import { EditorPane, type JumpTarget } from './components/EditorPane';
 import { PdfViewer, type HighlightTarget } from './components/PdfViewer';
 import { Toolbar } from './components/Toolbar';
 import { LogPanel } from './components/LogPanel';
+import { SettingsPanel } from './components/SettingsPanel';
 import {
   compile,
   fetchChapters,
@@ -57,6 +58,9 @@ export function App() {
   const [compileError, setCompileError] = useState<string | null>(null);
 
   const [jumpToLine, setJumpToLine] = useState<JumpTarget | null>(null);
+
+  // --- M5: theme settings slide-over ---------------------------------------
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // --- M4: SyncTeX state ---------------------------------------------------
   // Live editor cursor, lifted from EditorPane via onCursorChange — the
@@ -335,6 +339,7 @@ export function App() {
         onRecompile={handleRecompile}
         canForwardSync={!!activeFile && activeFile.toLowerCase().endsWith('.tex')}
         onForwardSync={handleForwardSync}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
       <div className="lt-body">
         <FileTree
@@ -359,6 +364,7 @@ export function App() {
         />
       </div>
       <LogPanel project={project} job={job} diagnostics={diagnostics} onJumpToLine={handleJumpToLine} />
+      <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       {toast ? (
         <div className="lt-toast" key={toast.nonce} role="status" aria-live="polite">
           {toast.message}

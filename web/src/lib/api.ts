@@ -146,4 +146,33 @@ export async function fetchLog(project: string, job: string): Promise<string> {
   return res.text();
 }
 
+// --- M5: theme config API -------------------------------------------------
+
+/** Loose DTO shape for the persisted theme config — deliberately not typed
+ * against theme/tokens.ts's stricter PresetId/TokenKey unions here (this
+ * file has no business knowing about theme/presets.ts's specific preset
+ * list); theme/ThemeProvider.tsx re-validates/narrows every field it reads
+ * off this shape before trusting it. */
+export interface ThemeConfigDTO {
+  preset: string;
+  accent: string | null;
+  overrides: Record<string, string>;
+}
+
+export interface AppConfig {
+  theme: ThemeConfigDTO;
+}
+
+export function fetchConfig(): Promise<AppConfig> {
+  return jsonFetch<AppConfig>('/api/config');
+}
+
+export function saveConfig(config: AppConfig): Promise<AppConfig> {
+  return jsonFetch<AppConfig>('/api/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(config),
+  });
+}
+
 export { ApiError };

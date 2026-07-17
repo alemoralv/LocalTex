@@ -19,6 +19,7 @@ import filesRoutes from './routes/files.js';
 import compileRoutes from './routes/compile.js';
 import chaptersRoutes from './routes/chapters.js';
 import synctexRoutes from './routes/synctex.js';
+import configRoutes from './routes/config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +44,7 @@ await app.register(filesRoutes);
 await app.register(compileRoutes);
 await app.register(chaptersRoutes);
 await app.register(synctexRoutes);
+await app.register(configRoutes);
 
 // Static SPA assets. wildcard: false because we add our own SPA-fallback
 // route below (so client-side routes don't 404 on refresh).

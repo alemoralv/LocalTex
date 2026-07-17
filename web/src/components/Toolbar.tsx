@@ -43,6 +43,8 @@ export interface ToolbarProps {
   canForwardSync: boolean;
   /** Forward SyncTeX (M4): editor cursor -> PDF location. */
   onForwardSync: () => void;
+  /** Opens the theme settings slide-over (M5). */
+  onOpenSettings: () => void;
 }
 
 export function Toolbar({
@@ -61,6 +63,7 @@ export function Toolbar({
   onRecompile,
   canForwardSync,
   onForwardSync,
+  onOpenSettings,
 }: ToolbarProps) {
   const [mainCandidates, setMainCandidates] = useState<string[]>([]);
 
@@ -194,7 +197,7 @@ export function Toolbar({
         ) : null}
 
         <div className="lt-toolbar__spacer" />
-        <button className="lt-btn" type="button" disabled>
+        <button className="lt-btn" type="button" onClick={onOpenSettings} title="Theme settings">
           Settings
         </button>
       </div>
