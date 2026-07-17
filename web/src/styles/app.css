@@ -78,6 +78,89 @@ body {
   border-color: var(--lt-accent-hover);
 }
 
+.lt-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lt-btn:disabled:hover {
+  background: var(--lt-surface-2);
+  border-color: var(--lt-border);
+  color: var(--lt-text);
+}
+
+.lt-btn--sm {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.lt-btn--toggle-active {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+  color: #fff;
+}
+
+.lt-toolbar-wrap {
+  flex-shrink: 0;
+}
+
+.lt-toolbar__main {
+  max-width: 220px;
+}
+
+.lt-toolbar__modes {
+  display: flex;
+  gap: 2px;
+  background: var(--lt-surface-2);
+  border: 1px solid var(--lt-border);
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.lt-toolbar__modes .lt-btn--sm {
+  border: none;
+  background: transparent;
+}
+
+.lt-toolbar__spinner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--lt-muted);
+}
+
+.lt-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--lt-border);
+  border-top-color: var(--lt-accent);
+  animation: lt-spin 0.7s linear infinite;
+}
+
+@keyframes lt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lt-toolbar__banner {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-toolbar__banner--error {
+  background: rgba(229, 83, 75, 0.12);
+  color: var(--lt-error);
+}
+
+.lt-toolbar__banner--hint {
+  background: rgba(217, 164, 65, 0.12);
+  color: var(--lt-warning);
+}
+
 .lt-select {
   background: var(--lt-surface-2);
   color: var(--lt-text);
@@ -246,6 +329,73 @@ body {
   flex-shrink: 0;
   background: var(--lt-pdf-bg);
   border-left: 1px solid var(--lt-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lt-pdf__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.lt-pdf__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lt-pdf__pagenum {
+  font-size: 12px;
+  color: var(--lt-muted);
+  min-width: 44px;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.lt-pdf__divider {
+  width: 1px;
+  height: 16px;
+  background: var(--lt-border);
+  margin: 0 4px;
+}
+
+.lt-pdf__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.lt-pdf__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lt-pdf-page {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.lt-pdf-page__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lt-pdf-page__overlay {
+  position: absolute;
+  inset: 0;
+  /* Empty for M3; M4 draws SyncTeX highlight boxes as children of this
+     element, in the same viewport (CSS pixel) coordinate space used by
+     PdfViewer's double-click -> PDF-point conversion. */
 }
 
 /* --- Bottom log panel strip ------------------------------------------ */
@@ -288,4 +438,54 @@ body {
   color: var(--lt-muted);
   font-family: 'Cascadia Code', 'Consolas', monospace;
   font-size: 12px;
+}
+
+.lt-logpanel__empty {
+  color: var(--lt-muted);
+}
+
+.lt-logpanel__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lt-logpanel__row {
+  display: flex;
+  gap: 10px;
+  padding: 3px 4px;
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+
+.lt-logpanel__row--clickable {
+  cursor: pointer;
+}
+
+.lt-logpanel__row--clickable:hover {
+  background: var(--lt-surface-2);
+}
+
+.lt-logpanel__row--error .lt-logpanel__loc {
+  color: var(--lt-error);
+}
+
+.lt-logpanel__row--warning .lt-logpanel__loc {
+  color: var(--lt-warning);
+}
+
+.lt-logpanel__loc {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.lt-logpanel__msg {
+  color: var(--lt-text);
+}
+
+.lt-logpanel__raw {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--lt-text);
 }

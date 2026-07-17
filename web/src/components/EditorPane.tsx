@@ -4,12 +4,28 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror, { EditorView, type Statistics } from '@uiw/react-codemirror';
+import { EditorSelection } from '@codemirror/state';
+import { linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from '@codemirror/lint';
 import { latex } from 'codemirror-lang-latex';
-import { fetchFile, saveFile } from '../lib/api';
+import { fetchFile, saveFile, type Diagnostic } from '../lib/api';
+
+/** Requested jump target for the "click a log row -> scroll editor to
+ * line" flow (LogPanel -> App -> here). `nonce` changes on every click so
+ * repeated clicks on the same line still re-trigger the scroll/select even
+ * though `line` didn't change. */
+export interface JumpTarget {
+  line: number;
+  nonce: number;
+}
 
 interface EditorPaneProps {
   project: string | null;
   filePath: string | null;
+  /** Diagnostics from the most recent compile (all files); this component
+   * filters to the ones whose `file` matches `filePath` and renders them as
+   * CM6 lint underlines + gutter markers. */
+  diagnostics: Diagnostic[];
+  jumpToLine: JumpTarget | null;
 }
 
 interface CursorPos {
@@ -61,9 +77,15 @@ const latexExtension = latex({
   autoCloseBrackets: true,
 });
 
-const extensions = [latexExtension];
+// `linter(() => [])` is a no-op diagnostic *source* — it never actually
+// runs — but including it wires up @codemirror/lint's shared state field so
+// that the imperative `setDiagnostics(state, ...)` dispatch below (driven
+// by compile results, not document edits) has something to update.
+// `lintGutter()` adds the gutter dots; the squiggly underlines come from
+// the same lint state automatically.
+const extensions = [latexExtension, linter(() => []), lintGutter()];
 
-export function EditorPane({ project, filePath }: EditorPaneProps) {
+export function EditorPane({ project, filePath, diagnostics, jumpToLine }: EditorPaneProps) {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -72,6 +94,11 @@ export function EditorPane({ project, filePath }: EditorPaneProps) {
 
   const contentRef = useRef(content);
   contentRef.current = content;
+
+  const viewRef = useRef<EditorView | null>(null);
+  const handleCreateEditor = useCallback((view: EditorView) => {
+    viewRef.current = view;
+  }, []);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // (project, filePath) the pending/last-scheduled save targets — kept in a
@@ -158,6 +185,46 @@ export function EditorPane({ project, filePath }: EditorPaneProps) {
     });
   }, []);
 
+  // Push the latest compile diagnostics into CM6's lint state whenever they
+  // change or the open file changes. Only diagnostics whose `file` matches
+  // the file actually open here are shown (App passes the full, unfiltered
+  // list from the last compile). Diagnostics without a line number can't be
+  // placed on a specific line and are skipped (still visible in LogPanel).
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || loading) return;
+    const relevant = filePath ? diagnostics.filter((d) => d.file === filePath && d.line != null) : [];
+    const docLines = view.state.doc.lines;
+    const cmDiagnostics: CmDiagnostic[] = relevant.map((d) => {
+      const lineNo = Math.min(Math.max(1, d.line as number), docLines);
+      const line = view.state.doc.line(lineNo);
+      return {
+        from: line.from,
+        to: line.to,
+        severity: d.level === 'error' ? 'error' : 'warning',
+        message: d.message,
+      };
+    });
+    view.dispatch(setDiagnostics(view.state, cmDiagnostics));
+  }, [diagnostics, filePath, loading, content]);
+
+  // "Jump to line" requests from LogPanel (via App): move the cursor to the
+  // requested line and scroll it into view. `content`/`loading` are in the
+  // deps so a jump that arrives together with a file switch waits for the
+  // new document to actually be loaded before it runs.
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !jumpToLine || loading) return;
+    const lineNo = Math.min(Math.max(1, jumpToLine.line), view.state.doc.lines);
+    const line = view.state.doc.line(lineNo);
+    view.dispatch({
+      selection: EditorSelection.cursor(line.from),
+      effects: EditorView.scrollIntoView(line.from, { y: 'center' }),
+    });
+    view.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jumpToLine, loading, content]);
+
   const statusLabel = useMemo(() => {
     switch (saveState) {
       case 'dirty':
@@ -203,6 +270,7 @@ export function EditorPane({ project, filePath }: EditorPaneProps) {
             extensions={extensions}
             onChange={handleChange}
             onStatistics={handleStatistics}
+            onCreateEditor={handleCreateEditor}
           />
         )}
       </div>

@@ -17,6 +17,7 @@ import { registerClient } from './lib/wsHub.js';
 import projectsRoutes from './routes/projects.js';
 import filesRoutes from './routes/files.js';
 import compileRoutes from './routes/compile.js';
+import chaptersRoutes from './routes/chapters.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +40,7 @@ await app.register(fastifyWebsocket);
 await app.register(projectsRoutes);
 await app.register(filesRoutes);
 await app.register(compileRoutes);
+await app.register(chaptersRoutes);
 
 // Static SPA assets. wildcard: false because we add our own SPA-fallback
 // route below (so client-side routes don't 404 on refresh).

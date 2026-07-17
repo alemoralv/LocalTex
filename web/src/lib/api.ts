@@ -20,6 +20,48 @@ export interface FileContent {
   content: string;
 }
 
+// --- M3: compile API types ------------------------------------------------
+
+export type CompileTarget = 'whole' | 'file' | 'chapter';
+export type CompileMode = 'quick' | 'full';
+
+export interface Diagnostic {
+  level: 'error' | 'warning';
+  file: string | null;
+  line: number | null;
+  message: string;
+}
+
+export interface CompileRequest {
+  project: string;
+  target: CompileTarget;
+  path?: string;
+  main?: string;
+  mode?: CompileMode;
+}
+
+export interface CompileResult {
+  ok: boolean;
+  pdfUrl: string | null;
+  job: string;
+  diagnostics: Diagnostic[];
+  durationMs: number;
+  error: string | null;
+}
+
+export type ChapterCategory = 'chapter' | 'notation' | 'appendix';
+
+export interface ChapterTarget {
+  path: string;
+  category: ChapterCategory;
+  index: number | null;
+}
+
+export interface ChaptersResponse {
+  main: string;
+  targets: ChapterTarget[];
+}
+
 class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -71,6 +113,37 @@ export function saveFile(
       body: JSON.stringify({ content }),
     },
   );
+}
+
+export function compile(req: CompileRequest): Promise<CompileResult> {
+  return jsonFetch<CompileResult>('/api/compile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+}
+
+export function fetchChapters(project: string, main?: string): Promise<ChaptersResponse> {
+  const params = new URLSearchParams({ project });
+  if (main) params.set('main', main);
+  return jsonFetch<ChaptersResponse>(`/api/chapters?${params.toString()}`);
+}
+
+/** GET /api/log?project=&job= -- raw pdflatex .log text (not JSON). */
+export async function fetchLog(project: string, job: string): Promise<string> {
+  const params = new URLSearchParams({ project, job });
+  const res = await fetch(`/api/log?${params.toString()}`);
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const body = await res.json();
+      if (body && typeof body.error === 'string') detail = `: ${body.error}`;
+    } catch {
+      // response body wasn't JSON — ignore, use status only.
+    }
+    throw new ApiError(res.status, `${res.status} ${res.statusText}${detail}`);
+  }
+  return res.text();
 }
 
 export { ApiError };

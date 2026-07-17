@@ -1,7 +1,8 @@
 // POST /api/compile -- runs the compile engine (whole | file | chapter
 // target), returns { ok, pdfUrl, job, diagnostics }. Also serves the
-// resulting PDFs from GET /pdf/<project>/<job>.pdf and broadcasts compile
-// lifecycle events over the /ws hub.
+// resulting PDFs from GET /pdf/<project>/<job>.pdf, the raw compile log from
+// GET /api/log?project=&job=, and broadcasts compile lifecycle events over
+// the /ws hub.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,12 @@ import { runCompile } from '../engine/compile.js';
 import { broadcast } from '../lib/wsHub.js';
 
 const VALID_TARGETS = new Set(['whole', 'file', 'chapter']);
+
+// Job names are always produced by sanitizeJobName() below (or the PS
+// engine's own Sanitize-JobName, which uses the identical pattern), so a
+// well-formed job name only ever contains these characters. Reject anything
+// else outright before it ever reaches resolveSafePath/path.join.
+const JOB_NAME_RE = /^[A-Za-z0-9_-]+$/;
 
 // One compile at a time per project (plan section 6/7): a second request
 // for a project that's already compiling is rejected outright rather than
@@ -174,5 +181,37 @@ export default async function compileRoutes(fastify) {
 
     reply.type('application/pdf');
     return reply.send(fs.createReadStream(pdfPath));
+  });
+
+  // GET /api/log?project=&job= -- returns the raw pdflatex .log text for a
+  // completed job, for the M3 LogPanel's "Raw log" tab. Same path-checked
+  // pattern as GET /pdf/:project/:file, scoped to the build dir.
+  fastify.get('/api/log', async (request, reply) => {
+    const { project, job } = request.query || {};
+    if (!isValidProjectId(project)) {
+      return reply.code(400).send({ ok: false, error: 'invalid_project' });
+    }
+    if (typeof job !== 'string' || !JOB_NAME_RE.test(job)) {
+      return reply.code(400).send({ ok: false, error: 'invalid_job' });
+    }
+
+    const buildDir = path.join(getProjectDir(project), '.localtex-build');
+    let logPath;
+    try {
+      logPath = resolveSafePath(buildDir, `${job}.log`);
+    } catch (err) {
+      if (err instanceof PathTraversalError) {
+        return reply.code(400).send({ ok: false, error: 'invalid_path' });
+      }
+      throw err;
+    }
+
+    if (!fs.existsSync(logPath) || !fs.statSync(logPath).isFile()) {
+      return reply.code(404).send({ ok: false, error: 'not_found' });
+    }
+
+    const text = await fs.promises.readFile(logPath, 'utf8');
+    reply.type('text/plain; charset=utf-8');
+    return text;
   });
 }
