@@ -393,9 +393,74 @@ body {
 .lt-pdf-page__overlay {
   position: absolute;
   inset: 0;
-  /* Empty for M3; M4 draws SyncTeX highlight boxes as children of this
-     element, in the same viewport (CSS pixel) coordinate space used by
-     PdfViewer's double-click -> PDF-point conversion. */
+  /* Double-click here triggers inverse SyncTeX (PDF -> editor); forward
+     SyncTeX (editor -> PDF) renders a .lt-pdf-page__highlight child here,
+     in the same viewport (CSS pixel) coordinate space used by the
+     double-click -> PDF-point conversion. */
+}
+
+/* --- SyncTeX forward-sync highlight (M4) ----------------------------- */
+
+.lt-pdf-page__highlight {
+  position: absolute;
+  background: color-mix(in srgb, var(--lt-accent) 35%, transparent);
+  border: 1.5px solid var(--lt-accent);
+  border-radius: 2px;
+  pointer-events: none;
+  animation: lt-synctex-flash 2s ease-out forwards;
+}
+
+@keyframes lt-synctex-flash {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --- Small transient toast (SyncTeX "compile first" / "no sync point") */
+
+.lt-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  background: var(--lt-surface-2);
+  color: var(--lt-text);
+  border: 1px solid var(--lt-border);
+  border-left: 3px solid var(--lt-warning);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  animation: lt-toast-in-out 3.2s ease forwards;
+  max-width: 320px;
+}
+
+@keyframes lt-toast-in-out {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  8% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* --- Bottom log panel strip ------------------------------------------ */

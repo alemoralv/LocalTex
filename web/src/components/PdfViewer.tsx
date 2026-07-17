@@ -1,9 +1,12 @@
 // Right pane: PDF.js viewer with lazy per-page canvas rendering, page nav,
-// zoom/fit-width, and a per-page overlay that M4 (SyncTeX) will draw
-// highlight boxes into. `onPdfDoubleClick` is the inverse-sync hook: it
-// receives the clicked page number plus the click position converted from
-// viewport (CSS pixel) space into PDF-point space, and is a no-op until M4
-// wires it up in App.tsx.
+// zoom/fit-width, and a per-page overlay used for SyncTeX (M4) highlight
+// boxes. `onPdfDoubleClick` is the inverse-sync hook: it receives the
+// clicked page number, the click position converted from viewport (CSS
+// pixel) space into PDF-point space (bottom-left origin, y-up — the PDF
+// spec's own convention), and that page's height in PDF points (needed by
+// the caller to further convert into synctex's top-down space via
+// lib/synctex.ts's pdfPointToSynctexPoint — see that module's header for
+// the full coordinate writeup).
 //
 // 154-page documents must not freeze the UI: pages are not all rendered to
 // canvas up front. Every page gets a correctly-sized placeholder (assuming a
@@ -18,8 +21,24 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 // Vite ?url import: emits the worker as a separate asset and gives us its
 // built URL (works identically in `vite dev` and `vite build`).
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { synctexBoxToPdfCorners } from '../lib/synctex';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+/** Forward-sync target (editor -> PDF): the synctex-space box (h/v/W/H,
+ * top-down big points — synctex's native convention, straight from
+ * GET /api/synctex/forward's response) to scroll to and flash. `nonce`
+ * must change on every trigger (e.g. `Date.now()`) so re-triggering the
+ * same location still re-flashes even though page/h/v/W/H are identical to
+ * the previous target. */
+export interface HighlightTarget {
+  page: number;
+  h: number;
+  v: number;
+  W: number;
+  H: number;
+  nonce: number;
+}
 
 export interface PdfViewerProps {
   /** URL of the compiled PDF (e.g. `/pdf/thesis/main.pdf`), or null if
@@ -32,11 +51,17 @@ export interface PdfViewerProps {
    * triggered this way. */
   reloadToken: number;
   /** Called on a double-click inside a page's overlay with the 1-based page
-   * number and the click position in PDF-point space (viewport→PDF space,
-   * via PDF.js's `PageViewport.convertToPdfPoint`). No-op stub until M4
-   * wires SyncTeX inverse search to it. */
-  onPdfDoubleClick: (page: number, x: number, y: number) => void;
+   * number, the click position in PDF-point space (viewport→PDF space, via
+   * PDF.js's `PageViewport.convertToPdfPoint`), and that page's height in
+   * PDF points (for the caller's synctex-space conversion). */
+  onPdfDoubleClick: (page: number, x: number, y: number, pageHeightPt: number) => void;
+  /** Forward-sync target to scroll to + flash a highlight box for, or null
+   * to show nothing. Auto-clears itself ~2s after being set (internally),
+   * so the caller doesn't need to null it back out. */
+  highlightTarget: HighlightTarget | null;
 }
+
+const HIGHLIGHT_DURATION_MS = 2000;
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
@@ -48,13 +73,21 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v));
 }
 
-export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick }: PdfViewerProps) {
+export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick, highlightTarget }: PdfViewerProps) {
   const [numPages, setNumPages] = useState(0);
   const [pageBaseSize, setPageBaseSize] = useState<{ width: number; height: number } | null>(null);
   const [scale, setScale] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [highlightRect, setHighlightRect] = useState<{
+    page: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    nonce: number;
+  } | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
@@ -63,6 +96,7 @@ export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick }: PdfViewerPr
   const renderedAtScale = useRef<Map<number, number>>(new Map());
   const renderingPages = useRef<Set<number>>(new Set());
   const scrollRaf = useRef<number | null>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // --- Load the document whenever pdfUrl or reloadToken changes ----------
   useEffect(() => {
@@ -243,12 +277,77 @@ export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick }: PdfViewerPr
         const page = await doc.getPage(pageNum);
         const viewport = page.getViewport({ scale });
         const [pdfX, pdfY] = viewport.convertToPdfPoint(x, y);
-        onPdfDoubleClick(pageNum, pdfX, pdfY);
+        // Unscaled (scale:1) height == PDF points, needed by the caller to
+        // convert pdfY into synctex's top-down space.
+        const pageHeightPt = page.getViewport({ scale: 1 }).height;
+        onPdfDoubleClick(pageNum, pdfX, pdfY, pageHeightPt);
       } catch {
         // Ignore — nothing sensible to surface for a failed coordinate map.
       }
     },
     [scale, onPdfDoubleClick],
+  );
+
+  // --- Forward-sync highlight: scroll to the target page and compute the
+  // on-screen (viewport CSS-pixel) rect for the synctex-space box, then
+  // auto-clear it after HIGHLIGHT_DURATION_MS. Re-runs on every new
+  // `highlightTarget` (App.tsx bumps `nonce` on each trigger so an
+  // identical location still re-flashes). ---------------------------------
+  useEffect(() => {
+    if (highlightTimerRef.current != null) {
+      clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
+    if (!highlightTarget) {
+      setHighlightRect(null);
+      return;
+    }
+
+    let cancelled = false;
+    const doc = pdfDocRef.current;
+    if (!doc) return;
+
+    (async () => {
+      try {
+        const page = await doc.getPage(highlightTarget.page);
+        if (cancelled) return;
+        // Pages are assumed uniform height (same assumption pageBaseSize
+        // relies on elsewhere in this component) — use this page's own
+        // unscaled height directly since we already have the Page object.
+        const pageHeightPt = page.getViewport({ scale: 1 }).height;
+        const viewport = page.getViewport({ scale });
+        const { corner1, corner2 } = synctexBoxToPdfCorners(highlightTarget, pageHeightPt);
+        const [vx1, vy1] = viewport.convertToViewportPoint(corner1.x, corner1.y);
+        const [vx2, vy2] = viewport.convertToViewportPoint(corner2.x, corner2.y);
+        if (cancelled) return;
+        setHighlightRect({
+          page: highlightTarget.page,
+          left: Math.min(vx1, vx2),
+          top: Math.min(vy1, vy2),
+          width: Math.abs(vx2 - vx1),
+          height: Math.abs(vy2 - vy1),
+          nonce: highlightTarget.nonce,
+        });
+        goToPage(highlightTarget.page);
+        highlightTimerRef.current = setTimeout(() => {
+          setHighlightRect(null);
+        }, HIGHLIGHT_DURATION_MS);
+      } catch {
+        // Ignore — nothing sensible to surface for a failed coordinate map.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightTarget, scale]);
+
+  useEffect(
+    () => () => {
+      if (highlightTimerRef.current != null) clearTimeout(highlightTimerRef.current);
+    },
+    [],
   );
 
   const pages = useMemo(() => Array.from({ length: numPages }, (_, i) => i + 1), [numPages]);
@@ -307,12 +406,23 @@ export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick }: PdfViewerPr
                   }}
                   className="lt-pdf-page__canvas"
                 />
-                {/* Empty for now — M4 draws SyncTeX highlight boxes here,
-                    positioned in this same viewport (CSS pixel) space. */}
                 <div
                   className="lt-pdf-page__overlay"
                   onDoubleClick={(e) => void handleDoubleClick(pageNum, e)}
-                />
+                >
+                  {highlightRect && highlightRect.page === pageNum ? (
+                    <div
+                      key={highlightRect.nonce}
+                      className="lt-pdf-page__highlight"
+                      style={{
+                        left: highlightRect.left,
+                        top: highlightRect.top,
+                        width: Math.max(highlightRect.width, 2),
+                        height: Math.max(highlightRect.height, 2),
+                      }}
+                    />
+                  ) : null}
+                </div>
               </div>
             ))}
           </div>

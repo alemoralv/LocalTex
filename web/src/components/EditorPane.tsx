@@ -1,6 +1,9 @@
 // Center pane: CodeMirror 6 editor with LaTeX highlighting
-// (codemirror-lang-latex), debounced autosave, and cursor tracking (the
-// cursor position is needed later for forward SyncTeX in M4).
+// (codemirror-lang-latex), debounced autosave, and cursor tracking. Cursor
+// position is lifted to App.tsx via `onCursorChange` (M4) so the Toolbar's
+// "Locate in PDF" button / Ctrl+Alt+J shortcut can read the live
+// {file, line, col} for forward SyncTeX without this component needing to
+// know anything about synctex itself.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror, { EditorView, type Statistics } from '@uiw/react-codemirror';
@@ -26,6 +29,10 @@ interface EditorPaneProps {
    * CM6 lint underlines + gutter markers. */
   diagnostics: Diagnostic[];
   jumpToLine: JumpTarget | null;
+  /** Fires whenever the cursor's line/col changes (same data already shown
+   * in the "Ln N, Col N" header) — lifted to App.tsx for forward SyncTeX
+   * (M4), which needs the live cursor position outside this component. */
+  onCursorChange?: (pos: { line: number; col: number }) => void;
 }
 
 interface CursorPos {
@@ -85,7 +92,7 @@ const latexExtension = latex({
 // the same lint state automatically.
 const extensions = [latexExtension, linter(() => []), lintGutter()];
 
-export function EditorPane({ project, filePath, diagnostics, jumpToLine }: EditorPaneProps) {
+export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCursorChange }: EditorPaneProps) {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -178,12 +185,17 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine }: Edito
     [scheduleSave],
   );
 
-  const handleStatistics = useCallback((stats: Statistics) => {
-    setCursor({
-      line: stats.line.number,
-      col: stats.selectionAsSingle.head - stats.line.from + 1,
-    });
-  }, []);
+  const handleStatistics = useCallback(
+    (stats: Statistics) => {
+      const pos = {
+        line: stats.line.number,
+        col: stats.selectionAsSingle.head - stats.line.from + 1,
+      };
+      setCursor(pos);
+      onCursorChange?.(pos);
+    },
+    [onCursorChange],
+  );
 
   // Push the latest compile diagnostics into CM6's lint state whenever they
   // change or the open file changes. Only diagnostics whose `file` matches

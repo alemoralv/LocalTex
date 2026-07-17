@@ -36,6 +36,13 @@ export interface ToolbarProps {
   showUndefinedRefHint: boolean;
   onCompile: (target: CompileTarget, path?: string) => void;
   onRecompile: () => void;
+  /** Whether `activeFile` is a .tex file the "⇄ Locate in PDF" button/
+   * Ctrl+Alt+J shortcut can forward-sync from. (Compile-state gating —
+   * whether a job/synctex.gz actually exists — is handled by App via a
+   * toast on click, same as the shortcut.) */
+  canForwardSync: boolean;
+  /** Forward SyncTeX (M4): editor cursor -> PDF location. */
+  onForwardSync: () => void;
 }
 
 export function Toolbar({
@@ -52,6 +59,8 @@ export function Toolbar({
   showUndefinedRefHint,
   onCompile,
   onRecompile,
+  canForwardSync,
+  onForwardSync,
 }: ToolbarProps) {
   const [mainCandidates, setMainCandidates] = useState<string[]>([]);
 
@@ -130,6 +139,16 @@ export function Toolbar({
           onClick={onRecompile}
         >
           ⟳ Recompile
+        </button>
+
+        <button
+          className="lt-btn"
+          type="button"
+          disabled={!project || !canForwardSync}
+          title="Scroll the PDF to the current editor line (Ctrl+Alt+J)"
+          onClick={onForwardSync}
+        >
+          ⇄ Locate in PDF
         </button>
 
         <select

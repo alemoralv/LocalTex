@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileTree } from './components/FileTree';
 import { EditorPane, type JumpTarget } from './components/EditorPane';
-import { PdfViewer } from './components/PdfViewer';
+import { PdfViewer, type HighlightTarget } from './components/PdfViewer';
 import { Toolbar } from './components/Toolbar';
 import { LogPanel } from './components/LogPanel';
 import {
@@ -15,6 +15,7 @@ import {
   type ProjectSummary,
 } from './lib/api';
 import { wsClient, type WsEvent } from './lib/ws';
+import { pdfPointToSynctexPoint, synctexForward, synctexInverse, SynctexError } from './lib/synctex';
 
 /** Normalizes a project-relative .tex path for comparing an open file
  * against the main's \input targets (chapters/routes.js does the same
@@ -56,6 +57,61 @@ export function App() {
   const [compileError, setCompileError] = useState<string | null>(null);
 
   const [jumpToLine, setJumpToLine] = useState<JumpTarget | null>(null);
+
+  // --- M4: SyncTeX state ---------------------------------------------------
+  // Live editor cursor, lifted from EditorPane via onCursorChange — the
+  // input to forward sync (editor -> PDF).
+  const [cursor, setCursor] = useState<{ line: number; col: number }>({ line: 1, col: 1 });
+  // Forward-sync target handed to PdfViewer; it scrolls/flashes and then
+  // auto-clears itself, so this only ever needs to be *set*, never cleared
+  // from here.
+  const [highlightTarget, setHighlightTarget] = useState<HighlightTarget | null>(null);
+  // Small transient hint ("Compile first" / "No sync point here" / etc.) —
+  // auto-dismisses itself after a few seconds via the CSS animation
+  // duration below plus a matching JS timer.
+  const [toast, setToast] = useState<{ message: string; nonce: number } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string) => {
+    if (toastTimerRef.current != null) clearTimeout(toastTimerRef.current);
+    setToast({ message, nonce: Date.now() });
+    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (toastTimerRef.current != null) clearTimeout(toastTimerRef.current);
+    },
+    [],
+  );
+
+  /** Maps a SynctexError's backend error code to a short user-facing hint,
+   * per plan section 12/M4's acceptance note ("Compile first" / "No sync
+   * point here"). */
+  const describeSynctexError = useCallback((err: unknown): string => {
+    if (err instanceof SynctexError) {
+      switch (err.code) {
+        case 'no_synctex_data':
+          return 'Compile first — no SyncTeX data for the last build yet.';
+        case 'no_match':
+          return 'No sync point here.';
+        case 'path_not_found':
+          return 'That file was not part of the last compile.';
+        default:
+          return `SyncTeX error (${err.code}).`;
+      }
+    }
+    return 'SyncTeX request failed.';
+  }, []);
+
+  // Keep a ref mirror of state SyncTeX handlers need but shouldn't force a
+  // re-subscription/re-bind for — same pattern as projectRef below.
+  const jobRef = useRef(job);
+  jobRef.current = job;
+  const activeFileRef = useRef(activeFile);
+  activeFileRef.current = activeFile;
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
 
   // WS event handlers key their project check off the *latest* project,
   // not whatever it was when the subscription effect ran once on mount.
@@ -182,11 +238,73 @@ export function App() {
     setJumpToLine({ line, nonce: Date.now() });
   }, []);
 
-  // M4 stub: PdfViewer calls this on a page double-click with the page
-  // number and PDF-point coordinates already converted from viewport
-  // space. Wiring it to POST /api/synctex/inverse (and focusing/scrolling
-  // the editor to the returned file:line) is M4's job.
-  const handlePdfDoubleClick = useCallback((_page: number, _x: number, _y: number) => {}, []);
+  // Inverse SyncTeX (PDF -> editor): PdfViewer calls this on a page
+  // double-click with the page number, the click position in PDF-point
+  // space (bottom-left origin, y-up), and that page's height in PDF
+  // points. Converts to synctex's native top-down space, resolves against
+  // the *last compiled job's* PDF (M3 already tracks it in `job`), and on
+  // a match reuses the exact same jump-to-line plumbing LogPanel already
+  // drives (no new editor-side code needed).
+  const handlePdfDoubleClick = useCallback(
+    (page: number, pdfX: number, pdfY: number, pageHeightPt: number) => {
+      if (!project || !jobRef.current) {
+        showToast('Compile first — no SyncTeX data for the last build yet.');
+        return;
+      }
+      const { x, y } = pdfPointToSynctexPoint(pdfX, pdfY, pageHeightPt);
+      synctexInverse({ project, job: jobRef.current, page, x, y })
+        .then((res) => {
+          handleJumpToLine(res.file, res.line);
+        })
+        .catch((err) => {
+          showToast(describeSynctexError(err));
+        });
+    },
+    [project, showToast, describeSynctexError, handleJumpToLine],
+  );
+
+  // Forward SyncTeX (editor -> PDF): triggered by the toolbar's
+  // "⇄ Locate in PDF" button or the Ctrl+Alt+J shortcut. Uses the live
+  // editor cursor (lifted from EditorPane via onCursorChange) against the
+  // last compiled job's PDF — same "sync runs against THAT job" rule as
+  // the inverse direction.
+  const handleForwardSync = useCallback(() => {
+    const currentJob = jobRef.current;
+    const currentFile = activeFileRef.current;
+    if (!project || !currentJob) {
+      showToast('Compile first — no SyncTeX data for the last build yet.');
+      return;
+    }
+    if (!currentFile || !currentFile.toLowerCase().endsWith('.tex')) {
+      showToast('Open a .tex file to locate it in the PDF.');
+      return;
+    }
+    const { line, col } = cursorRef.current;
+    synctexForward({ project, job: currentJob, path: currentFile, line, col })
+      .then((res) => {
+        setHighlightTarget({ page: res.page, h: res.h, v: res.v, W: res.W, H: res.H, nonce: Date.now() });
+      })
+      .catch((err) => {
+        showToast(describeSynctexError(err));
+      });
+  }, [project, showToast, describeSynctexError]);
+
+  // Global keyboard shortcut: Ctrl+Alt+J triggers forward sync from
+  // wherever focus currently is (the editor, typically).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey && (e.key === 'j' || e.key === 'J')) {
+        e.preventDefault();
+        handleForwardSync();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleForwardSync]);
+
+  const handleCursorChange = useCallback((pos: { line: number; col: number }) => {
+    setCursor(pos);
+  }, []);
 
   const canCompileChapter = useMemo(() => {
     if (!activeFile) return false;
@@ -215,6 +333,8 @@ export function App() {
         showUndefinedRefHint={showUndefinedRefHint}
         onCompile={handleCompile}
         onRecompile={handleRecompile}
+        canForwardSync={!!activeFile && activeFile.toLowerCase().endsWith('.tex')}
+        onForwardSync={handleForwardSync}
       />
       <div className="lt-body">
         <FileTree
@@ -224,10 +344,26 @@ export function App() {
           onProjectChange={handleProjectChange}
           onFileSelect={setActiveFile}
         />
-        <EditorPane project={project} filePath={activeFile} diagnostics={diagnostics} jumpToLine={jumpToLine} />
-        <PdfViewer pdfUrl={pdfUrl} reloadToken={reloadToken} onPdfDoubleClick={handlePdfDoubleClick} />
+        <EditorPane
+          project={project}
+          filePath={activeFile}
+          diagnostics={diagnostics}
+          jumpToLine={jumpToLine}
+          onCursorChange={handleCursorChange}
+        />
+        <PdfViewer
+          pdfUrl={pdfUrl}
+          reloadToken={reloadToken}
+          onPdfDoubleClick={handlePdfDoubleClick}
+          highlightTarget={highlightTarget}
+        />
       </div>
       <LogPanel project={project} job={job} diagnostics={diagnostics} onJumpToLine={handleJumpToLine} />
+      {toast ? (
+        <div className="lt-toast" key={toast.nonce} role="status" aria-live="polite">
+          {toast.message}
+        </div>
+      ) : null}
     </div>
   );
 }
