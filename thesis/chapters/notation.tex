@@ -1,0 +1,148 @@
+\cleardoublepage
+\begingroup
+\pagestyle{plain} % removes running chapter headers on all notation pages
+\thispagestyle{plain}
+
+\phantomsection
+\addcontentsline{toc}{chapter}{Notation} % optional: include in TOC
+\markboth{Notation}{Notation}            % optional: harmless if pagestyle changes later
+
+\vspace*{50pt}
+{\normalfont\Huge\bfseries Notation\par}
+\vspace{40pt}
+
+For the reader's convenience, we collect the main notation used in this thesis.
+
+\paragraph*{Notation}
+
+\begingroup
+\small
+\setlength{\LTpre}{0.4em}
+\setlength{\LTpost}{0.4em}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{longtable}{@{}p{0.24\textwidth}p{0.70\textwidth}@{}}
+\hline
+\textbf{Symbol} & \textbf{Meaning} \\
+\hline
+\endfirsthead
+
+\hline
+\textbf{Symbol} & \textbf{Meaning} \\
+\hline
+\endhead
+
+$H$ & Separable Hilbert space (state space) \\
+$U$ & Separable Hilbert space (noise space) \\
+$\langle\cdot,\cdot\rangle_H$, $\|\cdot\|_H$ & Inner product and norm on $H$ \\
+$\mathcal B(H)$ & Borel $\sigma$-field of $H$ \\
+$\mathcal P(E)$, $\mathcal P_2(E)$ & Probability measures on a Polish space $E$, and those with finite second moment \\
+$f_\#\mu$ & Push-forward of a measure $\mu$ under a measurable map $f$ \\
+$\calS_p(H)$ & Space of $p$-Schatten class operators, for $p \in [0,\infty]$ \\
+$\mathcal S_1(H)$, $\mathcal S_\infty(H)$ & Trace-class operators and bounded operators on $H$ \\
+$\operatorname{Tr}$ & Trace of a trace-class operator \\
+$\mathcal N(m,Q)$ & Gaussian measure with mean $m$ and covariance operator $Q$ \\
+$\widehat\mu$ & Fourier transform of a measure $\mu$ in Chapter~1; not to be confused with empirical measures $\widehat\mu^N$ \\
+$Q \in \mathcal S_1(U)$ & Non-negative trace-class operator (noise covariance, when trace-class) \\
+$H_\mu$ & Cameron--Martin space of a Gaussian measure $\mu$ \\
+$H_Q := Q^{1/2}(U)$ & Cameron--Martin space associated with $Q$ \\
+$U_0 := Q^{1/2}(U)$ & Cameron--Martin space used for generalized $Q$-Wiener processes and stochastic integration \\
+$U_1$ & Larger Hilbert space in which a generalized Wiener process can be realized as an $U_1$-valued process \\
+$J\colon U_0\hookrightarrow U_1$ & Hilbert--Schmidt embedding used to realize the generalized Wiener process in $U_1$ \\
+$Q_1=JJ^*$ & Trace-class covariance of the $U_1$-valued realization of the generalized Wiener process \\
+$(\lambda_k,e_k)_{k\ge1}$ & Eigenpairs of a covariance operator $Q$ \\
+$\beta_k$ & Independent real-valued standard Brownian motions in the Wiener expansion \\
+$g_k:=Q^{1/2}e_k$ & Orthonormal basis elements of $U_0=Q^{1/2}(U)$ in the generalized Wiener construction \\
+$W^Q(t)$, $W^Q_\alpha(t)$ & Generalized $Q$-Wiener process and label-dependent family of generalized $Q$-Wiener processes \\
+$\mathbb W^Q$ & Law on $C(\mathbb R_+;U_1)$ of a generalized $Q$-Wiener process \\
+$(\Omega,\mathcal F,\mathbb P)$, $(\mathcal F_t)_{t\ge0}$ & Probability space and filtration \\
+$L_2^0 := L_2(H_Q,H)$, $L_2^{0,Q}:=L_2(U_0,H)$ & Hilbert--Schmidt operators from the Cameron--Martin noise space to $H$ \\
+$\mathcal N^2_{W^Q}(0,T;L_2^{0,Q})$ & Space of predictable $L_2^{0,Q}$-valued processes square-integrable in time and expectation \\
+$\Phi$ & Generic stochastic integrand or bounded Lipschitz test function, depending on context \\
+$c_p$ & Constant in the Hilbert-space Burkholder--Davis--Gundy inequality \\
+$L\colon D(L)\to H$, $S(t)=e^{tL}$ & Generator and associated $C_0$-semigroup \\
+$D(L)$, $D(L^*)$ & Domain of $L$ and of its Hilbert-space adjoint $L^*$ \\
+$L^*$ & Hilbert-space adjoint of $L$ \\
+$M,\omega$ & Constants in the semigroup bound $\|S(t)\|_{\mathcal{S}_{\infty}(H)} \le M e^{\omega t}$ \\
+$M_T:=Me^{\omega T}$ & Frequently used shorthand for the semigroup bound on $[0,T]$ \\
+$W_L(t)$ & Stochastic convolution, $W_L(t)=\int_0^t S(t-s)\Phi(s)\,dW^Q(s)$ \\
+$F_i(u)$, $\Sigma_i(u)$ & Drift and diffusion coefficients of the $i$th particle in the finite system \\
+$B_g,B_h$ & Uniform bounds for $g$ and $h$ \\
+$L_g,L_h$ & Lipschitz constants of $g$ and $h$ \\
+$C_g:=B_g+L_g$, $C_h:=B_h+L_h$ & Auxiliary constants used in stability and label-regularity estimates \\
+
+$\mathcal X_T := C([0,T];H)$ & Path space of continuous $H$-valued trajectories on $[0,T]$ \\
+$\mathcal B(\mathcal X_T)$ & Borel $\sigma$-field on $\mathcal X_T$ induced by the supremum norm \\
+$\|x\|_{*,t}$, $\|x\|_{*,T}$ & Running supremum norm and full-time supremum norm on $\mathcal X_T$ \\
+$\mathrm{ev}_t$ & Evaluation map on path space, $\mathrm{ev}_t(x)=x(t)$ \\
+$I=[0,1]$ & Label space \\
+$\mathcal I$ & Borel $\sigma$-field on $I$ \\
+$\lambda$ & Lebesgue measure on $I$ \\
+$\mathcal M_+(I)$ & Finite nonnegative Borel measures on $I$ \\
+$\mathcal B(I,\mathcal M_+(I))$ & Bounded measurable maps from $I$ into $\mathcal M_+(I)$ \\
+$\eta,\hat\eta$ & Digraph measures (DGMs) for drift and diffusion interactions \\
+$\eta^\alpha,\hat\eta^\alpha$ & Fiber measures of the DGMs at label $\alpha\in I$ \\
+$m_\eta,m_{\hat\eta}$ & Uniform mass bounds, $m_\eta=\sup_{\alpha\in I}\eta^\alpha(I)$ and $m_{\hat\eta}=\sup_{\alpha\in I}\hat\eta^\alpha(I)$ \\
+$W(\alpha,\beta)$ & Weighted graphon kernel or DGM density, when $\eta^\alpha(d\beta)=W(\alpha,\beta)\,d\beta$ \\
+$d_{\mathrm{BL},I}$ & Bounded-Lipschitz distance on finite measures over the label space $I$ \\
+$d_\infty(\eta,\nu)$ & Uniform bounded-Lipschitz metric on DGMs \\
+$\mathrm{BL}_1(E)$, $d_{\mathrm{BL}}$ & Unit ball of bounded Lipschitz test functions on $E$ and the associated bounded-Lipschitz distance \\
+$g\colon H\times H\to H$, $h\colon H\times H\to L_2^{0,Q}$ & Drift and noise interaction coefficients in Part~I \\
+$W_{2,t}(\mu,\nu)$, $W_{2,T}$ & Path-space Wasserstein--2 metric up to time $t$ and on all of $[0,T]$ \\
+$\widetilde{\mathcal N}_\infty$ & Family-law space of label-dependent probability measures on path space with uniformly bounded second moments \\
+$W_{2,t}^{\mathcal N,\infty}(\mu,\nu)$ & Uniform-in-label Wasserstein metric on family-law space \\
+$\mu=(\mu_\alpha)_{\alpha\in I}$, $\mu_{\alpha,t}$ & Label-indexed family of laws on path space and its time-$t$ marginal, $\mu_{\alpha,t}=(\mathrm{ev}_t)_\#\mu_\alpha$ \\
+$\bar\mu$, $\bar\mu_t$ & Averaged path law and averaged time-$t$ marginal \\
+$\bar u_{\alpha,0}$, $\bar u_\alpha$ & Initial datum and independent-process solution at label $\alpha$ \\
+$\bar\mu_{\alpha,0}$ & Initial law at label $\alpha$, namely $\mathcal L(\bar u_{\alpha,0})$ \\
+$b_\mu^\alpha(t,x)$, $\Sigma_\mu^\alpha(t,x)$ & Effective drift and diffusion coefficients in the independent process associated with a law family $\mu$ \\
+$F\colon \widetilde{\mathcal N}_\infty \to \widetilde{\mathcal N}_\infty$ & Fixed-point map defining the law-valued mean-field equation \\
+$A^N,\hat A^N$ & Adjacency matrices for drift and diffusion interactions in the $N$-particle system \\
+$\eta_{A^N},\eta_{\hat A^N}$, $I_i^N$ & DGMs associated with $A^N,\hat A^N$ and the canonical partition cells of $I=[0,1]$ \\
+$\alpha_A,\hat\alpha_A$ & Uniform square-summability bounds on the adjacency matrices \\
+$L_0,L_\eta,L_{\hat\eta}$ & Lipschitz constants for the initial law family and for the drift and diffusion DGM fibers \\
+$(\mathcal W,\mathbb Q)$ & Sigma-field and probability measure of the rich Fubini extension on $I\times\Omega$ \\
+$Z_\alpha$ & Random field $Z_\alpha=(\bar u_{\alpha,0},W^Q_\alpha)$ used in the Fubini-extension formulation \\
+$u_i^N$, $u_{i,0}^N$, $e_i(t)$ & $i$th particle trajectory, initial condition, and coupling error $e_i(t)=u_i^N(t)-\bar u_{i/N}(t)$ \\
+$\widehat\mu^N$, $\widehat\mu_t^N$ & Empirical path measure and empirical measure at fixed time $t$ \\
+$\Phi\colon \mathcal X_T\to\mathbb R$, $\phi$ & Bounded Lipschitz test function on path space and cylindrical test function on $H$ \\
+$\Phi_t$ & Cylindrical path-space test function $\Phi_t(x)=\phi(x(t))$ associated with a fixed-time test function $\phi$ \\
+$f_\Phi(\alpha)$ & Label function $f_\Phi(\alpha)=\int_{\mathcal X_T}\Phi(x)\,\mu_\alpha(dx)$ used in the Riemann-sum argument \\
+$\mathcal T$ & Cylindrical test core for the weak nonlinear Kolmogorov equation \\
+$D\varphi$, $D^2\varphi$ & First and second Fréchet derivatives of a cylindrical test function $\varphi\in\mathcal T$ \\
+$x\otimes y$ & Rank-one operator associated with $x,y\in H$ \\
+$P_m$ & Orthogonal projection onto $\operatorname{span}\{e_1,\ldots,e_m\}$ \\
+$C_b^2(\mathbb R^m)$, $C_b^\infty(\mathbb R^m)$ & Spaces of bounded twice continuously differentiable and bounded smooth test functions with bounded derivatives \\
+$\mu_{\alpha,s}$ & Time-$s$ marginal of $\mu_\alpha$, namely $(\mathrm{ev}_s)_\#\mu_\alpha$ \\
+
+$\rho(L)$ & Resolvent set of the operator $L$ \\
+$\Sigma_\vartheta$ & Sector $\{z\in\mathbb C: |\arg z|<\vartheta\}$ used in the definition of analytic semigroups \\
+$S_\varphi(t)$ & Analytic extension ray $S_\varphi(t):=S(e^{i\varphi}t)$ \\
+$(-L)^\theta$ & Fractional power of $-L$ for analytic semigroups with $0\in\rho(L)$ \\
+$H_\theta:=D((-L)^\theta)$ & Fractional-domain space associated with $L$ \\
+$\|\cdot\|_{H_\theta}$ & Fractional-domain norm, $\|x\|_{H_\theta}=\|(-L)^\theta x\|_H$ \\
+$\gamma,\rho,\tau$ & Spatial-regularity exponent, initial-time regularity exponent, and positive time cut-off in Chapter~4 \\
+$\mathcal X^\gamma_{\tau,T}$ & Stronger path space $C([\tau,T];H_\gamma)$ \\
+$\|x\|_{\gamma,*,\tau,T}$ & Supremum norm on $\mathcal X^\gamma_{\tau,T}$, $\sup_{t\in[\tau,T]}\|x(t)\|_{H_\gamma}$ \\
+$W^{(\gamma)}_{2,\tau,T}$ & Wasserstein--2 distance on $\mathcal P_2(\mathcal X^\gamma_{\tau,T})$ induced by $\|\cdot\|_{\gamma,*,\tau,T}$ \\
+$\mathcal X^\gamma_T$ & Stronger full-time path space $C([0,T];H_\gamma)$, used when regularity holds up to $t=0$ \\
+$\|x\|_{\gamma,*,T}$ & Supremum norm on $\mathcal X^\gamma_T$, $\sup_{t\in[0,T]}\|x(t)\|_{H_\gamma}$ \\
+$W^{(\gamma)}_{2,T}$ & Wasserstein--2 distance on $\mathcal P_2(\mathcal X^\gamma_T)$ \\
+$\operatorname{res}_\tau$ & Restriction map from $C([0,T];H)$ to $C([\tau,T];H)$ \\
+$\iota_{\tau,\gamma}$, $\iota_\gamma$ & Canonical embeddings from $H_\gamma$-valued path spaces into the corresponding $H$-valued path spaces \\
+$\mu_{\alpha}^{\tau,\gamma}$ & Law of the $H_\gamma$-valued version of $\bar u_\alpha$ on $[\tau,T]$ \\
+$\mu_{\alpha}^{\gamma}$ & Law of the $H_\gamma$-valued version of $\bar u_\alpha$ on $[0,T]$, when available \\
+$\bar\mu_{\tau,\gamma}$, $\bar\mu_{0,\gamma}$ & Averaged stronger path laws on $\mathcal X^\gamma_{\tau,T}$ and $\mathcal X^\gamma_T$ \\
+$u_i^{N,\tau,\gamma}$, $\bar u_{\alpha}^{\tau,\gamma}$ & $H_\gamma$-valued continuous versions of $u_i^N|_{[\tau,T]}$ and $\bar u_\alpha|_{[\tau,T]}$ \\
+$u_i^{N,0,\gamma}$, $\bar u_{\alpha}^{0,\gamma}$ & $H_\gamma$-valued continuous versions on $[0,T]$, when initial-time regularity is available \\
+$\widehat\mu^N_{\tau,\gamma}$ & Empirical path measure in the stronger space $\mathcal X^\gamma_{\tau,T}$ \\
+$\widehat\mu^N_{0,\gamma}$ & Empirical path measure in the stronger full-time space $\mathcal X^\gamma_T$ \\
+$\widehat\mu^N_{t,\gamma}$, $\bar\mu_{t,\gamma}$ & Fixed-time empirical measure and averaged limiting law in $H_\gamma$ \\
+$C_{L,\gamma,\tau}$, $C^0_{L,\gamma}$ & Constants in the strong label-regularity estimates away from zero and up to zero \\
+\hline
+\end{longtable}
+
+\endgroup
+
+
+

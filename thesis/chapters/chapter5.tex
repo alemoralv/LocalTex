@@ -1,0 +1,1155 @@
+
+
+
+\chapter{Application: Diffusion Kernel Learning on a Large Network}
+\label{sec:application-rkhs-klms}
+\setcounter{section}{0}
+
+\section{Mathematical Framework and Motivation}
+
+We now illustrate the results of Chapter~2 through a learning model: a 
+continuous-time, static-dictionary analogue of diffusion KLMS on a large
+heterogeneous network. The main mathematical definitions are given directly in the text, while
+additional machine learning terminology is collected at the end of the chapter.
+
+\begin{sdefn}[Reproducing Kernel Hilbert Space -- \cite{Aronszajn1950, BerlinetThomasAgnan2004}]
+Let \(\mathcal X\) be a non-empty set and let \(\kappa:\mathcal X\times \mathcal X\to\R\) be a positive-definite kernel. The \textbf{reproducing kernel Hilbert space} associated with \(\kappa\) is the Hilbert space \( (\mathcal H_\kappa, \langle \cdot,\cdot\rangle_{\mathcal H_\kappa})\) of real-valued functions on \(\mathcal X\) such that, for every \(x\in\mathcal X\), the section \(\kappa(x,\cdot)\) belongs to \(\mathcal H_\kappa\), and the reproducing property
+\[
+  f(x)=\langle f,\kappa(x,\cdot)\rangle_{\mathcal H_\kappa}
+\]
+holds for every \(f\in\mathcal H_\kappa\). That is to say, \(\mathcal H_\kappa\) is the completion of the linear span of \(\{\kappa(x,\cdot):x\in\mathcal X\}\) with inner product uniquely determined by
+\[
+  \left\langle \sum_{i=1}^m a_i \kappa(x_i,\cdot),
+  \sum_{j=1}^n b_j \kappa(y_j,\cdot)\right\rangle_{\mathcal H_\kappa}
+  =
+  \sum_{i=1}^m\sum_{j=1}^n a_i b_j \kappa(x_i,y_j).
+\]
+We refer to $\calX$ as the \textbf{input space of the RKHS kernel}.
+\end{sdefn}
+
+
+\begin{sdefn}[Static-Dictionary Diffusion Kernel Least-Mean-Squares Scheme -- \cite{GaoChenRichardHuang2015, LiuPokharelPrincipe2008, Sayed2014}]
+Let \(G=(V,E)\) be a graph, let \(\kappa\) be a positive-definite kernel on
+\(\mathcal X\), and let \(\mathcal H_\kappa\) be its RKHS. A
+\textbf{static-dictionary diffusion KLMS scheme} is a distributed kernel-gradient
+method in which each node \(i\in V\) keeps an RKHS-valued predictor
+\(f_i\in\mathcal H_\kappa\), updates it using a fixed local feature-response pair,
+and then exchanges predictor information with neighboring nodes. In the
+spatial case, the fixed feature may be written
+\(\psi_i=\kappa(x_i,\cdot)\), so that the local residual is
+\(d_i-\langle f_i,\psi_i\rangle_{\mathcal H_\kappa}=d_i-f_i(x_i)\).
+\end{sdefn}
+
+
+
+
+
+
+
+
+
+
+
+The discrete-time algorithms motivating the construction below belong to the
+family of kernel methods and diffusion strategies over networks see, for
+instance, \cite{KivinenSmolaWilliamson2004,LopesSayed2008,
+ChenRichardSayed2014,ScardapaneFierimonteDiLorenzoPanellaUncini2017,
+ShinYukawaCavalcanteDekorsy2018}. In their streaming form, these are adaptive
+learning schemes in which data arrive sequentially in time, the predictors are
+updated after each new observation, and several agents improve their local
+estimates by exchanging information with neighboring agents in a network. The
+construction below corresponds to the static-dictionary variant, in which each
+node is endowed with a single fixed observation rather than a stream, so that
+the only quantity evolving in time is the local RKHS-valued predictor, and the
+inter-agent exchange of information through the diffusion step is retained.
+
+This static-dictionary formulation below is relevant, for instance,  for distributed nonlinear
+regression over large sensor networks, where each node stores a local
+input-output observation and the network collectively reconstructs an unknown
+spatial field, such as a temperature, pollution, or other environmental signal
+\cite{GaoChenRichardHuang2015,ShinYukawaCavalcanteDekorsy2018}. In this type of regression, the network seeks
+to learn an unknown nonlinear input-output relation from spatially-distributed
+observations. Each node \(i\) stores only its own datum \((x_i,d_i)\), performs a
+local kernel-gradient update in the RKHS \(\mathcal H_\kappa\), and then exchanges
+its intermediate predictor with neighboring nodes. Thus, the goal is to obtain, through local communication,
+a family of predictors \(f_i^n\in\mathcal H_\kappa\) that approximate a common
+nonlinear regression function \(f:\mathcal X\to\mathbb R\). More generally,
+diffusion kernel adaptive filtering methods have been used to model
+decentralized learning tasks in which agents cannot, or should not, transmit all
+raw data to a central processor, and instead improve their local predictors by
+exchanging intermediate estimates with neighboring agents
+\cite{LopesSayed2008,ChenRichardSayed2014,Sayed2014}. The static-dictionary
+case considered here should therefore be understood as an idealization of online KLMS-type methods used in nonlinear
+regression, time-series prediction, system identification, classification, and
+novelty detection, while retaining the RKHS-valued predictor and the diffusion
+mechanism that are central to  distributed kernel-learning 
+\cite{KivinenSmolaWilliamson2004,LiuPokharelPrincipe2008}.
+
+
+
+
+
+\section{Prediction as a Stochastic Gradient Flow}
+
+
+Let \(\mathcal X, I=[0,1]\). Though both are equal to the unit interval, the two objects play a different role: the former is the input space of the RKHS kernel, whereas the latter is the label-space. Fix a length scale \(\ell>0\), let
+\[
+  \kappa(x,x')
+  :=
+  \exp\left(-\frac{|x-x'|^2}{2\ell^2}\right),
+  \qquad x,x'\in \mathcal X,
+\]
+and denote by \(\mathcal H_\kappa\) the corresponding RKHS. It is infinite-dimensional, since for every \(n\in\N\) and every collection of
+pairwise distinct points \(x_1,\dots,x_n\in \mathcal X\), the Gram matrix $\bigl(\kappa(x_i,x_j)\bigr)_{i,j=1}^n$ is positive-definite and therefore has rank \(n\). Consequently,
+\(\mathcal H_\kappa\) contains \(n\) linearly independent kernel sections
+\(\kappa(x_1,\cdot),\dots,\kappa(x_n,\cdot)\) for every \(n\),  so
+\(\mathcal H_\kappa\) cannot be finite-dimensional.  Furthermore, since \(\mathcal X\) is
+compact and \(\kappa\) is continuous, \(\mathcal H_\kappa\) is separable (cf. \cite{Aronszajn1950} or \cite{SteinwartChristmann2008}, Lemma 4.33). We take
+as Hilbert state space
+\[
+  H
+  :=
+  \mathcal H_\kappa\oplus \mathcal H_\kappa\oplus \mathbb R,
+  \qquad
+  \|(f,\psi,r)\|_H^2
+  =
+  \|f\|_{\mathcal H_\kappa}^2
+  +
+  \|\psi\|_{\mathcal H_\kappa}^2
+  +
+  |r|^2.
+\]
+The interpretation is as follows. The first coordinate \(f\) is the 
+\textbf{learned predictor} at a sensor node: at input \(x\), it produces the prediction \(f(x)\).
+Since \(f\) is learned from data, it may also be called the current \textbf{estimator} of
+the node's local regression function. The second coordinate \(\psi\) is a static \textbf{local feature template}, and the third coordinate \(r\) is a \textbf{normalized local
+response}.
+
+
+
+For the \textbf{spatial-reconstruction interpretation} one may take
+\[
+  \psi(\alpha)=\kappa(\alpha,\cdot),
+  \qquad
+  r(\alpha)=y(\alpha),
+\]
+where \(y:I\to[-1,1]\) is a Lipschitz \textbf{target field} with Lipschitz constant $L_y$. Note that although $\psi: I \to \calH_{\kappa}$, we have implicitly identified label-space $I$ and the input space of the RKHS kernel $\calX$ through $\iota: I \to \calX$ as the identity map.
+
+Let \(\Pi_c\) denote the metric projection in \(\mathcal H_\kappa\) onto the
+closed ball of radius \(c\). Since closed balls in Hilbert spaces are also 
+convex, \(\Pi_c\) is well-defined and nonexpansive (cf. \cite{BauschkeCombettes2011}, Thm. 3.14 and Prop. 4.8). Let
+\[
+  \rho(e):=(-1)\vee(e\wedge 1),
+  \qquad e\in\mathbb R,
+\]
+be the clipped\footnote{Clipping is the operation of replacing a residual \(e\in\mathbb R\) by a bounded score.} \textbf{Huber score} and let \(\Phi:\mathbb R\to\mathbb R\) be a Huber potential with derivative
+\(\Phi'=\rho\), namely
+\[
+  \Phi(e)=
+  \begin{cases}
+    \frac12 e^2, & |e|\le1,\\[1mm]
+    |e|-\frac12, & |e|>1.
+  \end{cases}
+\]
+
+
+
+For a fixed pair \((\psi_i,r_i)\in\mathcal H_\kappa\times\mathbb R\) and a fixed network
+configuration \((f_1,\dots,f_N)\in\mathcal H_\kappa^N\), consider the
+\textbf{(nodewise) loss function}
+\[
+  \mathcal J_{i,\psi_i,r_i}^N(f_i;f_{-i})
+  :=
+  \frac\lambda2\|f_i\|_{\mathcal H_\kappa}^2
+  +
+  \theta\,\Phi\bigl(r_i-\langle f_i,\psi_i\rangle_{\mathcal H_\kappa}\bigr)
+  +
+  \frac\gamma{2N}\sum_{j=1}^N A_{ij}^N
+  \|f_i-f_j\|_{\mathcal H_\kappa}^2,
+  \qquad \lambda,\theta,\gamma>0.
+\]
+Here \(f_{-i}\) denotes the neighboring predictors, which are viewed as fixed
+when differentiating with respect to \(f_i\). The first term is the
+\textbf{Tikhonov regularization term}: it penalizes large RKHS norm and therefore
+stabilizes the estimator, while giving rise to
+the decay term \(-\lambda f_i\) in the gradient flow. The second term is the local robust
+\textbf{Huber data-fit term}: it compares the normalized response \(r_i\) with
+the prediction \(\langle f_i,\psi_i\rangle_{\mathcal H_\kappa}\), behaves
+quadratically for small residuals, and only linearly for large residuals, so
+that the associated score is clipped through \(\rho=\Phi'\). The third term is
+the \textbf{consensus term}: it penalizes disagreement between \(f_i\) and the
+predictors received from neighboring nodes, with weights \(A_{ij}^N\), and
+therefore models cooperation, or diffusion of information, across the network.
+
+The function \(\mathcal J_{i,\psi_i,r_i}^N\) is Fréchet differentiable with
+respect to \(f_i\), and
+\[
+  \nabla_{f_i}\mathcal J_{i,\psi_i,r_i}^N(f_i;f_{-i})
+  =
+  \lambda f_i
+  -
+  \theta\,\rho\bigl(r_i-\langle f_i,\psi_i\rangle_{\mathcal H_\kappa}\bigr)\psi_i
+  +
+  \frac\gamma N
+  \sum_{j=1}^N A_{ij}^N
+  \bigl(f_i-f_j\bigr).
+\]
+Consequently, the negative gradient flow of
+\(\mathcal J_{i,\psi_i,r_i}^N\) is
+\begin{equation}\label{eq:gradientflowterm}
+  \dot f_i(t)
+  =
+  -\lambda f_i(t)
+  +
+  \theta\,\rho\bigl(r_i-\langle f_i(t),\psi_i\rangle_{\mathcal H_\kappa}\bigr)\psi_i
+  +
+  \frac\gamma N
+  \sum_{j=1}^N A_{ij}^N
+  \bigl(f_j(t)-f_i(t)\bigr).
+\end{equation}
+
+
+
+
+
+
+
+
+
+
+
+We take  \(U\) to be a separable infinite-dimensional Hilbert space and let \(Q:U\to U\) be a nonnegative symmetric
+trace-class operator. Thus, \(W_i^Q\) is a \(U\)-valued \(Q\)-Wiener process.
+Let \(\mathcal C:U\to\mathcal H_\kappa\) be a bounded linear operator. Since
+\(Q\) is trace-class, the operator \(\mathcal C Q^{1/2}:U\to\mathcal H_\kappa\)
+is Hilbert--Schmidt:
+\[
+\|\mathcal C Q^{1/2}\|_{\mathrm{HS}(U,\mathcal H_\kappa)}^2
+=
+\operatorname{Tr}\!\left(Q^{1/2}\mathcal C^*\mathcal C Q^{1/2}\right)
+\le
+\|\mathcal C\|_{\mathcal{S}_{\infty}(U,\mathcal H_\kappa)}^2 \operatorname{Tr}(Q)
+<\infty.
+\]
+We interpret
+\begin{equation}\label{eq:stochasticaddednoise}
+    \mathcal C\,dW_i^Q(t)
+\end{equation}
+as a function-valued stochastic perturbation of the
+local kernel-gradient update, in the sense that the operator \(\mathcal C Q^{1/2}\) determines the covariance structure of the
+random directions in the predictor space \(\mathcal H_\kappa\). Combining \eqref{eq:gradientflowterm} and \eqref{eq:stochasticaddednoise} with appropriate clipping and projections yields the corresponding system of interacting particles \eqref{eq:particle-system}. More precisely:
+
+
+Let $M, R>0$ be fixed projection radii, and $\sigma>0$ be the strength of the stochastic perturbation. Set
+\[
+  e(f,\psi,r)
+  :=
+  r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}.
+\]
+Define the linear operator
+\[
+  L(f,\psi,r):=(-\lambda f,0,0),
+\]
+and define \(g:H\times H\to H\) and
+\(h:H\times H\to L_2^{0,Q}(U,H)\) by
+\[
+\begin{aligned}
+  g\bigl((f,\psi,r),(\widetilde f,\widetilde\psi,\widetilde r)\bigr)
+  &:=
+  \left(
+  \theta\,
+  \rho\!\left(
+    r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}
+  \right)
+  \Pi_1\psi
+  +
+  \gamma\,\Pi_R(\widetilde f-f),
+  0,0
+  \right),
+  \\[1mm]
+  \left[
+  h\bigl((f,\psi,r),(\widetilde f,\widetilde\psi,\widetilde r)\bigr)
+  \right]z
+  &:=
+  \left(
+  \sigma\,
+  \rho\!\left(
+    r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C z,
+  0,0
+  \right),
+  \qquad z\in U.
+\end{aligned}
+\]
+The first part of \(g\) is a clipped \textbf{local kernel-gradient term}, while the
+second part is a projected \textbf{network-consensus term}. The operator \(h\) models a
+function-valued stochastic perturbation of the local kernel-gradient update:
+the local residual controls the amplitude of the stochastic perturbation, while
+the operator \(\mathcal C Q^{1/2}\) determines the covariance structure of the
+random directions in the predictor space \(\mathcal H_\kappa\). Note that without the clipping and the projections, the usual
+squared-loss KLMS residual and the untruncated pairwise difference need not be
+globally bounded or globally Lipschitz on the RKHS, which we need to satisfy the assumptions \hyperref[Hstar2]{\textbf{(H$^*$2)}} and \hyperref[Hstar3]{\textbf{(H$^*$3)}}.
+
+
+We encode the heterogeneous network by normalized Gaussian interaction kernels.
+Let
+\[
+  \widetilde a(\alpha,\zeta)
+  :=
+  \exp\left(-\frac{|\alpha-\zeta|^2}{2\ell_G^2}\right),
+  \qquad
+  \widetilde{\widehat a}(\alpha,\zeta)
+  :=
+  \exp\left(-\frac{|\alpha-\zeta|^2}{2\widehat\ell_G^2}\right),
+\]
+and set
+\[
+  Z(\alpha):=\int_0^1 \widetilde a(\alpha,\zeta)\,d\zeta,
+  \qquad
+  \widehat Z(\alpha):=\int_0^1 \widetilde{\widehat a}(\alpha,\zeta)\,d\zeta.
+\]
+Since \(Z\) and \(\widehat Z\) are bounded above and below by positive constants,
+we may define
+\[
+  a(\alpha,\zeta):=\frac{\widetilde a(\alpha,\zeta)}{Z(\alpha)},
+  \qquad
+  \widehat a(\alpha,\zeta):=
+  \frac{\widetilde{\widehat a}(\alpha,\zeta)}{\widehat Z(\alpha)}.
+\]
+Then,
+\[
+  \eta^\alpha(d\zeta):=a(\alpha,\zeta)\,d\zeta,
+  \qquad
+  \widehat\eta^\alpha(d\zeta):=\widehat a(\alpha,\zeta)\,d\zeta
+\]
+are bounded DGMs satisfying $\eta^\alpha(I)=1$ and $\widehat\eta^\alpha(I)=1$. The normalization is convenient, because it prevents the local learning rate from
+being multiplied by a label-dependent row mass.\footnote{Without this
+normalization, a label with larger row mass \(Z(\alpha)\) would 
+receive a larger learning-rate multiplier, not because the algorithm chose a
+larger learning rate, but because that row of the graph has more total
+mass.}
+
+At the particle level, define the initial condition $u_{i,0}^N
+  :=
+  \bigl(0,\kappa(i/N,\cdot),y(i/N)\bigr)$ for $i \in \set{1,...,N}$. Let
+\[
+  A_{ij}^N
+  :=
+  \frac{a(i/N,j/N)}
+       {N^{-1}\sum_{k=1}^N a(i/N,k/N)},
+  \qquad
+  \widehat A_{ij}^N
+  :=
+  \frac{\widehat a(i/N,j/N)}
+       {N^{-1}\sum_{k=1}^N \widehat a(i/N,k/N)}.
+\]
+Then, $\frac1N\sum_{j=1}^N A_{ij}^N=1$ and $\frac1N\sum_{j=1}^N \widehat A_{ij}^N=1$. The finite particle system \eqref{eq:particle-system} becomes, in the learned predictor coordinate,
+\[
+\begin{aligned}
+  df_i^N(t)
+  ={}&
+  -\lambda f_i^N(t)\,dt
+  +
+  \theta\,
+  \rho\!\left(
+    y(i/N)
+    -
+    \left\langle
+      \Pi_M f_i^N(t),\kappa(i/N,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \kappa(i/N,\cdot)\,dt
+  \\[1mm]
+  &+
+  \frac{\gamma}{N}\sum_{j=1}^N
+  A_{ij}^N\,
+  \Pi_R\!\left(f_j^N(t)-f_i^N(t)\right)\,dt
+  \\[1mm]
+  &+
+  \sigma\,
+  \rho\!\left(
+    y(i/N)
+    -
+    \left\langle
+      \Pi_M f_i^N(t),\kappa(i/N,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C\,dW_i^Q(t),
+\end{aligned}
+\]
+while for the other two coordinates, we get
+\[
+  \psi_i^N(t)\equiv \kappa(i/N,\cdot),
+  \qquad
+  r_i^N(t)\equiv y(i/N).
+\]
+
+This is a continuous-time diffusion-KLMS system on a heterogeneous
+network. We emphasize that each sensor node $i$ is
+endowed with a single fixed observation pair $(i/N,\,y(i/N))$ and a
+single fixed feature template $\kappa(i/N,\cdot)$, and is not fed a
+sequential stream of input--output samples. The only object that
+evolves in time is the local predictor $f^N_i(t)$. In streaming KLMS,
+the residual changes at every step because a fresh sample arrives at
+each iteration. Here, instead, the residual
+$y(i/N)-\langle\Pi_M f^N_i(t),\kappa(i/N,\cdot)\rangle_{H_\kappa}$
+changes only through the evolution of $f^N_i(t)$. This corresponds to
+the spatial-reconstruction interpretation introduced above, in which
+the network plays the role of a continuum of sensors, each anchored at
+a fixed spatial label, collectively reconstructing the target field
+$y$ through their RKHS-valued predictors.
+
+
+
+ 
+
+We now verify the hypotheses \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar8]{\textbf{(H$^*$8)}} in order to apply the results of Chapter 2:
+
+For \hyperref[Hstar1]{\textbf{(H$^*$1)}}, we note that the operator \(L\) is bounded on \(H\). Hence, it generates the strongly
+continuous semigroup
+\[
+  S(t)(f,\psi,r)=(e^{-\lambda t}f,\psi,r),
+  \qquad t\ge0.
+\]
+Moreover, we have the semigroup bound $ \|S(t)\|_{\mathcal{S}_{\infty}(H)}\le 1 = 1 \cdot e^{0 \cdot t}$, for all $t \geq 0$ (cf. \eqref{eq:semigroup-bound}).
+
+To see \hyperref[Hstar2]{\textbf{(H$^*$2)}}, we set
+\[
+  T(f,\psi,r)
+  :=
+  \theta\,
+  \rho\!\left(
+    r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}
+  \right)\Pi_1\psi,
+  \qquad
+  C(f,\widetilde f):=\gamma\,\Pi_R(\widetilde f-f).
+\]
+Then,
+\[
+  g\bigl((f,\psi,r),(\widetilde f,\widetilde\psi,\widetilde r)\bigr)
+  =
+  (T(f,\psi,r)+C(f,\widetilde f),0,0).
+\]
+Since \(|\rho|\le1\), \(\|\Pi_1\psi\|\le1\), and
+\(\|\Pi_R(\widetilde f-f)\|\le R\),
+\[
+  \|g(u,\widetilde u)\|_H
+  \le
+  \theta+\gamma R =: B_g.
+\]
+For the Lipschitz estimate, let \(u_m=(f_m,\psi_m,r_m)\), \(m=1,2\), and set
+\[
+  s_m
+  :=
+  r_m-\langle \Pi_M f_m,\Pi_1\psi_m\rangle_{\mathcal H_\kappa}.
+\]
+Using nonexpansiveness of metric projections,
+\[
+\begin{aligned}
+  |s_1-s_2|
+  &\le
+  |r_1-r_2|
+  +
+  \|\Pi_Mf_1-\Pi_Mf_2\|\,\|\Pi_1\psi_1\|
+  +
+  \|\Pi_Mf_2\|\,\|\Pi_1\psi_1-\Pi_1\psi_2\|
+  \\
+  &\le
+  |r_1-r_2|
+  +
+  \|f_1-f_2\|
+  +
+  M\|\psi_1-\psi_2\|
+  \\
+  &\le
+  K_M\|u_1-u_2\|_H,
+\end{aligned}
+\]
+where \(K_M:=\sqrt{M^2+2}\). Since \(\rho\) is \(1\)-Lipschitz,
+\[
+\begin{aligned}
+  \|T(u_1)-T(u_2)\|
+  &\le
+  \theta |\rho(s_1)-\rho(s_2)|\,\|\Pi_1\psi_1\|
+  +
+  \theta|\rho(s_2)|\,\|\Pi_1\psi_1-\Pi_1\psi_2\|
+  \\
+  &\le
+  \theta(K_M+1)\|u_1-u_2\|_H.
+\end{aligned}
+\]
+Furthermore,
+\[
+\begin{aligned}
+  \|C(f_1,\widetilde f_1)-C(f_2,\widetilde f_2)\|
+  &\le
+  \gamma\|(\widetilde f_1-f_1)-(\widetilde f_2-f_2)\|
+  \\
+  &\le
+  \gamma\|f_1-f_2\|
+  +
+  \gamma\|\widetilde f_1-\widetilde f_2\|.
+\end{aligned}
+\]
+Therefore
+\[
+  \|g(u_1,\widetilde u_1)-g(u_2,\widetilde u_2)\|_H
+  \le
+  \bigl[\theta(K_M+1)+\gamma\bigr]\|u_1-u_2\|_H
+  +
+  \gamma\|\widetilde u_1-\widetilde u_2\|_H.
+\]
+Thus, one can take $ L_g=\theta(K_M+1)+\gamma$.
+
+For \hyperref[Hstar3]{\textbf{(H$^*$3)}}, we now set $K_{\mathcal C,Q}
+  :=
+  \|\mathcal C Q^{1/2}\|_{L_2(U,\mathcal H_\kappa)}<\infty$. Then, 
+\[
+  \|h(u,\widetilde u)\|_{L_2^{0,Q}(U,H)}
+  =
+  \sigma|\rho(e(u))|\,\|\mathcal C Q^{1/2}\|_{L_2(U,\mathcal H_\kappa)}
+  \le
+  \sigma K_{\mathcal C,Q} =: B_h.
+\]
+The same estimate as for the residual \(s\) above gives
+\[
+\begin{aligned}
+  \|h(u_1,\widetilde u_1)-h(u_2,\widetilde u_2)\|_{L_2^{0,Q}(U,H)}
+  &\le
+  \sigma
+  |\rho(e(u_1))-\rho(e(u_2))|\,
+  K_{\mathcal C,Q}
+  \\
+  &\le
+  \sigma K_{\mathcal C,Q}K_M\|u_1-u_2\|_H =: L_h \|u_1-u_2\|_H.
+\end{aligned}
+\]
+
+The bounded DGM condition \hyperref[Hstar4]{\textbf{(H$^*$4)}} is clearly satisfied, as we had already seen that the DGMs have unit mass, and therefore  $ m_\eta, m_{\widehat\eta}=1$.
+
+
+For \hyperref[Hstar5]{\textbf{(H$^*$5)}}, we first note that the  normalized kernels \(a\) and \(\widehat a\) are bounded. Hence, there exists
+a constant \(C_a<\infty\), independent of \(N\), such that
+\[
+  0\le A_{ij}^N\le C_a,
+  \qquad
+  0\le \widehat A_{ij}^N\le C_a,
+  \qquad i,j=1,\dots,N.
+\]
+Thus,
+\[
+  \sup_{N\ge1}\sup_{1\le i\le N}
+  \frac1N\sum_{j=1}^N (A_{ij}^N)^2
+  \le C_a^2<\infty,
+\]
+and the same goes for \(\widehat A^N\). Therefore, \hyperref[Hstar5]{\textbf{(H$^*$5)}} holds.
+
+Let $\bar u_{\alpha,0}
+  :=
+  (0,\kappa(\alpha,\cdot),y(\alpha))$ and $\bar\mu_{\alpha,0}:=\delta_{\bar u_{\alpha,0}}$. Then,
+\[
+  \sup_{\alpha\in I}
+  \int_H \|x\|_H^2\,\bar\mu_{\alpha,0}(dx)
+  =
+  \sup_{\alpha\in I}
+  \left(
+    \|\kappa(\alpha,\cdot)\|_{\mathcal H_\kappa}^2
+    +
+    |y(\alpha)|^2
+  \right)
+  \le 2,
+\]
+because \(\|\kappa(\alpha,\cdot)\|_{\mathcal H_\kappa}^2=\kappa(\alpha,\alpha)=1\)
+and \(|y|\le1\). The deterministic family
+\(\alpha\mapsto \bar u_{\alpha,0}\) is measurable. On a rich Fubini extension, one may realize an
+essentially pairwise independent continuum family of \(U\)-valued \(Q\)-Wiener
+processes \((W_\alpha^Q)_{\alpha\in I}\), independent of the deterministic
+initial family and thereby satisfy the remaining conditions in \hyperref[Hstar6]{\textbf{(H$^*$6)}}.
+
+Furthermore, by definition, $u_{i,0}^N=\bar u_{i/N,0}$, so
+\[
+  \frac1N\sum_{i=1}^N
+  \|u_{i,0}^N-\bar u_{i/N,0}\|_H^2
+  =
+  0.
+\]
+Moreover, by the additive structure of $H$ and $||\kappa (i/N, \cdot)||^2_{\calH_\kappa}, |y(i/N)|^2 \leq 1$, we have
+\[
+  \sup_{N\ge1}
+  \frac1N\sum_{i=1}^N \|u_{i,0}^N\|_H^2
+  \le2,
+\]
+so that \hyperref[Hstar7]{\textbf{(H$^*$7)}} holds.
+
+To show that the initial laws are Lipschitz, we first recall that by the reproducing property (cf. \cite{Aronszajn1950}),
+\[
+\begin{aligned}
+  \|\kappa(\alpha,\cdot)-\kappa(\alpha',\cdot)\|_{\mathcal H_\kappa}^2
+  &=
+  \kappa(\alpha,\alpha)
+  +
+  \kappa(\alpha',\alpha')
+  -
+  2\kappa(\alpha,\alpha')
+  \\
+  &=
+  2-2\exp\left(-\frac{|\alpha-\alpha'|^2}{2\ell^2}\right)
+  \\
+  &\le
+  \frac{|\alpha-\alpha'|^2}{\ell^2},
+\end{aligned}
+\]
+where in the last step we used \(1-e^{-x}\le x\) for \(x\ge0\). Since $\bar u_{\alpha,0}
+  =
+  (0,\kappa(\alpha,\cdot),y(\alpha))$, we have
+\[
+\begin{aligned}
+  \|\bar u_{\alpha,0}-\bar u_{\alpha',0}\|_H^2
+  &=
+  \|\kappa(\alpha,\cdot)-\kappa(\alpha',\cdot)\|_{\mathcal H_\kappa}^2
+  +
+  |y(\alpha)-y(\alpha')|^2
+  \\
+  &\le
+  \ell^{-2}|\alpha-\alpha'|^2
+  +
+  L_y^2|\alpha-\alpha'|^2
+  \\
+  &=
+  (\ell^{-2}+L_y^2)|\alpha-\alpha'|^2,
+\end{aligned}
+\]
+Now, since
+\(\bar\mu_{\alpha,0}=\delta_{\bar u_{\alpha,0}}\) and
+\(\bar\mu_{\alpha',0}=\delta_{\bar u_{\alpha',0}}\), the only coupling between
+these two Dirac masses is
+\(\delta_{(\bar u_{\alpha,0},\bar u_{\alpha',0})}\). Hence,
+\[
+  W_2(\bar\mu_{\alpha,0},\bar\mu_{\alpha',0})
+  =
+  \|\bar u_{\alpha,0}-\bar u_{\alpha',0}\|_H.
+\]
+Therefore,
+\[
+  W_2(\bar\mu_{\alpha,0},\bar\mu_{\alpha',0})
+  \le
+  \sqrt{\ell^{-2}+L_y^2}\,|\alpha-\alpha'|,
+\]
+showing \eqref{eq:init-label-Lip-prime}.
+
+The normalized kernels \(a\) and \(\widehat a\) are Lipschitz in the first
+variable with some Lipschitz constant $L_a$. Therefore, for every \(\varphi:I\to\mathbb R\) with
+\(\|\varphi\|_\infty\le1\) and \(\mathrm{Lip}(\varphi)\le1\),
+\[
+\begin{aligned}
+  \left|
+  \int_I \varphi\,d\eta^\alpha
+  -
+  \int_I \varphi\,d\eta^{\alpha'}
+  \right|
+  &=
+  \left|
+  \int_0^1
+  \varphi(\zeta)
+  \bigl(a(\alpha,\zeta)-a(\alpha',\zeta)\bigr)\,d\zeta
+  \right|
+  \\
+  &\le
+  L_a|\alpha-\alpha'|.
+\end{aligned}
+\]
+Taking the supremum over such \(\varphi\) gives
+\[
+  d_{BL,I}(\eta^\alpha,\eta^{\alpha'})
+  \le
+  L_a|\alpha-\alpha'|.
+\]
+The same argument can be applied to \(\widehat a\) with a constant
+\(L_{\widehat a}<\infty\). Thus, \hyperref[Hstar8]{\textbf{(H$^*$8)}} holds.
+
+
+Finally, standard Riemann-sum estimates for Lipschitz densities on
+\( I^2\) yield
+\[
+  d_\infty(\eta_{A^N},\eta)=O(N^{-1}),
+  \qquad
+  d_\infty(\eta_{\widehat A^N},\widehat\eta)=O(N^{-1}).
+\]
+
+
+
+
+
+
+
+
+We have therefore verified all assumptions of Theorem~\ref{thm:mfl}. Hence,
+if \(\mu=(\mu_\alpha)_{\alpha\in I}\) denotes the unique law-valued solution of
+the independent process, then,
+\[
+  \widehat\mu^N
+  :=
+  \frac1N\sum_{i=1}^N\delta_{u_i^N(\cdot)}
+  \quad\Longrightarrow\quad
+  \bar\mu
+  :=
+  \int_0^1 \mu_\alpha\,d\alpha
+\]
+weakly in probability in \(\mathcal P(\mathcal X_T)\). In particular, for every
+bounded Lipschitz \(\Phi:\mathcal X_T\to\mathbb R\),
+\[
+  \left|
+  \int_{\mathcal X_T}\Phi(x)\,\widehat\mu^N(dx)
+  -
+  \int_{\mathcal X_T}\Phi(x)\,\bar\mu(dx)
+  \right|
+  \xrightarrow{\mathbb P}0.
+\]
+
+The limiting independent process has the form
+\[
+  \bar u_\alpha(t)
+  =
+  \bigl(\bar f_\alpha(t),\kappa(\alpha,\cdot),y(\alpha)\bigr).
+\]
+Since the second and third coordinates are static, the resulting equation is an
+\textbf{RKHS-valued stochastic evolution equation} for the predictor coordinate:
+\[
+\begin{aligned}
+  d\bar f_\alpha(t)
+  ={}&
+  -\lambda \bar f_\alpha(t)\,dt
+  +
+  \theta\,
+  \rho\!\left(
+    y(\alpha)
+    -
+    \left\langle
+      \Pi_M\bar f_\alpha(t),\kappa(\alpha,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \kappa(\alpha,\cdot)\,dt
+  \\
+  &+
+  \gamma
+  \int_0^1
+  \int_{\mathcal H_\kappa}
+  \Pi_R\!\left(\widetilde f-\bar f_\alpha(t)\right)
+  \mu_{\zeta,t}^f(d\widetilde f)\,
+  \eta^\alpha(d\zeta)\,dt
+  \\
+  &+
+  \sigma\,
+  \rho\!\left(
+    y(\alpha)
+    -
+    \left\langle
+      \Pi_M\bar f_\alpha(t),\kappa(\alpha,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C\,dW_\alpha^Q(t),
+\end{aligned}
+\]
+where \(\mu_{\zeta,t}^f\) denotes the time-\(t\) marginal law of the predictor
+coordinate under \(\mu_\zeta\). Thus, the large heterogeneous network of
+RKHS-valued learners is asymptotically described by a continuum family of
+independent infinite-dimensional learners coupled only through their laws.
+
+Finally, applying Corollary~\ref{cor:fixed-time}, for every fixed
+\(t\in[0,T]\),
+\[
+  \frac1N\sum_{i=1}^N \delta_{u_i^N(t)}
+  \quad\Longrightarrow\quad
+  \int_0^1 \mu_{\alpha,t}\,d\alpha
+\]
+weakly in probability in \(\mathcal P(H)\). Applying this to test functions
+depending only on the predictor coordinate gives the corresponding convergence
+of the empirical laws of the learned RKHS functions \(f_i^N(t)\).
+
+
+
+Theorem \ref{prop:label-regularity} also has a direct interpretation in this model:
+there exists a constant
+\[
+  C_L
+  =
+  C_L\bigl(
+    T,\lambda,\theta,\gamma,\sigma, M, R,\ell,L_y,
+    \ell_G,\widehat\ell_G,
+    K_{\mathcal C,Q}
+  \bigr)
+  <\infty
+\]
+such that for all \(t\in[0,T]\)
+\[
+  W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L|\alpha_1-\alpha_2|,
+  \qquad
+  \alpha_1,\alpha_2\in I.
+\]
+
+Thus, nearby sensor labels do not only have nearby expected predictors but also
+have nearby laws of the entire RKHS-valued learning trajectory, so the spatial
+heterogeneity of the distributed online kernel learner is quantitatively stable.
+
+
+
+In terms of distributed learning, the preceding conclusions mean
+that the robust diffusion-KLMS network admits a stable macroscopic description.
+The empirical population of RKHS-valued predictors generated by the finite
+network converges, at the level of path laws, to a continuum mixture of
+label-dependent representative learners. Thus, large-network observables such as
+ risk proxies,  prediction-error functionals, terminal performance
+statistics, and stability diagnostics may be computed from the limiting
+law-valued system rather than from the full finite network.
+
+The label-regularity estimate shows
+that the stochastic learning behavior varies Lipschitz-continuously with the
+sensor label, in the sense that nearby sensors have nearby predictor-path laws in Wasserstein
+distance. The result is therefore a quantitative stability
+statement for the learned RKHS functions themselves. In particular, replacing a
+sensor by a nearby representative sensor, or approximating the continuum of
+sensor labels by a sufficiently fine grid, introduces an error controlled by the
+label distance at the level of predictor laws. This provides a mathematical
+justification for coarse-grained descriptions, local interpolation, and
+representative-node approximations in large spatial networks of online kernel
+learners.
+
+From the modelling viewpoint, the estimate also identifies the parameters that
+govern spatial stability. The target-field regularity, the RKHS kernel length
+scale, the graph interaction length scales, the learning and consensus strengths,
+and the covariance scale of the stochastic-gradient perturbation all enter the
+constant \(C_L\). Hence, Thm. \ref{prop:label-regularity} also formalizes the intuition that smoother
+targets, smoother interaction kernels, and controlled stochastic perturbations
+lead to a more spatially stable distributed learning process, whereas highly
+localized graph interactions, rapidly varying target fields, or large
+function-valued gradient noise may increase sensitivity to the sensor label.
+
+
+\begin{rmk}
+    Without the clipping and the projections, the particle system of the predictor coordinate and that of the corresponding independent process have the form
+    \[
+\begin{aligned}
+  df_i^N(t)
+  ={}&
+  -\lambda f_i^N(t)\,dt
+  +
+  \theta\,
+  \left(
+    y(i/N)
+    -
+    \left\langle
+      f_i^N(t),\kappa(i/N,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \kappa(i/N,\cdot)\,dt
+  \\[1mm]
+  &+
+  \frac{\gamma}{N}\sum_{j=1}^N
+  A_{ij}^N\,
+  \left(f_j^N(t)-f_i^N(t)\right)\,dt
+  \\[1mm]
+  &+
+  \sigma\,
+  \left(
+    y(i/N)
+    -
+    \left\langle
+      f_i^N(t),\kappa(i/N,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C\,dW_i^Q(t),
+\end{aligned}
+\]
+and
+\[
+\begin{aligned}
+  d\bar f_\alpha(t)
+  ={}&
+  -\lambda \bar f_\alpha(t)\,dt
+  +
+  \theta\,
+  \left(
+    y(\alpha)
+    -
+    \left\langle
+      \bar f_\alpha(t),\kappa(\alpha,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \kappa(\alpha,\cdot)\,dt
+  \\
+  &+
+  \gamma
+  \int_0^1
+  \int_{\mathcal H_\kappa}
+  \left(\widetilde f-\bar f_\alpha(t)\right)
+  \mu_{\zeta,t}^f(d\widetilde f)\,
+  \eta^\alpha(d\zeta)\,dt
+  \\
+  &+
+  \sigma\,
+  \left(
+    y(\alpha)
+    -
+    \left\langle
+      \bar f_\alpha(t),\kappa(\alpha,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C\,dW_\alpha^Q(t).
+\end{aligned}
+\]
+\end{rmk}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{rmk}[Relation with the discrete diffusion-KLMS recursion]
+\label{rem:discrete-to-continuous-klms}
+The continuous-time particle system studied in this chapter should be understood
+as a  diffusion approximation of a networked KLMS-type recursion. In
+particular, if the stochastic-gradient fluctuation is placed on the diffusive
+Euler--Maruyama scale, then, the learned-predictor coordinate has the discrete
+form, for \(t_n=n\Delta\),
+\[
+\begin{aligned}
+  f_{i,n+1}^{N,\Delta}
+  ={}&
+  f_{i,n}^{N,\Delta}
+  +
+  \Delta
+  \Bigg[
+    -\lambda f_{i,n}^{N,\Delta}
+    +
+    \theta\,
+    \rho\!\left(
+      y(i/N)
+      -
+      \left\langle
+        \Pi_M f_{i,n}^{N,\Delta},\kappa(i/N,\cdot)
+      \right\rangle_{\mathcal H_\kappa}
+    \right)
+    \kappa(i/N,\cdot)
+  \\
+  &\hspace{2.6cm}
+    +
+    \frac{\gamma}{N}\sum_{j=1}^N
+    A_{ij}^N
+    \Pi_R\!\left(
+      f_{j,n}^{N,\Delta}-f_{i,n}^{N,\Delta}
+    \right)
+  \Bigg]
+  \\
+  &+
+  \sigma\,
+  \rho\!\left(
+    y(i/N)
+    -
+    \left\langle
+      \Pi_M f_{i,n}^{N,\Delta},\kappa(i/N,\cdot)
+    \right\rangle_{\mathcal H_\kappa}
+  \right)
+  \mathcal C\,
+  \bigl(W_i^Q(t_{n+1})-W_i^Q(t_n)\bigr).
+\end{aligned}
+\]
+Note that $ W_i^Q(t_{n+1})-W_i^Q(t_n)$ is a \(U\)-valued Gaussian random variable with covariance \(\Delta Q\).
+Therefore,
+\[
+  \mathbb E
+  \left\|
+    \mathcal C\bigl(W_i^Q(t_{n+1})-W_i^Q(t_n)\bigr)
+  \right\|_{\mathcal H_\kappa}^2
+  =
+  \Delta\,
+  \|\mathcal C Q^{1/2}\|_{\mathrm{HS}(U,\mathcal H_\kappa)}^2,
+\]
+so the stochastic increment is of order \(\sqrt{\Delta}\) in
+\(L^2(\Omega;\mathcal H_\kappa)\). Thus, the above recursion is precisely the
+\textbf{Euler--Maruyama time-discretization} of the continuous-time particle system
+defined in this chapter.
+
+Since the drift and diffusion coefficients have been made globally bounded and
+globally Lipschitz by the clipping and projection operations, the standard
+strong convergence theory for Euler-type schemes for Hilbert-valued stochastic
+evolution equations applies; see, for example,
+\cite{DPZ2014,Kruse2014,LordPowellShardlow2014}. In particular, for fixed
+\(N\), the continuous interpolation of the Euler--Maruyama recursion converges,
+as \(\Delta\downarrow0\), to the continuous-time particle system in the usual
+strong path-space sense, for instance in \(L^2(\Omega;C([0,T];H))\).
+
+The order in this application is therefore
+\[
+  \text{Diffusively-Scaled EM recursion}
+  \xrightarrow[\Delta\downarrow0]{\text{strong}}
+  \text{Cts.-time IPS}
+  \xrightarrow[N\to\infty]{\text{Thm.~\ref{thm:mfl}}}
+  \text{Law-Valued DGM MFL}.
+\]
+This should be distinguished from the usual stochastic-approximation scaling of
+a discrete KLMS recursion. In that scaling, the stochastic-gradient fluctuation
+in one step is of size \(\Delta\), not \(\sqrt{\Delta}\). Over a fixed time
+interval, the accumulated quadratic variation is then of order \(\Delta\), and
+therefore vanishes as \(\Delta\downarrow0\). The resulting continuous-time limit
+is deterministic and contains no Brownian term. Hence, the nonzero-noise model
+above should be described as a diffusion approximation, or equivalently as the
+Euler--Maruyama discretization of the continuous-time learning dynamics, rather
+than as a small-stepsize limit of every KLMS implementation.
+\end{rmk}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\begin{longtable}{>{\bfseries\raggedright\arraybackslash}p{0.26\textwidth}
+                  >{\raggedright\arraybackslash}p{0.68\textwidth}}
+\caption{Machine Learning Terminology.}
+\label{tab:ml-terms-rdkl}\\
+
+\toprule
+Term & Definition \\
+\midrule
+\endfirsthead
+
+\toprule
+Term & Definition \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\emph{Continued on next page.}}\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Diffusion kernel least-mean-squares algorithm
+&
+A distributed online kernel adaptive filtering algorithm in which each node maintains an RKHS-valued estimator \(f_i^n\in\mathcal H_\kappa\), performs a local KLMS stochastic-gradient update using its new observation, and then combines the resulting intermediate estimator with those of its neighbors through diffusion weights \cite{LiuPokharelPrincipe2008,GaoChenRichardHuang2015,Sayed2014}. \\[1mm]
+
+Robust diffusion kernel learning
+&
+A diffusion kernel learning scheme in which the usual squared-error KLMS update is replaced by a robust bounded score, such as a Huber-type clipped residual, together with projections or truncations. This makes the learning dynamics less sensitive to outliers, heavy-tailed perturbations, or large pairwise discrepancies \cite{Huber1981,HampelRonchettiRousseeuwStahel1986,GaoChenRichardHuang2015}. \\[1mm]
+
+Predictor and Estimator
+&
+In supervised learning with input space \(\mathcal X\) and scalar output space \(\mathbb R\), a \textbf{predictor} is a function
+\[
+  f:\mathcal X\to\mathbb R
+\]
+used to assign to a new input \(x\in\mathcal X\) the predicted output \(f(x)\). An \textbf{estimator} is a data-dependent rule, or the object produced by such a rule, which approximates an unknown target function from observations. Thus, in an online kernel method, the function \(f_i^n\in\mathcal H_\kappa\) maintained by node \(i\) after \(n\) observations may be called an estimator when one emphasizes how it is learned from data, and a predictor when one emphasizes how it is used to predict future outputs. In the present chapter these two viewpoints refer to the same RKHS-valued state variable \cite{CuckerSmale2002,KivinenSmolaWilliamson2004,HastieTibshiraniFriedman2009}. \\[1mm]
+
+Static Local Feature Template
+&
+A \textbf{static local feature template} at node \(i\) is a fixed element
+\[
+  \psi_i\in\mathcal H_\kappa
+\]
+which represents a node-specific feature, prototype, or local profile in the RKHS. The word \emph{static} means that \(\psi_i\) is not learned by the adaptive update and is not evolved by the dynamics \cite{RahimiRecht2007}. \\[1mm]
+
+Normalized Local Response
+&
+At a node \(i\), a \textbf{local response} is the scalar target or desired output observed together with a local input. A \textbf{normalized local response} is simply a rescaled version of such a target. The purpose of a normalization is to keep response magnitudes controlled and comparable across nodes. In the present model, the scalar coordinate \(r\in\mathbb R\) should therefore be read as the normalized local target information carried by a particle, not as the prediction \(f(x)\) itself \cite{Haykin2002,Sayed2008}. \\[1mm]
+
+
+
+Spatial-reconstruction interpretation
+&
+The interpretation in which the label \(\alpha\in I\) represents a spatial position, the template is \(\psi(\alpha)=\kappa(\alpha,\cdot)\), and the response is \(r(\alpha)=y(\alpha)\) for an unknown target field \(y: I\to\mathbb R\). The dynamics are then viewed as reconstructing \(y\) through RKHS predictors \cite{Wahba1990,RasmussenWilliams2006,SteinwartChristmann2008}. \\[1mm]
+
+Target field
+&
+The unknown function \(y: I\to\mathbb R\) whose values generate the local responses \(r(\alpha)=y(\alpha)\). In supervised learning terminology, it is the regression function or signal that the learned predictor \(f\in\mathcal H_\kappa\) is meant to approximate \cite{CuckerSmale2002,HastieTibshiraniFriedman2009}. \\[1mm]
+
+
+Huber score
+&
+The bounded score function applied to the residual. In the present chapter it is the clipped score
+\[
+  \rho(e)=(-1)\vee(e\wedge 1),
+  \qquad e\in\mathbb R.
+\]
+It coincides with the derivative of a Huber-type loss with unit threshold: small residuals are treated linearly, while large residuals are clipped. This reduces the influence of outliers and helps keep the learning coefficient bounded \cite{Huber1981,HampelRonchettiRousseeuwStahel1986}. \\[1mm]
+
+
+Learning term
+&
+The part of the dynamics that adapts the predictor \(f\) using the current residual and the local feature template. In the present robust RKHS model this is represented by the local kernel-gradient term
+\[
+  \theta\,
+  \rho\!\left(r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}\right)
+  \Pi_1\psi,
+\]
+where \(\theta>0\) controls the strength of local learning. It is the robust continuous-time analogue of the usual KLMS stochastic-gradient update \cite{LiuPokharelPrincipe2008,Huber1981,Sayed2014}. \\[1mm]
+
+
+Consensus term
+&
+The network-consensus term
+\[
+  \gamma\,\Pi_R(\widetilde f-f),
+\]
+which pulls the local predictor \(f\) toward a neighboring predictor \(\widetilde f\). It is the continuous-time analogue of the diffusion or averaging step in distributed learning algorithms  \cite{OlfatiSaberMurray2004,BoydGhoshPrabhakarShah2006,Sayed2014}. \\[1mm]
+
+
+
+
+RKHS-valued diffusion perturbation
+&
+The stochastic perturbation in the predictor coordinate. With
+\(e(f,\psi,r)=r-\langle \Pi_M f,\Pi_1\psi\rangle_{\mathcal H_\kappa}\), the diffusion coefficient is
+\[
+  [h((f,\psi,r),(\widetilde f,\widetilde\psi,\widetilde r))]z
+  =
+  (\sigma\rho(e(f,\psi,r))Cz,0,0),
+  \qquad z\in U.
+\]
+Thus \(\sigma\rho(e)\) controls the noise amplitude, while \(CQ^{1/2}\) determines its RKHS covariance.
+The deterministic KLMS direction \(\Pi_1\psi\) belongs instead to the drift coefficient \(g\) \cite{KushnerYin2003,Sayed2008}. \\[1mm]
+
+
+Unresolved random feature directions, small dictionary perturbations, or spatially correlated noise
+&
+Random RKHS directions not explicitly represented by the deterministic update; small random changes in the effective kernel expansion or selected feature elements; and  random perturbations whose values at nearby spatial inputs may be correlated through the covariance structure induced by \(\mathcal C Q\mathcal C^*\) \cite{KushnerYin2003,Sayed2008}.
+\end{longtable}

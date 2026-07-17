@@ -1,0 +1,1483 @@
+
+
+\chapter{Proof of the Well-Posedness of the Particle System}
+
+\setcounter{section}{1}
+
+\begin{sthm}[Well-Posedness of the Particle System]\label{thm:wp-particleappendix}
+Let $H$ and $U$ be separable Hilbert spaces, let $Q$ be a nonnegative,
+self-adjoint operator on $U$, and let \hyperref[H1]{\textbf{(H1)}}-\hyperref[H5]{\textbf{(H5)}} hold.
+Let $\bar\mu_0\in\mathcal P(H)$ denote the law of the iid initial conditions $\{u_{i,0}\}_{i=1}^N$.
+
+
+
+Then for every $N\ge 1$ and $T>0$, the particle system
+\begin{equation*}
+  u_i(t) = S(t)\,u_{i,0}
+  + \int_0^t S(t-s)\,F_i(\mathbf{u}(s))\,\mathrm{d}s
+  + \int_0^t S(t-s)\,\Sigma_i(\mathbf{u}(s))\,\mathrm{d}W^Q_i(s),
+  \qquad i=1,\dots,N,
+\end{equation*}
+where
+\[
+  F_i(\mathbf{u})
+  := \frac{1}{N}\sum_{j=1}^{N} A_{ij}^N\, g(u_i, u_j),
+  \qquad
+  \Sigma_i(\mathbf{u})
+  := \frac{1}{N}\sum_{j=1}^{N} \hat A_{ij}^N\, h(u_i, u_j),
+\]
+admits a unique mild solution, up to indistinguishability, among
+$H^N$-valued predictable processes
+$\mathbf{u}=(u_1,\dots,u_N)$ satisfying
+\[
+  \sup_{t\in[0,T]}\;\frac{1}{N}\sum_{i=1}^{N}\eval\bigl[\|u_i(t)\|_H^2\bigr]
+  < \infty.
+\]
+Moreover, the solution possesses a continuous $H^N$-valued modification, and one
+has the uniform-in-$N$ a priori bound
+\begin{equation}\label{eq:apriori}
+  \sup_{t\in[0,T]}\;\frac{1}{N}\sum_{i=1}^{N}\eval\bigl[\|u_i(t)\|_H^2\bigr]
+  \;\le\;
+  3\,M^2 e^{2\omega T}\Bigl(
+    \int_H\|x\|_H^2\,\mathrm{d}\bar\mu_0(x)
+    + B_g^2\,\alpha_A\,T^2
+    + B_h^2\,\hat\alpha_A\,T
+  \Bigr),
+\end{equation}
+where
+\[
+  \alpha_A:=\sup_{N\ge1}\sup_{1\le i\le N}\frac{1}{N}\sum_{j=1}^N(A_{ij}^N)^2,
+  \qquad
+  \hat\alpha_A:=\sup_{N\ge1}\sup_{1\le i\le N}\frac{1}{N}\sum_{j=1}^N(\hat A_{ij}^N)^2,
+\]
+which are finite by \hyperref[H4]{\textbf{(H4)}}
+\end{sthm}
+
+
+
+
+
+
+
+
+
+
+\begin{center}
+    \textbf{\textit{Proof:}}
+\end{center}
+
+We proceed by a Banach fixed-point argument, adapting the proof of
+(\cite{DPZ2014}{, Theorem~7.2}) to our scenario. Fix $N\ge1$ and write  $\mathbf{u}=(u_1,\dots,u_N)\in H^N$.
+Let $M\ge 1$ and $\omega\in\mathbb{R}$ be as in (\ref{eq:semigroup-bound}). Define
+\[
+  \alpha_A^N
+  := \sup_{1\le i\le N}\frac{1}{N}\sum_{j=1}^{N}(A_{ij}^N)^2,
+  \qquad
+  \hat\alpha_A^N
+  := \sup_{1\le i\le N}\frac{1}{N}\sum_{j=1}^{N}(\hat A_{ij}^N)^2.
+\]
+For $\tau>0$, let $\mathcal{S}_\tau$ denote the space of $H^N$-valued
+predictable processes $\mathbf{u}$ on $[0,\tau]$ equipped with the norm
+\[
+  \vertiii{\mathbf{u}}_\tau^2
+  := \sup_{t\in[0,\tau]}\;\frac{1}{N}\sum_{i=1}^{N}
+     \eval\bigl[\|u_i(t)\|_H^2\bigr].
+\]
+One can see that $\calS_\tau$ is Banach: It is complete because \(H^N\) is a Banach space, and \( \vertiii{\mathbf{u}}_\tau\) is just the uniform-in-time \(L^2(\Omega;H^N)\)-norm on the closed subspace of predictable processes, so every \( \vertiii{\cdot}_\tau\)-Cauchy sequence converges to a predictable limit in the same space.
+
+Define the Picard map $\Gamma=(\Gamma_1,\dots,\Gamma_N)$ by
+\begin{equation}\label{eq:Picard}
+  \Gamma_i(\mathbf{u})(t)
+  := S(t)\,u_{i,0}
+   + \int_0^t S(t-s)\,F_i(\mathbf{u}(s))\,\mathrm{d}s
+   + \int_0^t S(t-s)\,\Sigma_i(\mathbf{u}(s))\,\mathrm{d}W^Q_i(s).
+\end{equation}
+Since $g$ and $h$ are Lipschitz, hence continuous, the processes
+$s\mapsto F_i(\mathbf{u}(s))$ and $s\mapsto \Sigma_i(\mathbf{u}(s))$ are
+predictable whenever $\mathbf{u}$ is predictable. By construction, a mild solution of
+\eqref{eq:mild-particle} is precisely a fixed point $\mathbf{u}=\Gamma(\mathbf{u})$.
+
+\medskip
+\noindent\textbf{Step 1: Average Lipschitz estimates.}
+\smallskip
+\emph{Claim.} For every $\mathbf{u},\mathbf{v}\in H^N$,
+\begin{align}
+  \frac{1}{N}\sum_{i=1}^{N}\|F_i(\mathbf{u})-F_i(\mathbf{v})\|_H^2
+  &\le 4\,L_g^2\,\alpha_A^N\;
+    \frac{1}{N}\sum_{i=1}^{N}\|u_i-v_i\|_H^2,
+  \label{eq:Lip-drift}\\[4pt]
+  \frac{1}{N}\sum_{i=1}^{N}
+    \|\Sigma_i(\mathbf{u})-\Sigma_i(\mathbf{v})\|_{L_2^{0, Q}}^2
+  &\le 4\,L_h^2\,\hat\alpha_A^N\;
+    \frac{1}{N}\sum_{i=1}^{N}\|u_i-v_i\|_H^2.
+  \label{eq:Lip-diff}
+\end{align}
+
+\smallskip
+\emph{Proof of \eqref{eq:Lip-drift}.}
+By the Lipschitz condition on $g$ and the triangle inequality, we have for all $i \in \set{1,..., N}$,
+\[
+  \|F_i(\mathbf{u})-F_i(\mathbf{v})\|_H
+  = \biggl\|\frac{1}{N}\sum_{j=1}^N A_{ij}^N
+    \bigl[g(u_i,u_j)-g(v_i,v_j)\bigr]\biggr\|_H
+  \le \frac{L_g}{N}\sum_{j=1}^N |A_{ij}^N|\,
+    \bigl(\|u_i-v_i\|_H+\|u_j-v_j\|_H\bigr).
+\]
+By the Cauchy--Schwarz inequality in $\R^N$,
+\[
+  \|F_i(\mathbf{u})-F_i(\mathbf{v})\|_H^2
+  \le
+  \frac{L_g^2}{N^2}\Bigl(\sum_{j=1}^N(A_{ij}^N)^2\Bigr)
+  \sum_{j=1}^N\bigl(\|u_i-v_i\|_H+\|u_j-v_j\|_H\bigr)^2.
+\]
+Using $(a+b)^2\le 2a^2+2b^2$, we can upper-bound the second sum as
+\[
+  \sum_{j=1}^N\bigl(\|u_i-v_i\|_H+\|u_j-v_j\|_H\bigr)^2
+  \le
+  2N\,\|u_i-v_i\|_H^2 + 2\sum_{j=1}^N\|u_j-v_j\|_H^2,
+\]
+where we used that the first summand does not depend on $j \in \set{1,..., N}$. Substituting the above and using $\sum_j(A_{ij}^N)^2\le N\,\alpha_A^N$, we obtain
+\[
+  \|F_i(\mathbf{u})-F_i(\mathbf{v})\|_H^2
+  \le
+  \frac{2\,L_g^2\,\alpha_A^N}{N}
+  \Bigl(N\,\|u_i-v_i\|_H^2 + \sum_{j=1}^N\|u_j-v_j\|_H^2\Bigr).
+\]
+Averaging over $i=1,\dots,N$ yields \eqref{eq:Lip-drift}. The proof of
+\eqref{eq:Lip-diff} is identical, with $g$ replaced by $h$,
+$L_g$ by $L_h$, and $\alpha_A^N$ by $\hat\alpha_A^N$.
+\hfill$\square_{\mathrm{Claim}}$
+
+\medskip
+\noindent\textbf{Step 2: The map $\Gamma$ takes $\mathcal{S}_\tau$ into itself.}
+Let $\mathbf{u}\in\mathcal{S}_\tau$. We verify that the averaged second moment of each term in \eqref{eq:Picard} can be uniformly bounded in time $t \in [0, \tau]$.
+
+\smallskip
+\emph{(i) Initial data.}
+By the semigroup bound (\ref{eq:semigroup-bound}),
+\[
+  \eval\|S(t)\,u_{i,0}\|_H^2
+  \le M^2 e^{2\omega\tau}\,\eval\|u_{i,0}\|_H^2.
+\]
+Since each $u_{i,0}$ has law $\bar\mu_0$ by \hyperref[H5]{\textbf{(H5)}}, so
+\[
+  \frac{1}{N}\sum_{i=1}^N \eval\|S(t)\,u_{i,0}\|_H^2 \leq  \frac{ M^2 e^{2\omega\tau}}{N}\sum_{i=1}^N\eval\|u_{i,0}\|_H^2
+  = M^2 e^{2\omega\tau} \int_H\|x\|_H^2\,\bar\mu_0(\mathrm{d}x)<\infty.
+\]
+
+\smallskip
+\emph{(ii) Drift integral.}
+Since $g$ is bounded by $B_g$, we have
+\begin{equation}\label{eq:S22}
+      \|F_i(\mathbf{u})\|_H
+  \le \frac{B_g}{N}\sum_{j=1}^N|A_{ij}^N|
+  \le B_g\sqrt{\alpha_A^N},
+\end{equation}
+where we used Cauchy--Schwarz:
+\[
+  \frac{1}{N}\sum_{j=1}^N|A_{ij}^N|
+  \le
+  \Bigl(\frac{1}{N}\sum_{j=1}^N (A_{ij}^N)^2\Bigr)^{1/2}
+  \le \sqrt{\alpha_A^N}.
+\]
+Therefore, by Jensen's inequality and (\ref{eq:S22}),
+\[
+  \eval\biggl\|\int_0^t S(t-s)\,F_i(\mathbf{u}(s))\,\mathrm{d}s\biggr\|_H^2
+  \le t\int_0^t M^2 e^{2\omega\tau}\,B_g^2\,\alpha_A^N\,\mathrm{d}s
+  \le M^2 e^{2\omega\tau}\,B_g^2\,\alpha_A^N\,\tau^2.
+\]
+
+\smallskip
+\emph{(iii) Stochastic integral.}
+Similar to (\ref{eq:S22}), we have
+\[
+  \|\Sigma_i(\mathbf{u})\|_{L_2^{0, Q}}
+  \le \frac{B_h}{N}\sum_{j=1}^N|\hat A_{ij}^N|
+  \le B_h\sqrt{\hat\alpha_A^N}.
+\]
+Hence, by the It\^o isometry (\ref{eq:ito-isom}), the ideal property of $\mathcal S_{\infty}$ in $\mathcal S_2$, and the semigroup bound (\ref{eq:semigroup-bound}),
+\begin{align*}
+  \eval\biggl\|\int_0^t S(t-s)\,\Sigma_i(\mathbf{u}(s))
+    \,\mathrm{d}W^Q_i(s)\biggr\|_H^2
+  &= \int_0^t \eval\bigl\|
+      S(t-s)\,\Sigma_i(\mathbf{u}(s))\bigr\|_{L_2^{0, Q}}^2\,\mathrm{d}s\\
+  &\le M^2 e^{2\omega\tau}\,B_h^2\,\hat\alpha_A^N\,\tau.
+\end{align*}
+
+
+Combining (i)--(iii) together with $(a+b+c)^2\le 3(a^2+b^2+c^2)$ gives
+\[
+  \vertiii{\Gamma(\mathbf{u})}_\tau^2
+  \le 3\,M^2 e^{2\omega\tau}\Bigl(
+    \int_H\|x\|_H^2\,\mu_0(\mathrm{d}x)
+    + B_g^2\,\alpha_A^N\,\tau^2
+    + B_h^2\,\hat\alpha_A^N\,\tau
+  \Bigr)<\infty.
+\]
+Thus, $\Gamma(\mathbf{u})\in\mathcal{S}_\tau$.
+
+\medskip
+\noindent\textbf{Step 3: $\Gamma$ is a contraction for $\tau>0$ sufficiently small.}
+Let $\mathbf{u},\mathbf{v}\in\mathcal{S}_\tau$. For each $i$ and $t\in[0,\tau]$,
+\[
+  \Gamma_i(\mathbf{u})(t)-\Gamma_i(\mathbf{v})(t)
+  = \int_0^t S(t-s)\bigl[F_i(\mathbf{u}(s))-F_i(\mathbf{v}(s))\bigr]\,\mathrm{d}s
+  + \int_0^t S(t-s)\bigl[\Sigma_i(\mathbf{u}(s))-\Sigma_i(\mathbf{v}(s))\bigr]
+    \,\mathrm{d}W^Q_i(s).
+\]
+By $\|a+b\|^2\le 2\|a\|^2+2\|b\|^2$,
+\begin{equation}\label{eq:diff-split}
+  \eval\bigl\|\Gamma_i(\mathbf{u})(t)-\Gamma_i(\mathbf{v})(t)\bigr\|_H^2
+  \le
+  2\,\mathcal{D}_i(t) + 2\,\mathcal{M}_i(t),
+\end{equation}
+where
+\begin{align*}
+  \mathcal{D}_i(t)
+  &:= \eval\biggl\|\int_0^t S(t-s)
+    \bigl[F_i(\mathbf{u}(s))-F_i(\mathbf{v}(s))\bigr]\,\mathrm{d}s\biggr\|_H^2,\\
+  \mathcal{M}_i(t)
+  &:= \eval\biggl\|\int_0^t S(t-s)
+    \bigl[\Sigma_i(\mathbf{u}(s))-\Sigma_i(\mathbf{v}(s))\bigr]
+    \,\mathrm{d}W^Q_i(s)\biggr\|_H^2.
+\end{align*}
+
+\smallskip
+\emph{i) Drift term: }
+By Jensen's inequality and the semigroup bound (\ref{eq:semigroup-bound}), we have
+\[
+  \mathcal{D}_i(t)
+  \le t\int_0^t \|S(t-s)\|_{\mathcal{S}_{\infty}(H)}^2\;
+    \eval\bigl\|F_i(\mathbf{u}(s))-F_i(\mathbf{v}(s))\bigr\|_H^2
+    \,\mathrm{d}s
+  \le \tau\,M^2 e^{2\omega\tau}
+    \int_0^t \eval\bigl\|F_i(\mathbf{u}(s))-F_i(\mathbf{v}(s))\bigr\|_H^2
+    \,\mathrm{d}s.
+\]
+Averaging over $i$ and using the average Lipschitz estimate for the drift term from \eqref{eq:Lip-drift},
+\begin{equation}\label{eq:drift-est}
+  \frac{1}{N}\sum_{i=1}^N\mathcal{D}_i(t)
+  \le
+  4\,L_g^2\,\alpha_A^N\,M^2 e^{2\omega\tau}\,\tau
+  \int_0^t \frac{1}{N}\sum_{i=1}^N
+    \eval\bigl\|u_i(s)-v_i(s)\bigr\|_H^2\,\mathrm{d}s
+  \le
+  4\,L_g^2\,\alpha_A^N\,M^2 e^{2\omega\tau}\,\tau^2\;
+  \vertiii{\mathbf{u}-\mathbf{v}}_\tau^2.
+\end{equation}
+
+\smallskip
+\emph{ii) Stochastic term: }
+By the It\^o isometry and estimates similar to the ones above,
+\[
+  \mathcal{M}_i(t)
+  = \int_0^t \eval\bigl\|S(t-s)
+    \bigl[\Sigma_i(\mathbf{u}(s))-\Sigma_i(\mathbf{v}(s))\bigr]
+    \bigr\|_{L_2^{0, Q}}^2\,\mathrm{d}s
+  \le M^2 e^{2\omega\tau}\int_0^t
+    \eval\bigl\|\Sigma_i(\mathbf{u}(s))-\Sigma_i(\mathbf{v}(s))
+    \bigr\|_{L_2^{0, Q}}^2\,\mathrm{d}s.
+\]
+Averaging over $i$ and using \eqref{eq:Lip-diff},
+\begin{equation}\label{eq:stoch-est}
+  \frac{1}{N}\sum_{i=1}^N\mathcal{M}_i(t)
+  \le
+  4\,L_h^2\,\hat\alpha_A^N\,M^2 e^{2\omega\tau}\,\tau\;
+  \vertiii{\mathbf{u}-\mathbf{v}}_\tau^2.
+\end{equation}
+
+\smallskip
+Now, inserting \eqref{eq:drift-est} and \eqref{eq:stoch-est}
+into \eqref{eq:diff-split}, taking the supremum over $t\in[0,\tau]$ and
+averaging over $i$, we obtain
+\begin{equation}\label{eq:contraction}
+  \vertiii{\Gamma(\mathbf{u})-\Gamma(\mathbf{v})}_\tau^2
+  \le
+  \underbrace{8\,M^2 e^{2\omega\tau}
+    \bigl(L_g^2\,\alpha_A^N\,\tau^2 + L_h^2\,\hat\alpha_A^N\,\tau\bigr)}
+    _{=:\;\Lambda_N(\tau)}\;
+  \vertiii{\mathbf{u}-\mathbf{v}}_\tau^2.
+\end{equation}
+Since $\Lambda_N(\tau)\to 0$ as $\tau\downarrow 0$, there exists $\tau_0^N>0$
+such that $\Lambda_N(\tau_0^N)<1$, making $\Gamma$ a contraction over $\calS_{\tau_0^N}$.
+
+\medskip
+\noindent\textbf{Step 4: Apply Banach fixed-point theorem for $\Gamma$  on $\calS_{\tau_0^N}$.}
+Choose $\tau_0^N>0$ so that $\Lambda_N(\tau_0^N)<1$.
+By the Banach fixed-point theorem, $\Gamma$ has a unique fixed point
+$\mathbf{u}\in\mathcal{S}_{\tau_0^N}$, which is the unique mild solution on
+$[0,\tau_0^N]$.
+
+\medskip
+\noindent\textbf{Step 5: Extension to arbitrary $T>0$.}
+We now extend the solution in finitely many steps. We proceed by induction on intervals of the type $[0, k \tau_0^N]$ for $k \in \N$ and use the standard \textcolor{blue}{''concatenate the solutions' endpoints"} arguments employed in the theory of ordinary differential equations, except we now have a stochastic term and we are working in infinite dimensions.
+
+The base-case $k = 1$ is the one shown above. Now, suppose $\mathbf{u}$ has been constructed on $[0,k\tau_0^N]$ for some
+$k \geq 1$ and satisfies
+\[
+  \textcolor{blue}{\mathbf{u}(k\tau_0^N)}\in L^2(\Omega;H^N).
+\]
+For $t\in[k\tau_0^N,(k+1)\tau_0^N]\cap[0,T]$, write the mild equation in the form
+\begin{align*}
+  u_i(t)
+  &= S(t-k\tau_0^N)\,\textcolor{blue}{u_i(k\tau_0^N)}\\
+  &\quad + \int_{k\tau_0^N}^{t} S(t-s)\,F_i(\mathbf{u}(s))\,\mathrm{d}s
+  + \int_{k\tau_0^N}^{t} S(t-s)\,\Sigma_i(\mathbf{u}(s))\,\mathrm{d}W^Q_i(s).
+\end{align*}
+Define the shifted Wiener processes
+\[
+  W^{Q,k}_i(r):=W^Q_i(k\tau_0^N+r)-W^Q_i(k\tau_0^N),
+  \qquad r\ge0.
+\]
+By the stationary independent increments of the $Q$-Wiener process,
+each $W^{Q,k}_i$ is again a $Q$-Wiener process. The estimates in Steps~2--3
+depend only on the interval length and on the $L^2$-norm of the initial condition,
+not on the initial time. Hence, the same contraction argument applies on each
+subinterval of length $\tau_0^N$, now starting from the square-integrable initial
+condition $\mathbf{u}(k\tau_0^N)$. Since Step~2 yields the bound
+\[
+  \vertiii{\mathbf{u}}_{\tau}^2
+  \le 3\,M^2 e^{2\omega\tau}\Bigl(
+    \int_H\|x\|_H^2\,\mathrm{d}\bar\mu_0(x)
+    + B_g^2\,\alpha_A^N\,\tau^2
+    + B_h^2\,\hat\alpha_A^N\,\tau
+  \Bigr)
+\]
+on every interval where the solution is defined, no blow-up occurs. Iterating
+this procedure finitely many times covers $[0,T]$. We therefore obtain a mild
+solution on all of $[0,T]$.
+
+\medskip
+\noindent\textbf{Step 6: Uniqueness in the class $\mathcal S_T$.}
+Let $\mathbf{u},\mathbf{v}\in\mathcal S_T$ be two mild solutions on $[0,T]$
+defined on the same filtered probability space, with the same initial data and the same
+driving Wiener processes. Set
+\[
+  \delta(t):=\frac{1}{N}\sum_{i=1}^N \eval\|u_i(t)-v_i(t)\|_H^2,
+  \qquad t\in[0,T].
+\]
+Repeating the estimates from Step~3, but now without taking the supremum in time,
+we obtain for every $t\in[0,T]$,
+\[
+  \delta(t)
+  \le
+  8\,M^2 e^{2\omega T}\biggl(
+    L_g^2\,\alpha_A^N\,T\int_0^t\delta(s)\,\mathrm{d}s
+    + L_h^2\,\hat\alpha_A^N\int_0^t\delta(s)\,\mathrm{d}s
+  \biggr).
+\]
+Hence,
+\[
+  \delta(t)\le C_N\int_0^t \delta(s)\,\mathrm{d}s,
+\]
+where $C_N:=8\,M^2 e^{2\omega T}\bigl(L_g^2\,\alpha_A^N\,T+L_h^2\,\hat\alpha_A^N\bigr)$. By Gronwall's lemma, $\delta(t)=0$ for all $t\in[0,T]$. Since each summand in the expression for $\delta$ is
+nonnegative, this implies
+\[
+  \eval\|u_i(t)-v_i(t)\|_H^2=0,
+  \qquad t\in[0,T],\quad i=1,\dots,N.
+\]
+Thus any two mild solutions in $\mathcal S_T$ are modifications of one another.
+
+\medskip
+\noindent\textbf{Step 7: Continuity of trajectories.}
+We next show that the mild solution admits a continuous $H^N$-valued modification.
+
+For each $i \in \set{1,...,N}$, the map $t\mapsto S(t)u_{i,0}$ is continuous in $H$ almost surely,
+by strong continuity of the $C_0$-semigroup. The drift convolution
+\[
+  t\longmapsto \int_0^t S(t-s)\,F_i(\mathbf{u}(s))\,\mathrm{d}s
+\]
+is continuous as an $H$-valued function, because
+$\|F_i(\mathbf{u}(s))\|_H\le B_g\sqrt{\alpha_A^N}$ for all $s$, and therefore a
+dominated convergence argument applies.
+
+For the stochastic convolution,
+\[
+  t\longmapsto \int_0^t S(t-s)\,\Sigma_i(\mathbf{u}(s))\,\mathrm{d}W^Q_i(s),
+\]
+choose $p>2$ and $\alpha\in(1/p,1/2)$. Since
+$\|\Sigma_i(\mathbf{u}(s))\|_{L_2^{0, Q}}\le B_h\sqrt{\hat\alpha_A^N}$,
+we have
+\[
+  \eval\int_0^T \|\Sigma_i(\mathbf{u}(s))\|_{L_2^{0, Q}}^p\,\mathrm{d}s <\infty.
+\]
+Moreover,
+\[
+  \int_0^T t^{-2\alpha}\|S(t)\|_{\mathcal S_{\infty}(H)}^2\,\mathrm{d}t
+  \le M^2 e^{2\omega T}\int_0^T t^{-2\alpha}\,\mathrm{d}t<\infty.
+\]
+Hence, the factorization criterion for stochastic convolutions
+(cf.\ \cite{DPZ2014}{, Prop.~7.3}) applies, and the stochastic
+convolution admits a continuous $H$-valued modification. Summing the three terms
+in the mild formulation, we conclude that each component $u_i$ has a continuous $H$-valued
+modification. Finally, since $N<\infty$, the vector process $\mathbf{u}=(u_1,\dots,u_N)$
+ has a continuous $H^N$-valued modification.
+
+\medskip
+\noindent\textbf{Step 8: Uniqueness up to indistinguishability.}
+Let $\mathbf{u}$ and $\mathbf{v}$ be two mild solutions in $\mathcal S_T$, and
+let $\tilde{\mathbf{u}}$ and $\tilde{\mathbf{v}}$ be their continuous
+$H^N$-valued modifications obtained in Step~7. By Step~6,
+for every $t\in[0,T]$ and every $i \in \set{1,\dots,N}$,
+\[
+  \eval\|u_i(t)-v_i(t)\|_H^2=0.
+\]
+Therefore, for every fixed rational $q\in[0,T]\cap\mathbb Q$ and every fixed component $i \in  \set{1,..., N}$,
+\[
+  \tilde u_i(q)=\tilde v_i(q)\qquad\Pas
+\]
+Since there are only countably many rational times and finitely many components,
+there exists an event $\Omega_0 \in  \calF$ with $\mathbb P(\Omega_0)=1$ such that
+\[
+  \tilde u_i(q,\omega)=\tilde v_i(q,\omega)
+  \qquad\text{for all }\omega\in\Omega_0,\ \ q\in[0,T]\cap\mathbb Q,\ \ i \in \set{1,\dots,N}.
+\]
+By continuity of $\tilde{\mathbf{u}}(\cdot,\omega)$ and
+$\tilde{\mathbf{v}}(\cdot,\omega)$ in $H^N$, it follows that
+\[
+  \tilde{\mathbf{u}}(t,\omega)=\tilde{\mathbf{v}}(t,\omega)
+  \qquad\text{for all }t\in[0,T],\ \omega\in\Omega_0.
+\]
+Thus, the continuous modifications are indistinguishable.
+
+\medskip
+\noindent\textbf{Step 9: Uniform-in-$N$ a priori bound.}
+For the solution constructed above, the estimate from Step~2 gives
+\[
+  \sup_{t\in[0,T]}\;\frac{1}{N}\sum_{i=1}^{N}
+    \eval\bigl[\|u_i(t)\|_H^2\bigr]
+  \le
+  3\,M^2 e^{2\omega T}\Bigl(
+    \int_H\|x\|_H^2\,\mathrm{d}\bar\mu_0(x)
+    + B_g^2\,\alpha_A^N\,T^2
+    + B_h^2\,\hat\alpha_A^N\,T
+  \Bigr).
+\]
+Finally, by \hyperref[H4]{\textbf{(H4)}},
+\[
+  \alpha_A^N\le \alpha_A < \infty,
+  \qquad
+  \hat\alpha_A^N\le \hat\alpha_A < \infty,
+\]
+and therefore \eqref{eq:apriori} follows. \qed
+
+
+
+
+\begin{rmk}\label{rem:graph}
+For fixed $N$, \hyperref[H4]{\textbf{(H4)}} is not needed for existence and
+uniqueness itself: the quantities $\alpha_A^N$ and $\hat\alpha_A^N$ are finite
+for every fixed matrix $A^N$ and $\hat A^N$. \hyperref[H4]{\textbf{(H4)}} is used
+here only to obtain constants that are uniform in $N$, in particular the a priori bound
+\eqref{eq:apriori}.
+\end{rmk}
+
+\begin{rmk}\label{rem:unused}
+For the fixed-$N$ well-posedness, the i.i.d.\ structure in
+\hyperref[H5]{\textbf{(H5)}} is used only to identify
+\[
+  \frac1N\sum_{i=1}^N \eval\|u_{i,0}\|_H^2
+  = \int_H \|x\|_H^2\,\mathrm{d}\bar\mu_0(x).
+\]
+The same result would still hold under the weaker
+condition
+\[
+  \frac1N\sum_{i=1}^N \eval\|u_{i,0}\|_H^2<\infty.
+\]
+\end{rmk}
+
+
+
+
+
+
+
+
+\chapter{Proofs for Chapter 2}\label{appendixprpoofsresults}
+\setcounter{section}{1}
+\begin{slemma}[Completeness of the Family-Law Space]
+\label{lem:Ninfty-completeapp}
+The metric space
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$
+is complete.
+\end{slemma}
+
+\begin{center}
+    \textbf{\textit{Proof:}}
+\end{center}
+
+Since $\mathcal X_T$ is Polish, $\calP_2(\mathcal X_T)$ is complete under
+$W_{2,T}$. Let $(\mu^n)_{n\ge1}$ be Cauchy in
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$.
+Then, for every fixed $\alpha\in I$, the sequence $(\mu^n_\alpha)_{n\ge1}$ is
+Cauchy in $\bigl(\calP_2(\mathcal X_T),W_{2,T}\bigr)$, because
+\[
+  W_{2,T}(\mu^n_\alpha,\mu^m_\alpha)
+  \le
+  \sup_{\beta\in I}W_{2,T}(\mu^n_\beta,\mu^m_\beta)
+  =
+  W_{2,T}^{\widetilde{\calN}_\infty,\infty}(\mu^n,\mu^m).
+\]
+Hence, for each $\alpha\in I$, there exists $\mu_\alpha\in\calP_2(\mathcal X_T)$
+such that
+\[
+  W_{2,T}(\mu^n_\alpha,\mu_\alpha)\xrightarrow[n\to\infty]{}0.
+\]
+Define $\mu:=(\mu_\alpha)_{\alpha\in I}$.
+
+Because $\calP_2(\mathcal X_T)$ is Polish, pointwise limits of measurable maps
+into $\calP_2(\mathcal X_T)$ are measurable. Since each map
+$\alpha\mapsto \mu^n_\alpha$ is measurable, it follows that
+$\alpha\mapsto\mu_\alpha$ is measurable.
+
+It remains to prove that $\mu\in\widetilde{\calN}_\infty$. Since $(\mu^n)$ is
+Cauchy in $W_{2,T}^{\widetilde{\calN}_\infty,\infty}$, there exists
+$n_0\in\N$ such that
+\[
+  \sup_{\alpha\in I}W_{2,T}(\mu^n_\alpha,\mu^{n_0}_\alpha)\le 1,
+  \qquad n\ge n_0.
+\]
+Fix $n\ge n_0$ and $\alpha\in I$. For any coupling $\pi$ of
+$\mu^n_\alpha$ and $\mu^{n_0}_\alpha$, using
+$\|x\|_{*,T}^2\le 2\|x-y\|_{*,T}^2+2\|y\|_{*,T}^2$, we obtain
+\[
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^n_\alpha(dx)
+  \le
+  2\int_{\mathcal X_T\times\mathcal X_T}\|x-y\|_{*,T}^2\,\pi(dx,dy)
+  +
+  2\int_{\mathcal X_T}\|y\|_{*,T}^2\,\mu^{n_0}_\alpha(dy).
+\]
+Taking the infimum over all such couplings yields
+\[
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^n_\alpha(dx)
+  \le
+  2W_{2,T}^2(\mu^n_\alpha,\mu^{n_0}_\alpha)
+  +
+  2\int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^{n_0}_\alpha(dx).
+\]
+Therefore,
+\[
+  \sup_{\alpha\in I}\int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^n_\alpha(dx)
+  \le
+  2+
+  2\sup_{\alpha\in I}\int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^{n_0}_\alpha(dx),
+  \qquad n\ge n_0.
+\]
+Since the finitely many elements $\mu^1,\dots,\mu^{n_0-1}$ already belong to
+$\widetilde{\calN}_\infty$, we conclude that there exists $C<\infty$ such that
+\[
+  \sup_{n\ge1}\sup_{\alpha\in I}
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^n_\alpha(dx)\le C.
+\]
+
+Now fix $\alpha\in I$. Since $\mu^n_\alpha\to\mu_\alpha$ in $W_{2,T}$, the
+second moment is lower semicontinuous, so
+\[
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu_\alpha(dx)
+  \le
+  \liminf_{n\to\infty}
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu^n_\alpha(dx)
+  \le C.
+\]
+Taking the supremum over $\alpha\in I$, we get
+\[
+  \sup_{\alpha\in I}
+  \int_{\mathcal X_T}\|x\|_{*,T}^2\,\mu_\alpha(dx)\le C,
+\]
+and hence $\mu\in\widetilde{\calN}_\infty$.
+
+Finally, we prove convergence in the supremum metric. Let $\varepsilon>0$.
+Since $(\mu^n)$ is Cauchy in
+$W_{2,T}^{\widetilde{\calN}_\infty,\infty}$, there exists
+$N_\varepsilon\in\N$ such that for all $m,n\ge N_\varepsilon$,
+\[
+  \sup_{\alpha\in I}W_{2,T}(\mu^n_\alpha,\mu^m_\alpha)\le\varepsilon.
+\]
+Fix $n\ge N_\varepsilon$ and $\alpha\in I$. Since
+$\mu^m_\alpha\to\mu_\alpha$ in $W_{2,T}$ as $m\to\infty$, we may let
+$m\to\infty$ in the above inequality to obtain
+\[
+  W_{2,T}(\mu^n_\alpha,\mu_\alpha)\le\varepsilon.
+\]
+As this holds for every $\alpha\in I$, we get
+\[
+  \sup_{\alpha\in I}W_{2,T}(\mu^n_\alpha,\mu_\alpha)\le\varepsilon,
+\]
+that is,
+\[
+  W_{2,T}^{\widetilde{\calN}_\infty,\infty}(\mu^n,\mu)\xrightarrow[n\to\infty]{}0.
+\]
+Therefore,
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$
+is complete.\qed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\begin{slemma}[Countable Modification Lemma]
+\label{lem:grid-version}
+Let
+\[
+E:=H\times C(\mathbb R_+;U_1),
+\qquad
+D:=\bigcup_{N\ge1}\Bigl\{\frac{i}{N}:1\le i\le N\Bigr\}\subset I.
+\]
+Assume that
+\[
+(\alpha,\omega)\longmapsto Z_\alpha(\omega)
+\]
+is $\mathcal W$-$\mathcal B(E)$-measurable, that
+\[
+\mathcal L_{\mathbb P}(Z_\alpha)=\nu_\alpha
+\qquad\text{for }\lambda\text{-a.e. }\alpha\in I,
+\]
+and that the family $\{Z_\alpha\}_{\alpha\in I}$ is essentially pairwise independent, i.e. there exists a set
+$A\subset I\times I$ with $(\lambda\otimes\lambda)(A)=1$ such that for every
+$(\alpha,\beta)\in A$ with $\alpha\neq\beta$, the random variables $Z_\alpha$ and
+$Z_\beta$ are independent.
+
+Assume moreover that, possibly after enlarging the probability space once and for all,
+there exists a family $(U_q)_{q\in D}$ of i.i.d.\ $\mathrm{Unif}[0,1]$ random variables,
+independent of the $\sigma$-field generated by $\{Z_\alpha:\alpha\in I\}$.
+
+Then, there exists a $\mathcal W$-$\mathcal B(E)$-measurable map
+\[
+(\alpha,\omega)\longmapsto Z^\star_\alpha(\omega)
+\]
+such that:
+\begin{enumerate}[label=\rm{(\roman*)}]
+\item $Z^\star_\alpha=Z_\alpha$ for every $\alpha\in I\setminus D$;
+\item for every $q\in D$, one has $\mathcal L_{\mathbb P}(Z^\star_q)=\nu_q$;
+\item for every $N\ge1$, the finite family $\{Z^\star_{i/N}\}_{i=1}^N$ is jointly independent;
+\item $\{Z^\star_\alpha\}_{\alpha\in I}$ is essentially pairwise independent;
+\item $\mathcal L_{\mathbb P}(Z^\star_\alpha)=\nu_\alpha$ for $\lambda$-a.e.\ $\alpha\in I$.
+\end{enumerate}
+\end{slemma}
+
+\begin{proof}
+Since $E$ is a Polish space, for each $q\in D$ there exists a Borel map
+$T_q:[0,1]\to E$ such that
+\[
+(T_q)_\# \lambda=\nu_q .
+\]
+Define
+\[
+\widetilde Z_q:=T_q(U_q),\qquad q\in D.
+\]
+Then, for each $q\in D$,
+\[
+\mathcal L_{\mathbb P}(\widetilde Z_q)=\nu_q,
+\]
+and since the variables $(U_q)_{q\in D}$ are i.i.d., the family
+$\{\widetilde Z_q\}_{q\in D}$ is jointly independent.
+
+Now set
+\[
+Z^\star_\alpha(\omega):=
+\begin{cases}
+\widetilde Z_\alpha(\omega), & \alpha\in D,\\[1mm]
+Z_\alpha(\omega), & \alpha\in I\setminus D.
+\end{cases}
+\]
+Because $D$ is countable and each singleton $\{q\}$ is Borel, the map
+$(\alpha,\omega)\mapsto Z^\star_\alpha(\omega)$ is $\mathcal W$-$\mathcal B(E)$-measurable.
+This gives \rm{(i)} and \rm{(ii)} immediately, while \rm{(iii)} follows from the joint
+independence of $\{\widetilde Z_q\}_{q\in D}$.
+
+To prove \rm{(iv)}, let $A\subset I\times I$ be a full $(\lambda\otimes\lambda)$-measure
+set on which the original family is pairwise independent. Since $\lambda(D)=0$, the set
+\[
+A^\star:=A\cap\bigl((I\setminus D)\times(I\setminus D)\bigr)
+\]
+still satisfies $(\lambda\otimes\lambda)(A^\star)=1$. For every
+$(\alpha,\beta)\in A^\star$, one has
+\[
+Z^\star_\alpha=Z_\alpha,\qquad Z^\star_\beta=Z_\beta,
+\]
+hence $Z^\star_\alpha$ and $Z^\star_\beta$ remain independent. Therefore the modified
+family is still essentially pairwise independent.
+
+Finally, \rm{(v)} follows because $Z^\star_\alpha=Z_\alpha$ for every $\alpha\notin D$,
+and $D$ is $\lambda$-null.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\begin{slemma}\label{lemma:appupper1}
+    There exists a constant $C_T<\infty$ depending only on
+$M,\omega,T,B_g,B_h,m_\eta,m_{\hat\eta}$ (in particular not on $\alpha \in I$) such that
+\[
+  \eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  C_T\Bigl(
+    1+\eval\norm{\bar u_{\alpha,0}}_{H}^2
+  \Bigr).
+\]
+\end{slemma}
+
+
+\begin{center}
+    \textit{\textbf{Proof:}}
+\end{center}
+
+We write the mild solution as
+\[
+  u_\alpha^\mu(t)=I_1(t)+I_2(t)+I_3(t),
+\]
+where
+\[
+  I_1(t):=S(t)\bar u_{\alpha,0},
+  \qquad
+  I_2(t):=\int_0^t S(t-s)\,b_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)\,ds,
+\]
+\[
+  I_3(t):=\int_0^t S(t-s)\,\Sigma_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)\,dW_\alpha^Q(s).
+\]
+Using $\norm{a+b+c}_H^2\le 3(\norm{a}_H^2+\norm{b}_H^2+\norm{c}_H^2)$,
+\[
+  \eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  3\,\eval\sup_{0\le t\le T}\norm{I_1(t)}_H^2
+  +3\,\eval\sup_{0\le t\le T}\norm{I_2(t)}_H^2
+  +3\,\eval\sup_{0\le t\le T}\norm{I_3(t)}_H^2.
+\]
+
+We estimate the three terms separately.
+
+First, by the semigroup bound \eqref{eq:semigroup-bound},
+\[
+  \sup_{0\le t\le T}\norm{I_1(t)}_H^2
+  =
+  \sup_{0\le t\le T}\norm{S(t)\bar u_{\alpha,0}}_H^2
+  \le
+  M^2e^{2\omega T}\norm{\bar u_{\alpha,0}}_H^2.
+\]
+Therefore,
+\[
+  \eval\sup_{0\le t\le T}\norm{I_1(t)}_H^2
+  \le
+  M^2e^{2\omega T}\,\eval\norm{\bar u_{\alpha,0}}_H^2.
+\]
+
+Second, using again \eqref{eq:semigroup-bound} and the uniform bound from \emph{(ii)},
+\[
+  \norm{b_\mu^\alpha(t,x)}_H\le B_g\,m_\eta,
+\]
+we get
+\[
+  \sup_{0\le t\le T}\norm{I_2(t)}_H
+  \le
+  \sup_{0\le t\le T}\int_0^t \norm{S(t-s)}_{\calS_\infty(H)}
+  \,\norm{b_\mu^\alpha(s,u_\alpha^\mu(s))}_H\,ds
+  \le
+  M e^{\omega T} T B_g m_\eta.
+\]
+Hence,
+\[
+  \eval\sup_{0\le t\le T}\norm{I_2(t)}_H^2
+  \le
+  M^2 e^{2\omega T} T^2 B_g^2 m_\eta^2.
+\]
+
+Third, by the BDG-inequality \eqref{eq:BDG}, the semigroup bound \eqref{eq:semigroup-bound}, and again \emph{(ii)},
+\[
+  \begin{aligned}
+  \eval\sup_{0\le t\le T}\norm{I_3(t)}_H^2
+  &\le
+  4\,
+  \eval\int_0^T
+  \sup_{s\le t\le T}
+  \norm{S(t-s)\Sigma_\mu^\alpha(s,u_\alpha^\mu(s))}_{L_2^{0,Q}}^2\,ds \\
+  &\le
+  4\,M^2e^{2\omega T}
+  \eval\int_0^T
+  \norm{\Sigma_\mu^\alpha(s,u_\alpha^\mu(s))}_{L_2^{0,Q}}^2\,ds \\
+  &\le
+  4\,M^2e^{2\omega T}\,T\,B_h^2m_{\hat\eta}^2.
+  \end{aligned}
+\]
+
+Combining the three bounds yields
+\[
+  \eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  3M^2e^{2\omega T}\,\eval\norm{\bar u_{\alpha,0}}_H^2
+  +3M^2e^{2\omega T}T^2B_g^2m_\eta^2
+  +12M^2e^{2\omega T}TB_h^2m_{\hat\eta}^2.
+\]
+Therefore, with
+\[
+  C_T
+  :=
+  3M^2e^{2\omega T}
+  \Bigl(
+    1+T^2B_g^2m_\eta^2+4TB_h^2m_{\hat\eta}^2
+  \Bigr),
+\]
+we obtain
+\[
+  \eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  C_T\Bigl(1+\eval\norm{\bar u_{\alpha,0}}_H^2\Bigr).
+\]
+Note that $C_T$ depends only on
+$M,\omega,T,B_g,B_h,m_\eta,m_{\hat\eta}$, and in particular is independent of
+$\alpha\in I$.
+
+Consequently,
+\[
+  \sup_{\alpha\in I}
+  \int_{\mathcal X_T}\norm{x}_{*,T}^2\,F(\mu)_\alpha(dx)
+  =
+  \sup_{\alpha\in I}\eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  C_T\Bigl(
+    1+\sup_{\alpha\in I}\eval\norm{\bar u_{\alpha,0}}_H^2
+  \Bigr)
+  <\infty,
+\]
+which is the required uniform second-moment bound for \emph{(iv)}. \qed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+\begin{slemma}\label{lemma:apppicard}
+    The Picard iteration from Lemma \ref{lem:admiss} converges in $L^2(\Omega;\mathcal X_T)$ with bounds uniform in $\alpha \in I$.
+\end{slemma}
+
+
+
+\begin{center}
+    \textit{\textbf{Proof:}}
+\end{center}
+
+For each fixed $\alpha\in I$, the Picard sequence
+$\{u_{\alpha}^{\mu,n}\}_{n\ge0}$ is constructed on the same probability space
+as the mild solution $u_\alpha^\mu$, using the same initial condition
+$\bar u_{\alpha,0}$ and the same noise $W_\alpha^Q$. Moreover, the standard
+Picard estimate for semilinear stochastic evolution equations with globally
+Lipschitz coefficients yields constants $C_T<\infty$ and $M_T<\infty$,
+depending only on the uniform bounds in Lemma~\ref{lem:admiss}(ii), on the
+semigroup constants, and on $T$, but \emph{not} on $\alpha$, such that for all
+$n\ge0$,
+\begin{equation}
+\label{eq:picard-increment-unif}
+  \eval \norm{u_{\alpha}^{\mu,n+1}-u_{\alpha}^{\mu,n}}_{*,T}^2
+  \le
+  M_T\,\frac{C_T^n}{n!}.
+\end{equation}
+In particular, the right-hand side is independent of $\alpha$.
+
+We first show that the convergence to the limit is uniform in $\alpha$ in the
+$L^2(\Omega;\mathcal X_T)$-sense. Let $m>n$. Since
+$\|\cdot\|_{*,T}$ is a norm on $\mathcal X_T$, the triangle inequality gives
+\[
+  \norm{u_{\alpha}^{\mu,m}-u_{\alpha}^{\mu,n}}_{*,T}
+  \le
+  \sum_{k=n}^{m-1}
+  \norm{u_{\alpha}^{\mu,k+1}-u_{\alpha}^{\mu,k}}_{*,T}.
+\]
+Taking $L^2(\Omega)$-norms and using Minkowski's inequality, we obtain
+\[
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,m}-u_{\alpha}^{\mu,n}}_{*,T}^2
+  \Bigr)^{1/2}
+  \le
+  \sum_{k=n}^{m-1}
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,k+1}-u_{\alpha}^{\mu,k}}_{*,T}^2
+  \Bigr)^{1/2}.
+\]
+Now \eqref{eq:picard-increment-unif} implies
+\[
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,m}-u_{\alpha}^{\mu,n}}_{*,T}^2
+  \Bigr)^{1/2}
+  \le
+  \sqrt{M_T}
+  \sum_{k=n}^{m-1}\sqrt{\frac{C_T^k}{k!}}.
+\]
+Since the series $\sum_{k\ge0}\sqrt{C_T^k/k!}$ converges, its tails tend to
+zero. Hence, defining
+\[
+  r_n:=\sqrt{M_T}\sum_{k=n}^{\infty}\sqrt{\frac{C_T^k}{k!}},
+\]
+we have $r_n\downarrow0$ and, for all $m>n$,
+\[
+  \sup_{\alpha\in I}
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,m}-u_{\alpha}^{\mu,n}}_{*,T}^2
+  \Bigr)^{1/2}
+  \le r_n.
+\]
+Therefore $\{u_{\alpha}^{\mu,n}\}_{n\ge0}$ is Cauchy in
+$L^2(\Omega;\mathcal X_T)$ uniformly in $\alpha$.
+
+For each fixed $\alpha$, let $u_\alpha^\mu\in L^2(\Omega;\mathcal X_T)$ denote
+the limit of the Picard sequence. Passing to the limit $m\to\infty$ in the
+previous estimate yields
+\[
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2
+  \Bigr)^{1/2}
+  \le r_n,
+  \qquad \alpha\in I.
+\]
+Taking the supremum over $\alpha\in I$, we conclude that
+\[
+  \sup_{\alpha\in I}
+  \eval \norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2
+  \le r_n^2
+  \xrightarrow[n\to\infty]{}0.
+\]
+This proves
+\[
+  \sup_{\alpha\in I}
+  \eval\norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2\to0.
+\]
+
+We now turn to the Wasserstein convergence. Fix $\alpha\in I$ and $n\ge0$.
+Because $u_{\alpha}^{\mu,n}$ and $u_\alpha^\mu$ are defined on the same
+probability space, the pair
+\[
+  \bigl(u_{\alpha}^{\mu,n},u_\alpha^\mu\bigr)
+\]
+is a coupling of the two laws
+$\calL(u_{\alpha}^{\mu,n})$ and $\calL(u_\alpha^\mu)$ on
+$\mathcal X_T\times\mathcal X_T$. By Definition~\ref{def:W2t} of the
+path-space Wasserstein distance, the infimum over all couplings is bounded above
+by the transportation cost of this particular coupling. Therefore,
+\[
+  W_{2,T}\bigl(\calL(u_{\alpha}^{\mu,n}),\calL(u_\alpha^\mu)\bigr)
+  \le
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2
+  \Bigr)^{1/2}.
+\]
+Taking the supremum over $\alpha\in I$, we obtain
+\[
+  \sup_{\alpha\in I}
+  W_{2,T}\bigl(\calL(u_{\alpha}^{\mu,n}),\calL(u_\alpha^\mu)\bigr)
+  \le
+  \sup_{\alpha\in I}
+  \Bigl(
+    \eval \norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2
+  \Bigr)^{1/2}
+  \le r_n.
+\]
+Since $r_n\to0$, it follows that
+\[
+  \sup_{\alpha\in I}
+  W_{2,T}\bigl(\calL(u_{\alpha}^{\mu,n}),\calL(u_\alpha^\mu)\bigr)\to0.
+\]\qed
+
+
+
+
+
+\newpage
+
+\begin{slemma}\label{lemma:appupper2}
+There exist constants $C_1,C_2<\infty$ such that
+\begin{align*}
+  \eval\norm{\Delta_\alpha}_{*,t}^2
+  &\le
+  C_1\int_0^t \eval\norm{\Delta_\alpha}_{*,s}^2\,ds
+  +
+  C_2\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2\,ds.
+\end{align*}
+\end{slemma}
+
+
+\begin{center}
+    \textit{\textbf{Proof:}}
+\end{center}
+
+For notational convenience, set
+\begin{align*}
+  A_\alpha(s)
+  &:=
+  b_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)
+  -
+  b_\nu^\alpha\bigl(s,u_\alpha^\nu(s)\bigr),\\
+  B_\alpha(s)
+  &:=
+  \Sigma_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)
+  -
+  \Sigma_\nu^\alpha\bigl(s,u_\alpha^\nu(s)\bigr).
+\end{align*}
+Then \eqref{eq:stab-diff-star} reads
+\[
+  \Delta_\alpha(t)
+  =
+  \int_0^t S(t-s)A_\alpha(s)\,ds
+  +
+  \int_0^t S(t-s)B_\alpha(s)\,dW_\alpha^Q(s).
+\]
+
+Let
+\[
+  K_T:=\sup_{0\le r\le T}\norm{S(r)}_{\mathcal S_{\infty}(H)}<\infty,
+\]
+which is finite by \eqref{eq:semigroup-bound}. Fix \(t\in[0,T]\). By
+\((a+b)^2\le 2a^2+2b^2\),
+\begin{align*}
+  \eval\norm{\Delta_\alpha}_{*,t}^2
+  &\le
+  2\,\eval\sup_{0\le r\le t}
+  \norm{\int_0^r S(r-s)A_\alpha(s)\,ds}_{H}^2 \\
+  &\quad
+  +2\,\eval\sup_{0\le r\le t}
+  \norm{\int_0^r S(r-s)B_\alpha(s)\,dW_\alpha^Q(s)}_{H}^2 \\
+  &=: 2I_{1,\alpha}(t)+2I_{2,\alpha}(t).
+\end{align*}
+
+We first bound the drift term. Using the definition of \(K_T\) and
+Cauchy--Schwarz in time,
+\begin{align*}
+  I_{1,\alpha}(t)
+  &\le
+  \eval\sup_{0\le r\le t}
+  \Bigl(
+    \int_0^r \norm{S(r-s)}_{\mathcal S_{\infty}(H)}\,\norm{A_\alpha(s)}_{H}\,ds
+  \Bigr)^2 \\
+  &\le
+  K_T^2\,
+  \eval\sup_{0\le r\le t}
+  \Bigl(
+    \int_0^r \norm{A_\alpha(s)}_{H}\,ds
+  \Bigr)^2 \\
+  &\le
+  K_T^2\,t\,
+  \eval\int_0^t \norm{A_\alpha(s)}_{H}^2\,ds \\
+  &\le
+  K_T^2\,T\int_0^t
+  \eval\norm{A_\alpha(s)}_{H}^2\,ds.
+\end{align*}
+Now apply \eqref{eq:drift-stab-star}:
+\begin{align*}
+  I_{1,\alpha}(t)
+  &\le
+  K_T^2\,T\int_0^t
+  \left[
+    2L_g^2m_\eta^2\,\eval\norm{\Delta_\alpha(s)}_{H}^2
+    +
+    2C_g^2m_\eta^2
+    \Bigl(
+      W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+    \Bigr)^2
+  \right]ds \\
+  &\le
+  2K_T^2\,T\,L_g^2m_\eta^2
+  \int_0^t \eval\norm{\Delta_\alpha}_{*,s}^2\,ds
+  +
+  2K_T^2\,T\,C_g^2m_\eta^2
+  \int_0^t
+  \Bigl(
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr)^2 ds.
+\end{align*}
+
+Next, we have using the BDG-inequality \eqref{eq:BDG} for the stochastic convolution
+\begin{align*}
+  I_{2,\alpha}(t)
+  &\le
+  4\,
+  \eval\int_0^t
+  \norm{S(t-s)B_\alpha(s)}_{L_2^{0,Q}}^2\,ds \\
+  &\le
+  4\,K_T^2
+  \int_0^t
+  \eval\norm{B_\alpha(s)}_{L_2^{0,Q}}^2\,ds.
+\end{align*}
+Using \eqref{eq:diff-stab-star}, we obtain
+\begin{align*}
+  I_{2,\alpha}(t)
+  &\le
+  4\,K_T^2
+  \int_0^t
+  \left[
+    2L_h^2m_{\hat\eta}^2\,\eval\norm{\Delta_\alpha(s)}_{H}^2
+    +
+    2C_h^2m_{\hat\eta}^2
+    \Bigl(
+      W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+    \Bigr)^2
+  \right]ds \\
+  &\le
+  8K_T^2L_h^2m_{\hat\eta}^2
+  \int_0^t \eval\norm{\Delta_\alpha}_{*,s}^2\,ds \\
+  &\quad
+  +
+  8K_T^2C_h^2m_{\hat\eta}^2
+  \int_0^t
+  \Bigl(
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr)^2 ds.
+\end{align*}
+
+Combining the bounds for \(I_{1,\alpha}(t)\) and \(I_{2,\alpha}(t)\), we get
+\begin{align*}
+  \eval\norm{\Delta_\alpha}_{*,t}^2
+  &\le
+  \Bigl(
+    4K_T^2\,T\,L_g^2m_\eta^2
+    +
+    8K_T^2L_h^2m_{\hat\eta}^2
+  \Bigr)
+  \int_0^t \eval\norm{\Delta_\alpha}_{*,s}^2\,ds \\
+  &\quad
+  +
+  \Bigl(
+    4K_T^2\,T\,C_g^2m_\eta^2
+    +
+    16K_T^2C_h^2m_{\hat\eta}^2
+  \Bigr)
+  \int_0^t
+  \Bigl(
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr)^2 ds.
+\end{align*}
+Therefore, \eqref{eq:stab-Gronwall-star} holds with
+\begin{align*}
+  C_1
+  &:=
+  4K_T^2\,T\,L_g^2m_\eta^2
+  +
+  16K_T^2L_h^2m_{\hat\eta}^2,\\
+  C_2
+  &:=
+  4K_T^2\,T\,C_g^2m_\eta^2
+  +
+  16K_T^2C_h^2m_{\hat\eta}^2.
+\end{align*}\qed
+
+
+
+
+
+\newpage
+\begin{slemma}\label{lemma:appsecondstep}
+    Fix \(s\in[0,T]\) and \(i\in\{1,\dots,N\}\). Define
+\[
+E_{g2,i}(s)
+=
+\frac1N\sum_{j=1}^N Z_{ij}(s),
+\qquad
+Z_{ij}(s)
+:=
+A_{ij}^N\Bigl(
+g(\bar u_{i/N}(s),\bar u_{j/N}(s))
+-
+K_{i,s}^g(j/N)
+\Bigr),
+\]
+where
+\[
+K_{i,s}^g(\beta)
+=
+\int_H g(\bar u_{i/N}(s),y)\,\mu_{\beta,s}(dy),
+\qquad \beta\in I.
+\]
+Assume \hyperref[Hstar2]{\textbf{(H$^*$2)}}, \hyperref[Hstar5]{\textbf{(H$^*$5)}}, and that the family
+\(\{\bar u_{\alpha}\}_{\alpha\in I}\) is independent under the independent system construction.
+Then, for every \(j\neq i\),
+\[
+\mathbb E\!\left[
+g(\bar u_{i/N}(s),\bar u_{j/N}(s))
+\,\middle|\,
+\sigma(\bar u_{i/N}(s))
+\right]
+=
+K_{i,s}^g(j/N)
+\qquad \text{a.s.},
+\]
+and consequently
+\[
+\mathbb E\!\left[Z_{ij}(s)\,\middle|\,\sigma(\bar u_{i/N}(s))\right]=0
+\qquad \text{a.s.}
+\]
+Moreover, the family \(\{Z_{ij}(s)\}_{j\neq i}\) is conditionally independent given
+\(\sigma(\bar u_{i/N}(s))\). In particular,
+\[
+\mathbb E\|E_{g2,i}(s)\|_H^2
+=
+\frac1{N^2}\sum_{j=1}^N \mathbb E\|Z_{ij}(s)\|_H^2.
+\]
+\end{slemma}
+
+\begin{center}
+    \textbf{\textit{Proof:}}
+\end{center}
+
+\medskip\noindent
+
+Fix \(i\in\{1,\dots,N\}\) and \(s\in[0,T]\). Set
+\[
+U:=\bar u_{i/N}(s),\qquad V_j:=\bar u_{j/N}(s),\qquad \mathcal G_i:=\sigma(U),
+\]
+and, for \(\beta\in I\), define
+\[
+k_\beta(x):=\int_H g(x,y)\,\mu_{\beta,s}(dy),\qquad x\in H.
+\]
+Then \(k_\beta\colon H\to H\) is Borel and bounded, \(K_{i,s}^g(j/N)=k_{j/N}(U)\), and
+\[
+Z_{ij}(s)=A_{ij}^N\bigl(g(U,V_j)-k_{j/N}(U)\bigr).
+\]
+
+We first justify the required independence statement. Since \(\mu\) is fixed, the coefficients
+in the independent equation are deterministic. Hence, by the Picard construction of the mild
+solution, for each \(\alpha\in I\), the process \(\bar u_\alpha\) is measurable with respect to
+\(\sigma(\bar u_{\alpha,0},W_\alpha^Q)\). Assumption
+\hyperref[Hstar6]{\textbf{(H$^*$6)}} therefore implies that for every finite family of distinct labels
+\(\alpha_1,\dots,\alpha_m\), the processes
+\(\bar u_{\alpha_1},\dots,\bar u_{\alpha_m}\) are independent. In particular, for every \(j\neq i\),
+the random variable \(V_j\) is independent of \(U\), and
+\[
+\mathcal L(V_j)=\mu_{j/N,s}.
+\]
+
+We now verify the conditional expectation identity from the definition of conditional expectation.
+Since \(H\) is separable and \(g\) is bounded, \(g(U,V_j)\in L^1(\Omega;H)\), so its Bochner conditional
+expectation with respect to \(\mathcal G_i\) is well-defined. Let \(B\in\mathcal B(H)\). Then
+\(\{U\in B\}\in\mathcal G_i\), and by independence of \(U\) and \(V_j\),
+\begin{align*}
+\mathbb E\!\left[\mathbf 1_{\{U\in B\}}\,g(U,V_j)\right]
+&=
+\int_{H\times H}\mathbf 1_B(x)\,g(x,y)\,\mu_{i/N,s}(dx)\,\mu_{j/N,s}(dy)\\
+&=
+\int_H \mathbf 1_B(x)\left(\int_H g(x,y)\,\mu_{j/N,s}(dy)\right)\mu_{i/N,s}(dx)\\
+&=
+\mathbb E\!\left[\mathbf 1_{\{U\in B\}}\,k_{j/N}(U)\right].
+\end{align*}
+Since \(k_{j/N}(U)\) is \(\mathcal G_i\)-measurable, the defining property of conditional expectation
+shows that
+\[
+\mathbb E\!\left[g(U,V_j)\mid \mathcal G_i\right]
+=
+k_{j/N}(U)
+=
+K_{i,s}^g(j/N)
+\qquad\text{a.s.}
+\]
+Equivalently,
+\[
+\mathbb E\!\left[g\!\left(\bar u_{i/N}(s),\bar u_{j/N}(s)\right)\middle|
+\bar u_{i/N}(s)\right]
+=
+\int_H g\!\left(\bar u_{i/N}(s),y\right)\,\mu_{j/N,s}(dy)
+=
+K_{i,s}^g(j/N).
+\]
+Hence, for every \(j\neq i\),
+\[
+\mathbb E\!\left[Z_{ij}(s)\mid \mathcal G_i\right]
+=
+A_{ij}^N\!\left(
+\mathbb E\!\left[g(U,V_j)\mid \mathcal G_i\right]-k_{j/N}(U)
+\right)
+=
+0.
+\]
+
+Next we prove conditional independence rigorously. Fix pairwise distinct indices
+\(j_1,\dots,j_m\neq i\) and Borel sets \(C_1,\dots,C_m\subset H\). For \(r=1,\dots,m\), define
+\[
+F_r(x,y):=A_{ij_r}^N\bigl(g(x,y)-k_{j_r/N}(x)\bigr),
+\qquad
+p_r(x):=\int_H \mathbf 1_{C_r}\!\bigl(F_r(x,y)\bigr)\,\mu_{j_r/N,s}(dy).
+\]
+Then \(Z_{ij_r}(s)=F_r(U,V_{j_r})\). Let \(B\in\mathcal B(H)\). Using the independence of
+\((U,V_{j_1},\dots,V_{j_m})\), we obtain
+\begin{align*}
+&\mathbb E\!\left[
+\mathbf 1_{\{U\in B\}}
+\prod_{r=1}^m \mathbf 1_{\{Z_{ij_r}(s)\in C_r\}}
+\right]\\
+&\qquad=
+\int_H \mathbf 1_B(x)
+\prod_{r=1}^m
+\left(\int_H \mathbf 1_{C_r}\!\bigl(F_r(x,y)\bigr)\,\mu_{j_r/N,s}(dy)\right)
+\mu_{i/N,s}(dx)\\
+&\qquad=
+\mathbb E\!\left[
+\mathbf 1_{\{U\in B\}}
+\prod_{r=1}^m p_r(U)
+\right].
+\end{align*}
+Since \(p_r(U)\) is \(\mathcal G_i\)-measurable and
+\[
+\mathbb E\!\left[\mathbf 1_{\{Z_{ij_r}(s)\in C_r\}}\mid \mathcal G_i\right]
+=
+p_r(U),
+\]
+the defining property of conditional expectation yields
+\[
+\mathbb E\!\left[
+\prod_{r=1}^m \mathbf 1_{\{Z_{ij_r}(s)\in C_r\}}
+\middle| \mathcal G_i
+\right]
+=
+\prod_{r=1}^m
+\mathbb E\!\left[
+\mathbf 1_{\{Z_{ij_r}(s)\in C_r\}}
+\middle| \mathcal G_i
+\right]
+\qquad\text{a.s.}
+\]
+Thus the family \(\{Z_{ij}(s)\}_{j\neq i}\) is conditionally independent given \(\mathcal G_i\).
+
+We can now compute the second moment. Expanding the square,
+\[
+\mathbb E\|E_{g2,i}(s)\|_H^2
+=
+\frac1{N^2}\sum_{j,k=1}^N
+\mathbb E\langle Z_{ij}(s),Z_{ik}(s)\rangle_H.
+\]
+If \(k\neq i\), then \(Z_{ii}(s)\) is \(\mathcal G_i\)-measurable and therefore
+\[
+\mathbb E\langle Z_{ii}(s),Z_{ik}(s)\rangle_H
+=
+\mathbb E\!\left[
+\left\langle Z_{ii}(s),\mathbb E[Z_{ik}(s)\mid\mathcal G_i]\right\rangle_H
+\right]
+=
+0.
+\]
+Now let \(j,k\neq i\) with \(j\neq k\). Choose an orthonormal basis \((e_n)_{n\ge1}\) of \(H\).
+Since \(\|Z_{ij}(s)\|_H,\|Z_{ik}(s)\|_H\le 2B_g\max\{|A_{ij}^N|,|A_{ik}^N|\}\), the partial sums
+\[
+S_M:=\sum_{n=1}^M \langle Z_{ij}(s),e_n\rangle_H\,\langle Z_{ik}(s),e_n\rangle_H
+\]
+converge in \(L^1\) to \(\langle Z_{ij}(s),Z_{ik}(s)\rangle_H\). Using conditional independence for the bounded
+scalar random variables \(\langle Z_{ij}(s),e_n\rangle_H\) and \(\langle Z_{ik}(s),e_n\rangle_H\), we get
+\begin{align*}
+\mathbb E\!\left[S_M\mid \mathcal G_i\right]
+&=
+\sum_{n=1}^M
+\mathbb E\!\left[\langle Z_{ij}(s),e_n\rangle_H\langle Z_{ik}(s),e_n\rangle_H\mid\mathcal G_i\right]\\
+&=
+\sum_{n=1}^M
+\mathbb E\!\left[\langle Z_{ij}(s),e_n\rangle_H\mid\mathcal G_i\right]
+\mathbb E\!\left[\langle Z_{ik}(s),e_n\rangle_H\mid\mathcal G_i\right]\\
+&=0,
+\end{align*}
+because \(\mathbb E[Z_{ij}(s)\mid\mathcal G_i]=\mathbb E[Z_{ik}(s)\mid\mathcal G_i]=0\).
+Passing to the limit \(M\to\infty\) in \(L^1\) yields
+\[
+\mathbb E\!\left[\langle Z_{ij}(s),Z_{ik}(s)\rangle_H\mid \mathcal G_i\right]=0,
+\]
+and hence
+\[
+\mathbb E\langle Z_{ij}(s),Z_{ik}(s)\rangle_H=0.
+\]
+Therefore all mixed terms vanish, and we are left with
+\[
+\mathbb E\|E_{g2,i}(s)\|_H^2
+=
+\frac1{N^2}\sum_{j=1}^N \mathbb E\|Z_{ij}(s)\|_H^2.
+\]
+
+Finally, by \hyperref[Hstar2]{\textbf{(H$^*$2)}},
+\[
+\|g(U,V_j)-k_{j/N}(U)\|_H
+\le
+\|g(U,V_j)\|_H+\|k_{j/N}(U)\|_H
+\le 2B_g,
+\]
+so
+\[
+\|Z_{ij}(s)\|_H\le 2B_g\,|A_{ij}^N|.
+\]
+Thus
+\[
+\mathbb E\|E_{g2,i}(s)\|_H^2
+\le
+\frac{4B_g^2}{N^2}\sum_{j=1}^N (A_{ij}^N)^2
+\le
+\frac{4B_g^2\alpha_A}{N},
+\]
+where the last step uses \hyperref[Hstar5]{\textbf{(H$^*$5)}}. Averaging over \(i\) gives
+\[
+\frac1N\sum_{i=1}^N \mathbb E\|E_{g2,i}(s)\|_H^2
+\le
+\frac{4B_g^2\alpha_A}{N}.
+\]
+
+The same argument, with \(h\) in place of \(g\) and the \(L_2^{0,Q}\)-norm in place of the
+\(H\)-norm, yields
+\[
+\frac1N\sum_{i=1}^N \mathbb E\|E_{h2,i}(s)\|_{L_2^{0,Q}}^2
+\le
+\frac{4B_h^2\hat\alpha_A}{N}.
+\]\qed

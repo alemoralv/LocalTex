@@ -1,0 +1,2078 @@
+\chapter{Analytic Semigroups: Regularity and Stronger  Mean-Field Limits}
+
+In Chapter 2, we worked under the assumption that $L$ generates a
+$C_0$-semigroup on $H$ and obtained well-posedness of the particle system and of the
+label-dependent independent process, as well as the DGM mean-field limit on path space.
+We now strengthen the semigroup assumption and assume that the linear part is
+parabolic in the sense of analytic semigroup theory. This yields additional regularity
+for both the trajectories and the associated law family.
+
+At the level of a single stochastic evolution equation, the regularizing effect of analytic
+semigroups is classical (cf. Hairer~\cite[Section~5.3 and Section~6.1]{Hairer2023}
+and Da Prato--Zabczyk~\cite[Appendix~A.4 and Chapter~5]{DPZ2014}). The point of
+the present chapter is not to reprove those  results, but rather
+to formulate the corresponding regularity statements in the label-dependent DGM
+setting of Chapter 2.
+
+The main consequence is that, although the law-valued solution
+$\mu=(\mu_\alpha)_{\alpha\in I}$ was constructed in Chapter 2 as a
+family of measures on $\mathcal X_T=C([0,T];H)$, each $\mu_\alpha$ is in fact
+supported on a much more regular path space away from the initial time. Under
+additional regularity of the initial family, one also obtains continuity up to $t=0$ with respect to 
+fractional-domain norms.
+
+%% ================================================================
+\section{Analytic Semigroups and Classical Regularity Estimates}
+%% ================================================================
+
+Throughout this chapter, let $H$ and $U$ be separable Hilbert spaces,
+$Q$ a nonnegative self-adjoint operator on $U$, and let
+$\mu=(\mu_\alpha)_{\alpha\in I}$ denote the unique law-valued solution of the
+independent process from Proposition~\ref{prop:exist-uniq}. Recall that the coefficients of the independent process 
+are
+\begin{align}
+  b_\mu^\alpha(t,x)
+  &:=
+  \int_I\!\int_H g(x,y)\,\mu_{\beta,t}(dy)\,\eta^\alpha(d\beta),
+  \label{eq:analytic-eff-drift}\\[1mm]
+  \Sigma_\mu^\alpha(t,x)
+  &:=
+  \int_I\!\int_H h(x,y)\,\mu_{\beta,t}(dy)\,\hat\eta^\alpha(d\beta),
+  \label{eq:analytic-eff-diff}
+\end{align}
+where $\mu_{\beta,t}=(\mathrm{ev}_t)_\#\mu_\beta$.
+
+
+
+\begin{sdefn}[Analytic $C_0$-semigroup -- {\cite[Definition 5.1 and Section 5.3]{Hairer2023}}]
+\label{def:analytic-C0-SG}
+Let $(S(t))_{t\ge 0}$ be a $C_0$-semigroup on $H$. We say that $(S(t))_{t\ge 0}$ is an
+\textbf{analytic $C_0$-semigroup}, if there exists $\vartheta>0$ such that the map
+\[
+t\mapsto S(t)\in \mathcal{S}_{\infty}(H)
+\]
+admits an analytic extension to the sector $\Sigma_\vartheta:=\{z\in\mathbb C:\ |\arg z|<\vartheta\}$. This extension satisfies the semigroup property on $\Sigma_\vartheta$, and for every
+$\phi\in(-\vartheta,\vartheta)$ the family
+\[
+S_\phi(t):=S(e^{i\phi}t), \qquad t\ge 0,
+\]
+is a strongly continuous semigroup on $H$.
+\end{sdefn}
+
+
+\begin{sdefn}[Fractional Powers]
+\label{def:fractional-powers-generator}
+Let \(L:D(L)\subset H\to H\) generate an analytic \(C_{0}\)-semigroup
+\((S(t))_{t\ge0}\) on \(H\), and assume that \(0\in\rho(L)\). For \(\theta>0\) one defines the \textbf{negative
+fractional power of $-L$} by
+\[
+  (-L)^{-\theta}x
+  :=
+  \frac{1}{\Gamma(\theta)}
+  \int_{0}^{\infty} t^{\theta-1}S(t)x\,dt,
+  \qquad x\in H.
+\]
+This defines a bounded
+injective operator on \(H\). The \textbf{positive fractional power \((-L)^\theta\)} is then
+defined as its inverse on its range:
+\[
+  D((-L)^\theta):=\operatorname{Ran}((-L)^{-\theta}),
+  \qquad
+  (-L)^\theta := \bigl((-L)^{-\theta}\bigr)^{-1}.
+\]
+We also set \((-L)^0=\text{id}\).
+\end{sdefn}
+
+
+
+
+\begin{sdefn}[Fractional-Domain Spaces]
+\label{def:fractional-spaces}
+Assume that \(0\in\rho(L)\). For $\theta\ge0$, define
+\[
+  H_\theta := D((-L)^\theta),
+  \qquad
+  \|x\|_{H_\theta} := \|(-L)^\theta x\|_H .
+\]
+Since $0\in\rho(L)$, the fractional powers $(-L)^\theta$ are
+well-defined and $H_\theta$ is a Hilbert space.
+\end{sdefn}
+
+
+\begin{sexa}[Shifted Laplacian]
+A basic example to keep in mind is the shifted Laplacian on
+\[
+H=L^2(\mathbb R^d),
+\qquad
+L:=\Delta-1,
+\]
+so that $-L=1-\Delta$. We introduce the shift by \(1\) in order to ensure that \(0\in \rho(L)\), as required in
+Definition~\ref{def:fractional-spaces}. Indeed, taking Fourier transforms (recalling the  algebraization property of the Fourier transform 
+\(\widehat{\Delta u}(\xi)=-|\xi|^2\hat u(\xi)\)), one gets
+\[
+\widehat{Lu}(\xi)=-(1+|\xi|^2)\hat u(\xi),
+\]
+so, by the spectral theory of multiplication operators, the spectrum of \(L\) is contained in \((-\infty,-1]\). In particular \(0\notin \sigma(L)\), hence the resolvent operator at $\lambda = 0$
+\[
+R_0(L)=(0-L)^{-1}=(1-\Delta)^{-1}
+\]
+is a bounded operator on \(L^2(\mathbb R^d)\). This is precisely why the shifted operator is more
+convenient here than the Laplacian by itself. 
+
+The associated semigroup is
+\[
+S(t)=e^{tL}=e^{-t}e^{t\Delta}, \qquad t\ge 0,
+\]
+and from Exa. \ref{ex:dirichlet}, we know that $e^{t\Delta} = g_t\,  \star$, where $g_t$ is the heat kernel. On the Fourier side, it is given by
+\[
+\widehat{S(t)u}(\xi)=e^{-t(1+|\xi|^2)}\hat u(\xi).
+\]
+More generally, for every \(z\in \Sigma_{\pi/2}\) with \(\Re z>0\), define
+\[
+\widehat{S(z)u}(\xi):=e^{-z(1+|\xi|^2)}\hat u(\xi).
+\]
+For each fixed \(\xi\), the map \(z\mapsto e^{-z(1+|\xi|^2)}\) is analytic, the semigroup property is
+immediate, and
+\[
+|e^{-z(1+|\xi|^2)}| = e^{-(\Re z)(1+|\xi|^2)} \le 1
+\qquad (\Re z>0).
+\]
+Thus, \((S(t))_{t\ge0}\) extends analytically to the sector \(\Sigma_{\pi/2}\), and therefore it is an
+analytic \(C_0\)-semigroup. For \(\theta\ge0\), the fractional-domain spaces associated with this operator are
+\[
+H_\theta
+=
+D((1-\Delta)^\theta)
+=
+\Bigl\{
+u\in L^2(\mathbb R^d):
+(1+|\xi|^2)^\theta \hat u(\xi)\in L^2(\mathbb R^d)
+\Bigr\},
+\]
+and their norm is
+\[
+\|u\|_{H_\theta}
+=
+\|(1-\Delta)^\theta u\|_{L^2}
+=
+\bigl\|(1+|\xi|^2)^\theta \hat u(\xi)\bigr\|_{L^2}.
+\]
+Hence, up to the standard identification of equivalent norms, \(H_\theta\) is exactly the usual Sobolev space \(W^{2\theta, 2}(\mathbb R^d)\).
+\end{sexa}
+
+
+
+
+
+
+
+
+
+
+
+In addition to \hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}}, we impose the following strengthened semigroup assumption.
+
+\begin{description}
+
+\item[(\textbf{A1})\phantomsection\label{A1}] \textbf{Analyticity.} The operator $L\colon D(L)\subset H\to H$ generates an analytic
+$C_0$-semigroup $(S(t))_{t\ge0}$ on $H$ with $0\in\rho(L)$.
+
+
+\item[(\textbf{A8})\phantomsection\label{A8}]
+\textbf{Strong Initial Label Regularity.}
+For  fixed \(\gamma\in[0,\tfrac12)\), the initial laws satisfy
+\(\bar\mu_{\alpha,0}\in\mathcal P_2(H_\gamma)\) for every \(\alpha\in I\), and there
+exists \(L_{0,\gamma}\ge0\) such that
+\begin{equation}
+  W_{2,H_\gamma}(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})
+  \le
+  L_{0,\gamma}|\alpha_1-\alpha_2|,
+  \qquad \alpha_1,\alpha_2\in I.
+  \label{eq:init-label-Lip-Hgamma}
+\end{equation}
+
+
+\item[(\textbf{A9}$_\rho$)\phantomsection\label{A9rho}] \textbf{Regularity at Initial Time.} There is some $\rho\in[0,\tfrac12)$ with
+\[
+  \sup_{\alpha\in I}\mathbb E\|\bar u_{\alpha,0}\|_{H_\rho}^2 < \infty.
+\]
+This assumption will only be used when we want regularity \emph{up to} $t=0$ in
+$H_\rho$ or weaker spaces.
+\end{description}
+
+
+
+The following two estimates are the analytic-semigroup input used throughout this
+chapter.
+
+\begin{sprop}[Smoothing estimates for analytic semigroups]
+\label{prop:analytic-smoothing}
+Assume \hyperref[A1]{\textbf{(A1)}} and let $\theta\in[0,1]$. Then there exists a constant
+$C_\theta>0$ such that for every $t\in(0,T]$,
+\begin{align}
+  \|(-L)^\theta S(t)\|_{\mathcal{S}_{\infty}(H)}
+  &\le C_\theta\, t^{-\theta},
+  \label{eq:analytic-smoothing-1}\\
+  \|S(t)x-x\|_H
+  &\le C_\theta\, t^\theta \|x\|_{H_\theta},
+  \qquad x\in H_\theta.
+  \label{eq:analytic-smoothing-2}
+\end{align}
+Moreover, if $0\le \gamma\le \gamma+\delta\le1$, then
+\begin{equation}
+  \|(S(t)-I)x\|_{H_\gamma}
+  \le
+  C_{\gamma,\delta}\, t^\delta \|x\|_{H_{\gamma+\delta}},
+  \qquad
+  x\in H_{\gamma+\delta},\quad t\in(0,T].
+  \label{eq:analytic-smoothing-3}
+\end{equation}
+\end{sprop}
+
+\begin{proof}
+The estimates \eqref{eq:analytic-smoothing-1}--\eqref{eq:analytic-smoothing-2} are
+standard consequences of analyticity; see Hairer~\cite[Section~5.3 and
+Proposition~5.44]{Hairer2023} or Da Prato--Zabczyk~\cite[Appendix~A.4]{DPZ2014}.
+To obtain \eqref{eq:analytic-smoothing-3}, apply
+\eqref{eq:analytic-smoothing-2} with $(-L)^\gamma x$ in place of $x$ and note that
+$(-L)^\gamma$ commutes with $S(t)$ on $H_{\gamma+\delta}$:
+\[
+  \|(S(t)-I)x\|_{H_\gamma}
+  =
+  \|(S(t)-I)(-L)^\gamma x\|_H
+  \le
+  C_\delta\, t^\delta \|(-L)^\gamma x\|_{H_\delta}
+  =
+  C_{\gamma,\delta}\, t^\delta \|x\|_{H_{\gamma+\delta}}.
+\]
+\end{proof}
+
+The effective coefficients inherit the same boundedness as in Chapter 2:
+
+\begin{slemma}[Uniform bounds for the effective coefficients]
+\label{lem:effective-bounds-analytic}
+Assume \hyperref[Hstar2]{\textbf{(H$^*$2)}}-\hyperref[Hstar4]{\textbf{(H$^*$4)}}. Then, for every \(\alpha\in I\),
+\(t\in[0,T]\), and \(x,x_1,x_2\in H\),
+\begin{align}
+  \|b_\mu^\alpha(t,x)\|_H
+  &\le m_\eta B_g,
+  \label{eq:analytic-b-bound}\\
+  \|\Sigma_\mu^\alpha(t,x)\|_{L_2^{0,Q}}
+  &\le m_{\hat\eta} B_h,
+  \label{eq:analytic-sigma-bound}\\
+  \|b_\mu^\alpha(t,x_1)-b_\mu^\alpha(t,x_2)\|_H
+  &\le m_\eta L_g\|x_1-x_2\|_H,
+  \label{eq:analytic-b-lip}\\
+  \|\Sigma_\mu^\alpha(t,x_1)-\Sigma_\mu^\alpha(t,x_2)\|_{L_2^{0,Q}}
+  &\le m_{\hat\eta}L_h\|x_1-x_2\|_H.
+  \label{eq:analytic-sigma-lip}
+\end{align}
+\end{slemma}
+
+\begin{proof}
+This follows immediately from the definitions
+\eqref{eq:analytic-eff-drift}--\eqref{eq:analytic-eff-diff}, the mass bounds on
+$\eta^\alpha$ and $\hat\eta^\alpha$, and the bounded-Lipschitz assumptions on $g$ and
+$h$.
+\end{proof}
+
+%% ================================================================
+\section{Spatial Regularity of the Independent Process}
+%% ================================================================
+
+We first show that the independent process gains fractional spatial regularity
+instantaneously. The stochastic term is the restrictive one, and this is why the natural
+range is $\gamma<\tfrac12$.
+
+\begin{prop}[Instantaneous \(H_\gamma\)-regularization]
+\label{prop:indep-spatial-regularity}
+Assume \hyperref[A1]{\textbf{(A1)}},
+\hyperref[Hstar2]{\textbf{(H$^*$2)}}-
+\hyperref[Hstar4]{\textbf{(H$^*$4)}} and
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}. Let
+\(\mu=(\mu_\alpha)_{\alpha\in I}\) be the law-valued solution of the independent
+process from Proposition~\ref{prop:exist-uniq}. For every \(\alpha\in I\), let
+\(\bar u_\alpha\) be the corresponding mild solution:
+\begin{align}
+  \bar u_\alpha(t)
+  &=
+  S(t)\bar u_{\alpha,0}
+  + \int_0^t S(t-s)\, b_\mu^\alpha(s,\bar u_\alpha(s))\,ds
+  \nonumber\\
+  &\quad
+  + \int_0^t S(t-s)\,\Sigma_\mu^\alpha(s,\bar u_\alpha(s))\,dW_\alpha^Q(s).
+  \label{eq:analytic-mild-indep}
+\end{align}
+Fix \(\gamma\in[0,\tfrac12)\) and \(\tau\in(0,T]\). Then there exists a constant
+\(C_{\gamma,T,\tau}>0\), depending only on
+\(\gamma,T,\tau,m_\eta,m_{\hat\eta},B_g,B_h\) and the semigroup constants, such that
+\begin{equation}
+  \operatorname*{ess\,sup}_{\alpha\in I}\sup_{t\in[\tau,T]}
+  \mathbb E\|\bar u_\alpha(t)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,T,\tau}
+  \left(
+    1+\operatorname*{ess\,sup}_{\alpha\in I}
+    \mathbb E\|\bar u_{\alpha,0}\|_H^2
+  \right).
+  \label{eq:spatial-regularity-away-zero}
+\end{equation}
+Moreover, the process \(\bar u_\alpha\) admits an
+\(H_\gamma\)-valued continuous version on \([\tau,T]\).
+
+If, in addition, \hyperref[A9rho]{\textbf{(A9}$_\gamma$\textbf{)}} holds, then there exists
+\(C_{\gamma,T}>0\) such that
+\begin{equation}
+  \operatorname*{ess\,sup}_{\alpha\in I}\sup_{t\in[0,T]}
+  \mathbb E\|\bar u_\alpha(t)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,T}
+  \left(
+    1+\operatorname*{ess\,sup}_{\alpha\in I}
+    \mathbb E\|\bar u_{\alpha,0}\|_{H_\gamma}^2
+  \right),
+  \label{eq:spatial-regularity-up-to-zero}
+\end{equation}
+and, for \(\lambda\)-a.e. \(\alpha\in I\), \(\bar u_\alpha\) admits an
+\(H_\gamma\)-valued continuous version on \([0,T]\).
+\end{prop}
+
+\begin{proof}
+Fix $\alpha\in I$ and $t\in(0,T]$. Applying $(-L)^\gamma$ to
+\eqref{eq:analytic-mild-indep}, we obtain
+\begin{align*}
+  (-L)^\gamma \bar u_\alpha(t)
+  &=
+  (-L)^\gamma S(t)\bar u_{\alpha,0}
+  + \int_0^t (-L)^\gamma S(t-s)\, b_\mu^\alpha(s,\bar u_\alpha(s))\,ds
+  \\
+  &\quad
+  + \int_0^t (-L)^\gamma S(t-s)\,\Sigma_\mu^\alpha(s,\bar u_\alpha(s))\,dW_\alpha^Q(s).
+\end{align*}
+We estimate the three terms separately.
+
+For the initial condition, \eqref{eq:analytic-smoothing-1} yields
+\[
+  \mathbb E\|(-L)^\gamma S(t)\bar u_{\alpha,0}\|_H^2
+  \le
+  C_\gamma^2 t^{-2\gamma}\,
+  \mathbb E\|\bar u_{\alpha,0}\|_H^2.
+\]
+Hence, for $t\in[\tau,T]$,
+\[
+  \mathbb E\|(-L)^\gamma S(t)\bar u_{\alpha,0}\|_H^2
+  \le
+  C_{\gamma,\tau}\,
+  \mathbb E\|\bar u_{\alpha,0}\|_H^2.
+\]
+
+For the drift term, by Jensen's inequality,
+\[
+  \mathbb E\left\|
+    \int_0^t (-L)^\gamma S(t-s)\, b_\mu^\alpha(s,\bar u_\alpha(s))\,ds
+  \right\|_H^2
+  \le
+  t
+  \int_0^t
+  \mathbb E\|(-L)^\gamma S(t-s)b_\mu^\alpha(s,\bar u_\alpha(s))\|_H^2\,ds.
+\]
+Using \eqref{eq:analytic-smoothing-1} and
+\eqref{eq:analytic-b-bound},
+\[
+  \mathbb E\|(-L)^\gamma S(t-s)b_\mu^\alpha(s,\bar u_\alpha(s))\|_H^2
+  \le
+  C_\gamma^2 (t-s)^{-2\gamma} (m_\eta B_g)^2.
+\]
+Therefore,
+\[
+  \mathbb E\left\|
+    \int_0^t (-L)^\gamma S(t-s)\, b_\mu^\alpha(s,\bar u_\alpha(s))\,ds
+  \right\|_H^2
+  \le
+  C_{\gamma,T} \int_0^t (t-s)^{-2\gamma}\,ds
+  \le
+  C_{\gamma,T},
+\]
+because $\gamma<\tfrac12$.
+
+For the stochastic convolution, It\^o's isometry, \eqref{eq:analytic-smoothing-1}, and
+\eqref{eq:analytic-sigma-bound} give
+\begin{align*}
+  &\mathbb E\left\|
+    \int_0^t (-L)^\gamma S(t-s)\,\Sigma_\mu^\alpha(s,\bar u_\alpha(s))\,dW_\alpha^Q(s)
+  \right\|_H^2
+  \\
+  &\qquad =
+  \int_0^t
+  \mathbb E
+  \|(-L)^\gamma S(t-s)\Sigma_\mu^\alpha(s,\bar u_\alpha(s))\|_{L_2^{0,Q}}^2
+  \,ds
+  \\
+  &\qquad \le
+  C_\gamma^2 (m_{\hat\eta}B_h)^2
+  \int_0^t (t-s)^{-2\gamma}\,ds
+  \le
+  C_{\gamma,T},
+\end{align*}
+again because $\gamma<\tfrac12$.
+
+Combining the three estimates and taking the supremum over
+$\alpha\in I$ and $t\in[\tau,T]$ proves \eqref{eq:spatial-regularity-away-zero}.
+
+To obtain continuity on $[\tau,T]$, note first that
+$t\mapsto S(t)\bar u_{\alpha,0}$ is continuous as an $H_\gamma$-valued function for
+$t>0$, and that the deterministic convolution term is continuous in $H_\gamma$ by
+dominated convergence, since $(t-s)^{-\gamma}$ is integrable on $(0,t)$ for
+$\gamma<1$. For the stochastic convolution term, set
+\[
+  \Phi_\alpha(s):=\Sigma_\mu^\alpha(s,\bar u_\alpha(s)).
+\]
+By Lemma~\ref{lem:effective-bounds-analytic},
+\[
+  \|\Phi_\alpha(s)\|_{L_2^{0,Q}}\le m_{\hat\eta}B_h
+  \qquad\text{for all }s\in[0,T].
+\]
+Hence, for every \(t\in(0,T]\),
+\[
+  \int_0^t
+  \|(-L)^\gamma S(t-s)\Phi_\alpha(s)\|_{L_2^{0,Q}}^2\,ds
+  \le
+  C_\gamma^2(m_{\hat\eta}B_h)^2
+  \int_0^t (t-s)^{-2\gamma}\,ds
+  <\infty,
+\]
+because \(\gamma<\frac12\). The standard factorization theorem for stochastic
+convolutions driven by analytic semigroups therefore yields an \(H_\gamma\)-valued
+continuous version of
+\[
+  t\mapsto
+  \int_0^t S(t-s)\Phi_\alpha(s)\,dW_\alpha^Q(s)
+\]
+on every interval \([\tau,T]\), and, hence, \(\bar u_\alpha\) admits an
+\(H_\gamma\)-valued continuous version on \([\tau,T]\).
+
+If  \hyperref[A9rho]{\textbf{(A9}$_{\gamma}$\textbf{)}} holds, then, for the initial term we may estimate instead
+\[
+  \mathbb E\|(-L)^\gamma S(t)\bar u_{\alpha,0}\|_H^2
+  \le
+  C\,\mathbb E\|\bar u_{\alpha,0}\|_{H_\gamma}^2,
+\]
+uniformly for $t\in[0,T]$, which yields
+\eqref{eq:spatial-regularity-up-to-zero}. The continuity at $t=0$ in $H_\gamma$
+then follows directly from the mild formulation, the continuity of $t\mapsto S(t)x$ in
+$H_\gamma$ for $x\in H_\gamma$, and the fact that both convolution terms vanish at
+$t=0$ in $L^2(\Omega;H_\gamma)$.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{rmk}
+Observe that the deterministic drift convolution
+would allow any $\gamma<1$, but the stochastic convolution involves the square-integral
+\[
+  \int_0^t (t-s)^{-2\gamma}\,ds,
+\]
+which is finite exactly when $\gamma<\tfrac12$. This is the same ``half a derivative''
+effect that appears in the classical analytic-semigroup regularity theory for stochastic
+convolutions (cf. Hairer~\cite[Theorem~6.13]{Hairer2023}).
+\end{rmk}
+
+%% ================================================================
+\section{Time Regularity Away from Initial Time}
+%% ================================================================
+
+We next derive time-regularity in the stronger norm $\|\cdot\|_{H_\gamma}$.
+
+\begin{thm}[Increment Estimate in $H_\gamma$ and Time Regularity]
+\label{thm:time-regularity-Hgamma}
+Assume \hyperref[A1]{\textbf{(A1)}}, \hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}}. Let $\gamma\in[0,\tfrac12)$ and let
+$\delta\in(0,\tfrac12-\gamma)$. Then, for every $\tau\in(0,T]$ there exists a constant
+$C_{\gamma,\delta,\tau,T}>0$ such that for all $\alpha\in I$ and all $s,t\in[\tau,T]$,
+\begin{equation}
+  \mathbb E\|\bar u_\alpha(t)-\bar u_\alpha(s)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,\delta,\tau,T}\, |t-s|^{2\delta}.
+  \label{eq:increment-estimate-Hgamma}
+\end{equation}
+If, in addition, \hyperref[A9rho]{\textbf{(A9}$_{\gamma+\delta}$\textbf{)}} holds, then the same estimate
+holds for all $s,t\in[0,T]$.
+
+Moreover, by a standard BDG and Kolmogorov argument, one obtains
+for every $\delta'<\delta$ an $H_\gamma$-valued modification whose paths are almost
+surely $\delta'$-H\"older continuous on $[\tau,T]$, and on $[0,T]$ under   \hyperref[A9rho]{\textbf{(A9}$_{\gamma+\delta}$\textbf{)}}.
+\end{thm}
+
+\begin{proof}
+By symmetry it suffices to consider $t>s$. Set $h:=t-s$. Using the mild formulation
+between times $s$ and $t$, we have
+\begin{align}
+  \bar u_\alpha(t)-\bar u_\alpha(s)
+  &=
+  (S(h)-I)\bar u_\alpha(s)
+  + \int_s^t S(t-r)\,b_\mu^\alpha(r,\bar u_\alpha(r))\,dr
+  \nonumber\\
+  &\quad
+  + \int_s^t S(t-r)\,\Sigma_\mu^\alpha(r,\bar u_\alpha(r))\,dW_\alpha^Q(r).
+  \label{eq:increment-decomp}
+\end{align}
+We again estimate the three terms separately in $H_\gamma$.
+
+For the first term, \eqref{eq:analytic-smoothing-3} implies
+\[
+  \|(S(h)-I)\bar u_\alpha(s)\|_{H_\gamma}
+  \le
+  C_{\gamma,\delta}\, h^\delta \|\bar u_\alpha(s)\|_{H_{\gamma+\delta}}.
+\]
+Since $\gamma+\delta<\tfrac12$, Proposition~\ref{prop:indep-spatial-regularity} gives
+\[
+  \sup_{\alpha\in I}\sup_{r\in[\tau,T]}
+  \mathbb E\|\bar u_\alpha(r)\|_{H_{\gamma+\delta}}^2
+  <\infty,
+\]
+and therefore, uniformly in $\alpha \in I$
+\begin{equation}
+  \mathbb E\|(S(h)-I)\bar u_\alpha(s)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,\delta,\tau,T}\, h^{2\delta}.
+  \label{eq:increment-first-term}
+\end{equation}
+
+For the drift increment, Jensen's inequality, \eqref{eq:analytic-smoothing-1}, and
+\eqref{eq:analytic-b-bound} yield
+\begin{align}
+  &\mathbb E\left\|
+    \int_s^t (-L)^\gamma S(t-r)b_\mu^\alpha(r,\bar u_\alpha(r))\,dr
+  \right\|_H^2
+  \nonumber\\
+  &\qquad \le
+  h\int_s^t
+  \mathbb E\|(-L)^\gamma S(t-r)b_\mu^\alpha(r,\bar u_\alpha(r))\|_H^2\,dr
+  \nonumber\\
+  &\qquad \le
+  C_{\gamma,T} h \int_s^t (t-r)^{-2\gamma}\,dr
+  \le
+  C_{\gamma,T} h^{2-2\gamma}.
+  \label{eq:increment-second-term}
+\end{align}
+Since $\delta<\tfrac12-\gamma$, we have $2\delta<1-2\gamma<2-2\gamma$, so
+$h^{2-2\gamma}\le C h^{2\delta}$ on $[0,T]$.
+
+For the stochastic increment, It\^o's isometry, \eqref{eq:analytic-smoothing-1}, and
+\eqref{eq:analytic-sigma-bound} give
+\begin{align}
+  &\mathbb E\left\|
+    \int_s^t (-L)^\gamma S(t-r)\Sigma_\mu^\alpha(r,\bar u_\alpha(r))\,dW_\alpha^Q(r)
+  \right\|_H^2
+  \nonumber\\
+  &\qquad =
+  \int_s^t
+  \mathbb E
+  \|(-L)^\gamma S(t-r)\Sigma_\mu^\alpha(r,\bar u_\alpha(r))\|_{L_2^{0,Q}}^2\,dr
+  \nonumber\\
+  &\qquad \le
+  C_{\gamma,T}\int_s^t (t-r)^{-2\gamma}\,dr
+  \le
+  C_{\gamma,T} h^{1-2\gamma}.
+  \label{eq:increment-third-term}
+\end{align}
+Again, since $2\delta<1-2\gamma$, we have
+$h^{1-2\gamma}\le C h^{2\delta}$ on $[0,T]$.
+
+Combining \eqref{eq:increment-first-term},
+\eqref{eq:increment-second-term}, and \eqref{eq:increment-third-term} with
+\eqref{eq:increment-decomp} proves \eqref{eq:increment-estimate-Hgamma} on
+$[\tau,T]$.
+
+If   \hyperref[A9rho]{\textbf{(A9}$_{\gamma+\delta}$\textbf{)}} holds, then
+Proposition~\ref{prop:indep-spatial-regularity} yields the corresponding uniform bound
+for $\mathbb E\|\bar u_\alpha(s)\|_{H_{\gamma+\delta}}^2$ on the whole interval
+$[0,T]$, so the same proof works for all $s,t\in[0,T]$.
+
+It remains to justify the asserted almost sure H\"older regularity. We give the
+argument on $[\tau,T]$; the proof on $[0,T]$ is identical under
+\hyperref[A9rho]{\textbf{(A9}$_{\gamma+\delta}$\textbf{)}}. Fix $\alpha\in I$ and let $\delta'\in(0,\delta)$. Since
+$\gamma+\delta<\frac12$, Proposition~\ref{prop:indep-spatial-regularity},
+applied with exponent $\gamma+\delta$, yields an $H_{\gamma+\delta}$-valued
+continuous version of $\bar u_\alpha$ on $[\tau,T]$. We work with this version.
+For $R\in\mathbb N$, set
+\[
+  \Omega_R
+  :=
+  \left\{
+    \sup_{r\in[\tau,T]}
+    \|\bar u_\alpha(r)\|_{H_{\gamma+\delta}}
+    \le R
+  \right\}.
+\]
+Then, $\Omega_R\uparrow\Omega$ up to a null set. Choose $p\ge2$ so large that $p\delta>1$ and
+$\delta'<\delta-\frac1p$. For $s,t\in[\tau,T]$ with $s<t$, write
+$h=t-s$. From \eqref{eq:increment-decomp}, we have
+\[
+  \bar u_\alpha(t)-\bar u_\alpha(s)
+  =
+  (S(h)-I)\bar u_\alpha(s)
+  + D_{s,t}^\alpha
+  + M_{s,t}^\alpha,
+\]
+where
+$D_{s,t}^\alpha:=\int_s^t S(t-r)b_\mu^\alpha(r,\bar u_\alpha(r))\,dr$
+and
+$M_{s,t}^\alpha:=\int_s^t S(t-r)\Sigma_\mu^\alpha(r,\bar u_\alpha(r))\,dW_\alpha^Q(r)$.
+
+On the event $\Omega_R$, the estimate
+\eqref{eq:analytic-smoothing-3} gives
+\[
+  \|(S(h)-I)\bar u_\alpha(s)\|_{H_\gamma}
+  \le
+  C_{\gamma,\delta} R h^\delta .
+\]
+Thus,
+\[
+  \mathbb E\left[
+    \mathbf 1_{\Omega_R}
+    \|(S(h)-I)\bar u_\alpha(s)\|_{H_\gamma}^p
+  \right]
+  \le
+  C_{\gamma,\delta,p}R^p h^{p\delta}.
+\]
+
+For the drift term, \eqref{eq:analytic-smoothing-1} and
+\eqref{eq:analytic-b-bound} imply, pathwise,
+\[
+  \|D_{s,t}^\alpha\|_{H_\gamma}
+  \le
+  C_{\gamma,T}\int_s^t (t-r)^{-\gamma}\,dr
+  \le
+  C_{\gamma,T}h^{1-\gamma}.
+\]
+Hence,
+\[
+  \mathbb E\left[
+    \mathbf 1_{\Omega_R}
+    \|D_{s,t}^\alpha\|_{H_\gamma}^p
+  \right]
+  \le
+  C_{\gamma,p,T} h^{p(1-\gamma)}.
+\]
+
+For the stochastic term, the BDG inequality \eqref{eq:BDG} gives
+\[
+  \mathbb E\|M_{s,t}^\alpha\|_{H_\gamma}^p
+  \le
+  C_p\,
+  \mathbb E\left(
+    \int_s^t
+    \|(-L)^\gamma S(t-r)
+      \Sigma_\mu^\alpha(r,\bar u_\alpha(r))\|_{L_2^{0,Q}}^2
+    \,dr
+  \right)^{p/2}.
+\]
+Using \eqref{eq:analytic-smoothing-1} and
+\eqref{eq:analytic-sigma-bound}, and since $\gamma<\frac12$, we obtain
+\[
+  \mathbb E\|M_{s,t}^\alpha\|_{H_\gamma}^p
+  \le
+  C_{\gamma,p,T}
+  \left(
+    \int_s^t (t-r)^{-2\gamma}\,dr
+  \right)^{p/2}
+  \le
+  C_{\gamma,p,T}h^{p(\frac12-\gamma)}.
+\]
+
+Combining the preceding estimates and using
+$\delta<\frac12-\gamma<1-\gamma$, we obtain, for all $s,t\in[\tau,T]$,
+\[
+  \mathbb E\left[
+    \mathbf 1_{\Omega_R}
+    \|\bar u_\alpha(t)-\bar u_\alpha(s)\|_{H_\gamma}^p
+  \right]
+  \le
+  C_{\gamma,\delta,p,R,\tau,T}
+  |t-s|^{p\delta}.
+\]
+Since $p\delta>1$, Kolmogorov's continuity criterion (cf.  \cite{Hairer2023}, Thm. 4.19) in the separable Hilbert
+space $H_\gamma$ implies, under the conditional probability
+$\mathbb P(\,\cdot\,|\Omega_R)$ whenever $\mathbb P(\Omega_R)>0$, the existence
+of an $H_\gamma$-valued modification whose paths are almost surely
+$\theta$-H\"older continuous on $[\tau,T]$ for every
+$\theta<\delta-\frac1p$. By the choice of $p$, we may take
+$\theta=\delta'$. Since the process already has an $H_\gamma$-valued
+continuous version on $[\tau,T]$, this modification agrees with the 
+version we chose at all rational times and hence, by continuity, at all times. Thus,
+$\bar u_\alpha$ itself has $\delta'$-H\"older continuous paths on $\Omega_R$.
+Finally, since $\Omega_R\uparrow\Omega$ up to a null set, the same conclusion
+holds $\mathbb P$-almost surely.
+
+If \hyperref[A9rho]{\textbf{(A9}$_{\gamma+\delta}$\textbf{)}} holds, then
+Proposition~\ref{prop:indep-spatial-regularity} gives an
+$H_{\gamma+\delta}$-valued continuous version on the whole interval $[0,T]$.
+Repeating the preceding argument with
+$\Omega_R^0:=\{\sup_{r\in[0,T]}
+\|\bar u_\alpha(r)\|_{H_{\gamma+\delta}}\le R\}$ yields the asserted almost
+sure $\delta'$-H\"older continuity on $[0,T]$.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+The preceding estimates have a direct interpretation at the level of the law family
+$\mu=(\mu_\alpha)_{\alpha\in I}$.
+
+\begin{thm}[Support in Stronger Path Spaces]
+\label{cor:law-support-regular}
+Assume \hyperref[A1]{\textbf{(A1)}},
+\hyperref[Hstar2]{\textbf{(H$^*$2)}}-
+\hyperref[Hstar4]{\textbf{(H$^*$4)}} and
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}. Let \(\gamma\in[0,\tfrac12)\). Then, for every
+\(\tau\in(0,T]\) and for all \(\alpha\in I\), there exists a probability measure
+\[
+  \mu_{\alpha}^{\tau,\gamma}\in
+  \mathcal P\bigl(C([\tau,T];H_\gamma)\bigr)
+\]
+such that
+\[
+  (\iota_{\tau,\gamma})_\#\mu_{\alpha}^{\tau,\gamma}
+  =
+  (\operatorname{res}_\tau)_\#\mu_\alpha
+  \quad\text{in }\mathcal P\bigl(C([\tau,T];H)\bigr),
+\]
+where
+\[
+  \operatorname{res}_\tau:C([0,T];H)\to C([\tau,T];H),
+  \qquad
+  \operatorname{res}_\tau(x)=x|_{[\tau,T]},
+\]
+and
+\[
+  \iota_{\tau,\gamma}:C([\tau,T];H_\gamma)\hookrightarrow C([\tau,T];H)
+\]
+is the canonical continuous embedding.
+
+Equivalently, \((\operatorname{res}_\tau)_\#\mu_\alpha\) is supported on the image of
+\(C([\tau,T];H_\gamma)\) inside \(C([\tau,T];H)\).
+
+If, moreover, \hyperref[A9rho]{\textbf{(A9}$_\gamma$\textbf{)}} holds, then, for
+all \(\alpha\in I\), there exists
+\[
+  \mu_\alpha^\gamma\in\mathcal P\bigl(C([0,T];H_\gamma)\bigr)
+\]
+such that
+\[
+  (\iota_{\gamma})_\#\mu_\alpha^\gamma=\mu_\alpha
+  \quad\text{in }\mathcal P\bigl(C([0,T];H)\bigr),
+\]
+where \(\iota_\gamma:C([0,T];H_\gamma)\hookrightarrow C([0,T];H)\) denotes the canonical
+embedding.
+
+The same support statements hold for the averaged law
+\[
+  \bar\mu(B):=\int_I \mu_\alpha(B)\,d\alpha,
+  \qquad B\in\mathcal B(C([0,T];H)).
+\]
+\end{thm}
+
+\begin{proof}
+By Proposition~\ref{prop:indep-spatial-regularity}, for every \(\tau\in(0,T]\) and
+for all \(\alpha\in I\), the process
+\(\bar u_\alpha|_{[\tau,T]}\) admits an \(H_\gamma\)-valued continuous version. Define
+\[
+  \mu_\alpha^{\tau,\gamma}
+  :=
+  \mathcal L\bigl(\bar u_\alpha|_{[\tau,T]}\bigr)
+  \quad\text{as a probability measure on }C([\tau,T];H_\gamma).
+\]
+Since the embedding \(H_\gamma\hookrightarrow H\) is continuous, the induced map
+\(\iota_{\tau,\gamma}:C([\tau,T];H_\gamma)\to C([\tau,T];H)\) is continuous. The
+\(H_\gamma\)-valued version is indistinguishable from the original \(H\)-valued process
+on \([\tau,T]\); hence
+\[
+  (\iota_{\tau,\gamma})_\#\mu_\alpha^{\tau,\gamma}
+  =
+  (\operatorname{res}_\tau)_\#\mu_\alpha .
+\]
+This proves the statement away from \(t=0\).
+
+If \hyperref[A9rho]{\textbf{(A9}$_\gamma$\textbf{)}} holds, then
+Proposition~\ref{prop:indep-spatial-regularity} gives an \(H_\gamma\)-valued continuous
+version on the whole interval \([0,T]\). Defining
+\[
+  \mu_\alpha^\gamma
+  :=
+  \mathcal L(\bar u_\alpha)
+  \quad\text{on }C([0,T];H_\gamma)
+\]
+yields \((\iota_\gamma)_\#\mu_\alpha^\gamma=\mu_\alpha\).
+
+Finally, since the preceding support statement holds for all \(\alpha\), the
+averaged law satisfies the same support property by integration over \(I\).
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%% ================================================================
+\section{Mean-Field Limit in Stronger Path Topologies}
+\label{sec:stronger-path-mfl}
+%% ================================================================
+
+The regularity results of the previous section show that, for every
+\(\gamma\in[0,\tfrac12)\) and every \(\tau>0\), both the independent process (and through similar arguments, the
+particle system) admits \(H_\gamma\)-valued continuous versions on \([\tau,T]\).
+The point of the present section is to show that the mean-field limit of
+Chapter~\ref{chap:HS-MFL} can indeed be upgraded from path space
+\(C([0,T];H)\) to the stronger topology \(C([\tau,T];H_\gamma)\).
+
+\begin{sdefn}[Stronger path spaces]
+\label{def:stronger-path-spaces}
+Fix \(\gamma\in[0,\tfrac12)\) and \(\tau\in(0,T]\). We set
+\[
+  \mathcal X_{\tau,T}^\gamma := C([\tau,T];H_\gamma),
+  \qquad
+  \|x\|_{\gamma,*,\tau,T}
+  :=
+  \sup_{t\in[\tau,T]}\|x(t)\|_{H_\gamma}.
+\]
+We denote by $ W_{2,\tau,T}^{(\gamma)}(\nu_1,\nu_2)$ the \(2\)-Wasserstein distance on \(\calP_2(\mathcal X_{\tau,T}^\gamma)\) induced by
+the norm \(\|\cdot\|_{\gamma,*,\tau,T}\), that is,
+\[
+  W_{2,\tau,T}^{(\gamma)}(\nu_1,\nu_2)
+  :=
+  \inf\Bigl\{
+    \bigl(\E\|X-Y\|_{\gamma,*,\tau,T}^2\bigr)^{1/2}
+    :
+    \calL(X)=\nu_1,\ \calL(Y)=\nu_2
+  \Bigr\}.
+\]
+If \hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} holds and \(\gamma\in[0,\rho]\), we also set
+\[
+  \mathcal X_T^\gamma := C([0,T];H_\gamma),
+  \qquad
+  \|x\|_{\gamma,*,T}
+  :=
+  \sup_{t\in[0,T]}\|x(t)\|_{H_\gamma},
+\]
+and denote by \(W_{2,T}^{(\gamma)}\) the corresponding Wasserstein distance on
+\(\calP_2(\mathcal X_T^\gamma)\).
+\end{sdefn}
+
+The following lemma is the key ingredient to show the analogue of the label regularity theorem from Chapter 2 (cf. Thm. \ref{prop:label-regularity}) in the above-defined stronger topology. The additional assumption for the initial condition in the second part of the statement of Lemma \ref{lem:maximal-Hgamma-convolution} corresponds to the moment assumption in \hyperref[A8]{\textbf{(A8)}}. This assumption will allow us to pull back the bound to initial time.
+
+
+
+\begin{slemma}[Maximal Smoothing Estimate]
+\label{lem:maximal-Hgamma-convolution}
+Assume \hyperref[A1]{\textbf{(A1)}} and let \(\gamma\in[0,\tfrac12)\). Let
+\((\Omega,\mathcal F,\mathbb P,(\mathcal F_t)_{t\ge0})\) be a filtered probability space carrying
+a generalized \(Q\)-Wiener process \(W^Q\). Let \(Y_0\in L^2(\Omega;H)\), let
+\(F\) be an \(H\)-valued progressively measurable process, and let \(G\) be an
+\(L_2^{0,Q}\)-valued progressively measurable process such that
+\[
+  K_F^2:=\sup_{s\in[0,T]}\mathbb E\|F(s)\|_H^2<\infty,
+  \qquad
+  K_G^2:=\sup_{s\in[0,T]}\mathbb E\|G(s)\|_{L_2^{0,Q}}^2<\infty .
+\]
+Define
+\[
+  Y(t)
+  :=
+  S(t)Y_0
+  +\int_0^t S(t-s)F(s)\,ds
+  +\int_0^t S(t-s)G(s)\,dW^Q(s),
+  \qquad t\in[0,T].
+\]
+Then, for every \(\tau\in(0,T]\), there exists a constant
+\(C_{\gamma,\tau,T}<\infty\), depending only on \(\gamma,\tau,T\) and the analytic
+semigroup constants, such that
+\begin{equation}
+  \mathbb E\|Y\|_{\gamma,*,\tau,T}^2
+  \le
+  C_{\gamma,\tau,T}
+  \left(
+    \mathbb E\|Y_0\|_H^2
+    +K_F^2
+    +K_G^2
+  \right).
+  \label{eq:maximal-Hgamma-away}
+\end{equation}
+If, in addition, \(Y_0\in L^2(\Omega;H_\gamma)\), then there exists
+\(C_{\gamma,T}^0<\infty\), depending only on \(\gamma,T\) and the analytic semigroup
+constants, such that
+\begin{equation}
+  \mathbb E\|Y\|_{\gamma,*,T}^2
+  \le
+  C_{\gamma,T}^0
+  \left(
+    \mathbb E\|Y_0\|_{H_\gamma}^2
+    +K_F^2
+    +K_G^2
+  \right).
+  \label{eq:maximal-Hgamma-zero}
+\end{equation}
+\end{slemma}
+
+\begin{proof}
+We write
+\[
+  Y(t)=Y^{(0)}(t)+Y^{(d)}(t)+Y^{(s)}(t),
+\]
+where
+\[
+  Y^{(0)}(t):=S(t)Y_0,\qquad
+  Y^{(d)}(t):=\int_0^t S(t-s)F(s)\,ds,
+\]
+and
+\[
+  Y^{(s)}(t):=\int_0^t S(t-s)G(s)\,dW^Q(s).
+\]
+
+For the initial term, the analytic smoothing estimate \eqref{eq:analytic-smoothing-1} gives, for \(t\in[\tau,T]\),
+\[
+  \|Y^{(0)}(t)\|_{H_\gamma}
+  =
+  \|(-L)^\gamma S(t)Y_0\|_H
+  \le
+  C_\gamma \tau^{-\gamma}\|Y_0\|_H .
+\]
+Hence,
+\begin{equation}
+  \mathbb E\sup_{t\in[\tau,T]}\|Y^{(0)}(t)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,\tau}\mathbb E\|Y_0\|_H^2 .
+  \label{eq:max-smooth-initial-away}
+\end{equation}
+If \(Y_0\in L^2(\Omega;H_\gamma)\), then \(S(t)\) restricts to a bounded semigroup
+on \(H_\gamma\), because \((-L)^\gamma\) commutes with \(S(t)\). Therefore,
+\[
+  \|S(t)Y_0\|_{H_\gamma}
+  =
+  \|S(t)(-L)^\gamma Y_0\|_H
+  \le
+  M e^{\omega T}\|Y_0\|_{H_\gamma},
+  \qquad t\in[0,T],
+\]
+and consequently
+\begin{equation}
+  \mathbb E\sup_{t\in[0,T]}\|Y^{(0)}(t)\|_{H_\gamma}^2
+  \le
+  M^2 e^{2\omega T}\mathbb E\|Y_0\|_{H_\gamma}^2 .
+  \label{eq:max-smooth-initial-zero}
+\end{equation}
+
+We next estimate the deterministic convolution. By Minkowski's integral inequality and
+\eqref{eq:analytic-smoothing-1},
+\begin{align*}
+  \left(
+    \mathbb E\sup_{t\in[0,T]}
+    \|Y^{(d)}(t)\|_{H_\gamma}^2
+  \right)^{1/2}
+  &\le
+  \sup_{t\in[0,T]}
+  \int_0^t
+  \left(
+    \mathbb E
+    \|(-L)^\gamma S(t-s)F(s)\|_H^2
+  \right)^{1/2}
+  ds
+  \\
+  &\le
+  C_\gamma K_F
+  \sup_{t\in[0,T]}
+  \int_0^t (t-s)^{-\gamma}\,ds
+  \\
+  &\le
+  C_{\gamma,T}K_F < \infty,
+\end{align*}
+since \(\gamma<1\). Thus,
+\begin{equation}
+  \mathbb E\sup_{t\in[0,T]}\|Y^{(d)}(t)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,T}^2K_F^2 .
+  \label{eq:max-smooth-drift}
+\end{equation}
+
+It remains to estimate the stochastic convolution. Choose a number $a\in(\gamma,\tfrac12)$, and for \(r\in[0,T]\), define
+\[
+  Z_a(r)
+  :=
+  \int_0^r (r-s)^{-a}S(r-s)G(s)\,dW^Q(s).
+\]
+By It\^o's isometry and the semigroup bound,
+\begin{align*}
+  \mathbb E\|Z_a(r)\|_H^2
+  &=
+  \int_0^r
+  (r-s)^{-2a}
+  \mathbb E\|S(r-s)G(s)\|_{L_2^{0,Q}}^2\,ds
+  \\
+  &\le
+  M^2e^{2\omega T}K_G^2
+  \int_0^r (r-s)^{-2a}\,ds
+  \\
+  &\le
+  C_{a,T}K_G^2 r^{1-2a}.
+\end{align*}
+The factorization formula for stochastic convolutions (cf. \cite{Hairer2023}, Rmk. 5.12 and the preceding proof) gives
+\[
+  Y^{(s)}(t)
+  =
+  \frac{\sin(\pi a)}{\pi}
+  \int_0^t
+  (t-r)^{a-1}S(t-r)Z_a(r)\,dr .
+\]
+Consequently, by Minkowski's integral inequality and \eqref{eq:analytic-smoothing-1},
+\begin{align*}
+  &\left(
+    \mathbb E\sup_{t\in[0,T]}
+    \|Y^{(s)}(t)\|_{H_\gamma}^2
+  \right)^{1/2}
+  \\
+  &\qquad\le
+  C_a
+  \sup_{t\in[0,T]}
+  \int_0^t
+  (t-r)^{a-1}
+  \left(
+    \mathbb E
+    \|(-L)^\gamma S(t-r)Z_a(r)\|_H^2
+  \right)^{1/2}
+  dr
+  \\
+  &\qquad\le
+  C_{a,\gamma}
+  \sup_{t\in[0,T]}
+  \int_0^t
+  (t-r)^{a-1-\gamma}
+  \left(
+    \mathbb E\|Z_a(r)\|_H^2
+  \right)^{1/2}
+  dr
+  \\
+  &\qquad\le
+  C_{a,\gamma,T}K_G
+  \sup_{t\in[0,T]}
+  \int_0^t
+  (t-r)^{a-1-\gamma}r^{\frac12-a}\,dr .
+\end{align*}
+The last integral is finite because \(a>\gamma\) and \(a<\frac12\). Indeed,
+\[
+  \int_0^t
+  (t-r)^{a-1-\gamma}r^{\frac12-a}\,dr
+  =
+  \beta\bigl(a-\gamma,\tfrac32-a\bigr)t^{\frac12-\gamma},
+\]
+where \(\beta\) denotes the Beta function. Hence,
+\begin{equation}
+  \mathbb E\sup_{t\in[0,T]}\|Y^{(s)}(t)\|_{H_\gamma}^2
+  \le
+  C_{\gamma,T}K_G^2 .
+  \label{eq:max-smooth-stoch}
+\end{equation}
+
+Combining
+\eqref{eq:max-smooth-initial-away}, \eqref{eq:max-smooth-drift}, and
+\eqref{eq:max-smooth-stoch} proves \eqref{eq:maximal-Hgamma-away}; combining
+\eqref{eq:max-smooth-initial-zero}, \eqref{eq:max-smooth-drift}, and
+\eqref{eq:max-smooth-stoch} proves \eqref{eq:maximal-Hgamma-zero}.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{thm}[Strong Label Regularity]
+\label{prop:label-regularity-strong}
+Assume \hyperref[A1]{\textbf{(A1)}},
+\hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar4]{\textbf{(H$^*$4)}},
+\hyperref[Hstar6]{\textbf{(H$^*$6)}} and
+\hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Let \(\mu=(\mu_\alpha)_{\alpha\in I}\) be the unique law-valued solution of the
+independent process from Proposition~\ref{prop:exist-uniq}. Fix
+\(\gamma\in[0,\tfrac12)\) and \(\tau\in(0,T]\). Then there exists
+\[
+  C_{L,\gamma,\tau}
+  =
+  C_{L,\gamma,\tau}\bigl(
+    T,\gamma,\tau,M,\omega,L_g,L_h,B_g,B_h,
+    m_\eta,m_{\hat\eta},L_0,L_\eta,L_{\hat\eta}
+  \bigr)
+  <\infty,
+\]
+such that
+\begin{equation}
+  W_{2,\tau,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\tau,\gamma},
+    \mu_{\alpha_2}^{\tau,\gamma}
+  \bigr)
+  \le
+  C_{L,\gamma,\tau}|\alpha_1-\alpha_2|,
+  \qquad \alpha_1,\alpha_2\in I .
+  \label{eq:strong-label-lip-away}
+\end{equation}
+
+If, in addition, the initial laws satisfy \hyperref[A8]{\textbf{(A8)}} for the same
+\(\gamma\), then there exists
+\[
+  C_{L,\gamma}^{0}
+  =
+  C_{L,\gamma}^{0}\bigl(
+    T,\gamma,M,\omega,L_g,L_h,B_g,B_h,
+    m_\eta,m_{\hat\eta},L_0,L_\eta,L_{\hat\eta},L_{0,\gamma}
+  \bigr)
+  <\infty,
+\]
+such that
+\begin{equation}
+  W_{2,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\gamma},
+    \mu_{\alpha_2}^{\gamma}
+  \bigr)
+  \le
+  C_{L,\gamma}^{0}|\alpha_1-\alpha_2|,
+  \qquad \alpha_1,\alpha_2\in I .
+  \label{eq:strong-label-lip-zero}
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Set $M_T:=M e^{\omega T}$, $ C_g:=B_g+L_g$, and $C_h:=B_h+L_h$. By Thm. \ref{prop:label-regularity}, there exists
+\[
+  C_L
+  =
+  C_L\bigl(
+    M,\omega,T,L_g,L_h,B_g,B_h,
+    m_\eta,m_{\hat\eta},L_0,L_\eta,L_{\hat\eta}
+  \bigr)
+  <\infty
+\]
+such that
+\begin{equation}
+  W_{2,t}(\mu_{\beta_1},\mu_{\beta_2})
+  \le
+  C_L|\beta_1-\beta_2|,
+  \qquad
+  \beta_1,\beta_2\in I,\quad t\in[0,T].
+  \label{eq:H-label-regularity-used-strong}
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 1: Coupling of two labels.}
+Fix \(\alpha_1,\alpha_2\in I\) with $ \delta:=|\alpha_1-\alpha_2|>0,$ and fix \(\varepsilon>0\). Since the law-valued solution is unique, we may realize
+\(\mu_{\alpha_1}\) and \(\mu_{\alpha_2}\) on an auxiliary filtered probability space
+with a common generalized \(Q\)-Wiener process.
+
+For the estimate on \([\tau,T]\), let \(\pi_0\in\mathcal P(H\times H)\) be an
+\(\varepsilon\)-optimal coupling of
+\(\bar\mu_{\alpha_1,0}\) and \(\bar\mu_{\alpha_2,0}\) in \(W_2\), so that
+\begin{equation}
+  \int_{H\times H}\|x-y\|_H^2\,\pi_0(dx,dy)
+  \le
+  W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})^2+\varepsilon .
+  \label{eq:strong-initial-H-coupling}
+\end{equation}
+Let \((u_1(0),u_2(0))\) have law \(\pi_0\), let \(W^Q\) be a generalized
+\(Q\)-Wiener process independent of the initial pair, and let \(u_i\) solve the
+independent equation with label \(\alpha_i\), initial condition \(u_i(0)\), and
+driving noise \(W^Q\). Then
+\[
+  \mathcal L(u_i)=\mu_{\alpha_i},
+  \qquad i=1,2.
+\]
+By Thm.~\ref{cor:law-support-regular}, the restrictions \(u_i|_{[\tau,T]}\) may be
+chosen as \(H_\gamma\)-valued continuous processes, and their laws on
+\(C([\tau,T];H_\gamma)\) are \(\mu_{\alpha_i}^{\tau,\gamma}\). Just as we did in Thm. \ref{prop:label-regularity}, we set $ \Delta(t):=u_1(t)-u_2(t).$ Subtracting the two mild formulations yields
+\begin{equation}
+  \Delta(t)
+  =
+  S(t)\Delta(0)
+  +\int_0^t S(t-s)B(s)\,ds
+  +\int_0^t S(t-s)\Xi(s)\,dW^Q(s),
+  \label{eq:Delta-mild-strong-label}
+\end{equation}
+where $ B(s)
+  :=
+  b_\mu^{\alpha_1}(s,u_1(s))
+  -
+  b_\mu^{\alpha_2}(s,u_2(s))$ and $\Xi(s)
+  :=
+  \Sigma_\mu^{\alpha_1}(s,u_1(s))
+  -
+  \Sigma_\mu^{\alpha_2}(s,u_2(s)).$
+
+\medskip\noindent
+\textbf{Step 2: Drift coefficient estimate.}
+For \(x\in H\) and \(s\in[0,T]\), define
+\[
+  G_{x,s}(\beta)
+  :=
+  \int_H g(x,y)\,\mu_{\beta,s}(dy),
+  \qquad \beta\in I .
+\]
+Then
+\[
+  b_\mu^\alpha(s,x)
+  =
+  \int_I G_{x,s}(\beta)\,\eta^\alpha(d\beta).
+\]
+Hence
+\begin{align*}
+  \|B(s)\|_H
+  &\le
+  \left\|
+    \int_I
+    \bigl(
+      G_{u_1(s),s}(\beta)-G_{u_2(s),s}(\beta)
+    \bigr)\eta^{\alpha_1}(d\beta)
+  \right\|_H
+  \\
+  &\quad+
+  \left\|
+    \int_I
+    G_{u_2(s),s}(\beta)
+    \bigl(\eta^{\alpha_1}-\eta^{\alpha_2}\bigr)(d\beta)
+  \right\|_H .
+\end{align*}
+By \hyperref[Hstar2]{\textbf{(H$^*$2)}},
+\[
+  \|G_{x_1,s}(\beta)-G_{x_2,s}(\beta)\|_H
+  \le
+  L_g\|x_1-x_2\|_H,
+\]
+uniformly in \(s\) and \(\beta\). Therefore,
+\[
+  \left\|
+    \int_I
+    \bigl(
+      G_{u_1(s),s}(\beta)-G_{u_2(s),s}(\beta)
+    \bigr)\eta^{\alpha_1}(d\beta)
+  \right\|_H
+  \le
+  L_gm_\eta\|\Delta(s)\|_H .
+\]
+
+For the second term, fix \(\xi\in H\) with \(\|\xi\|_H\le1\) and set
+\[
+  \varphi_{x,s,\xi}(\beta)
+  :=
+  \langle G_{x,s}(\beta),\xi\rangle_H .
+\]
+Then,
+\[
+  \|\varphi_{x,s,\xi}\|_\infty\le B_g .
+\]
+Moreover, since \(y\mapsto\langle g(x,y),\xi\rangle_H\) is bounded and
+\(L_g\)-Lipschitz, \eqref{eq:H-label-regularity-used-strong} gives
+\[
+  |\varphi_{x,s,\xi}(\beta_1)-\varphi_{x,s,\xi}(\beta_2)|
+  \le
+  C_g W_{2,s}(\mu_{\beta_1},\mu_{\beta_2})
+  \le
+  C_g C_L|\beta_1-\beta_2|.
+\]
+Thus,
+\[
+  \|\varphi_{x,s,\xi}\|_{\mathrm{BL}(I)}
+  \le
+  B_g+C_gC_L .
+\]
+Using the DGM label regularity in \hyperref[Hstar8]{\textbf{(H$^*$8)}} and taking the
+supremum over all \(\|\xi\|_H\le1\), we obtain
+\[
+  \left\|
+    \int_I
+    G_{x,s}(\beta)
+    \bigl(\eta^{\alpha_1}-\eta^{\alpha_2}\bigr)(d\beta)
+  \right\|_H
+  \le
+  L_\eta(B_g+C_gC_L)\delta .
+\]
+Consequently,
+\begin{equation}
+  \|B(s)\|_H
+  \le
+  L_gm_\eta\|\Delta(s)\|_H
+  +
+  L_\eta(B_g+C_gC_L)\delta .
+  \label{eq:B-strong-label-est}
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 3: Diffusion coefficient estimate.}
+For \(x\in H\) and \(s\in[0,T]\), define
+\[
+  H_{x,s}(\beta)
+  :=
+  \int_H h(x,y)\,\mu_{\beta,s}(dy)
+  \in L_2^{0,Q}.
+\]
+Then
+\[
+  \Sigma_\mu^\alpha(s,x)
+  =
+  \int_I H_{x,s}(\beta)\,\hat\eta^\alpha(d\beta).
+\]
+Repeating the preceding argument with \(h\) in place of \(g\), using
+\hyperref[Hstar3]{\textbf{(H$^*$3)}} and the DGM label regularity of
+\(\hat\eta\), gives
+\begin{equation}
+  \|\Xi(s)\|_{L_2^{0,Q}}
+  \le
+  L_hm_{\hat\eta}\|\Delta(s)\|_H
+  +
+  L_{\hat\eta}(B_h+C_hC_L)\delta .
+  \label{eq:Xi-strong-label-est}
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 4: Auxiliary estimate in the original \(H\)-topology.}
+Using the mild formulation of the difference \eqref{eq:Delta-mild-strong-label}, the semigroup bound, Cauchy--Schwarz,
+the BDG inequality, \eqref{eq:B-strong-label-est}, and
+\eqref{eq:Xi-strong-label-est}, one obtains constants \(K_1,K_2,K_3<\infty\),
+depending only on
+\[
+  T,M,\omega,L_g,L_h,B_g,B_h,
+  m_\eta,m_{\hat\eta},L_\eta,L_{\hat\eta},C_L,
+\]
+such that, for every \(t\in[0,T]\),
+\begin{equation}
+  \mathbb E\|\Delta\|_{*,t}^2
+  \le
+  K_1\mathbb E\|\Delta(0)\|_H^2
+  +
+  K_2\int_0^t\mathbb E\|\Delta\|_{*,s}^2\,ds
+  +
+  K_3\delta^2 .
+  \label{eq:H-aux-strong-label}
+\end{equation}
+By Gronwall's lemma,
+\[
+  \mathbb E\|\Delta\|_{*,T}^2
+  \le
+  K_4
+  \left(
+    \mathbb E\|\Delta(0)\|_H^2+\delta^2
+  \right).
+\]
+Using \eqref{eq:strong-initial-H-coupling} and
+\hyperref[Hstar8]{\textbf{(H$^*$8)}}, we get
+\begin{equation}
+  \mathbb E\|\Delta\|_{*,T}^2
+  \le
+  K_5(\delta^2+\varepsilon).
+  \label{eq:H-aux-final-strong-label}
+\end{equation}
+
+It follows from \eqref{eq:B-strong-label-est},
+\eqref{eq:Xi-strong-label-est}, and \eqref{eq:H-aux-final-strong-label} that
+\begin{align}
+  \sup_{s\in[0,T]}\mathbb E\|B(s)\|_H^2
+  &\le
+  K_6(\delta^2+\varepsilon),
+  \label{eq:B-sup-L2-strong-label}
+  \\
+  \sup_{s\in[0,T]}\mathbb E\|\Xi(s)\|_{L_2^{0,Q}}^2
+  &\le
+  K_7(\delta^2+\varepsilon).
+  \label{eq:Xi-sup-L2-strong-label}
+\end{align}
+
+\medskip\noindent
+\textbf{Step 5: Maximal smoothing on \([\tau,T]\).}
+Apply Lemma~\ref{lem:maximal-Hgamma-convolution} to
+\eqref{eq:Delta-mild-strong-label}, with $Y_0=\Delta(0),  F=B, G=\Xi$. Using \eqref{eq:strong-initial-H-coupling},
+\hyperref[Hstar8]{\textbf{(H$^*$8)}},
+\eqref{eq:B-sup-L2-strong-label}, and
+\eqref{eq:Xi-sup-L2-strong-label}, we obtain
+\[
+  \mathbb E\|\Delta\|_{\gamma,*,\tau,T}^2
+  \le
+  K_{8,\gamma,\tau}(\delta^2+\varepsilon).
+\]
+Since \((u_1|_{[\tau,T]},u_2|_{[\tau,T]})\) is a coupling of
+\(\mu_{\alpha_1}^{\tau,\gamma}\) and \(\mu_{\alpha_2}^{\tau,\gamma}\) on
+\(C([\tau,T];H_\gamma)\), the definition of \(W_{2,\tau,T}^{(\gamma)}\) gives
+\[
+  W_{2,\tau,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\tau,\gamma},
+    \mu_{\alpha_2}^{\tau,\gamma}
+  \bigr)^2
+  \le
+  K_{8,\gamma,\tau}(\delta^2+\varepsilon).
+\]
+Letting \(\varepsilon\downarrow0\) proves
+\eqref{eq:strong-label-lip-away}.
+
+\medskip\noindent
+\textbf{Step 6: The estimate up to \(t=0\).}
+Assume now that \hyperref[A8]{\textbf{(A8)}} holds for the same \(\gamma\). Choose an
+\(\varepsilon\)-optimal coupling
+\(\pi_0^\gamma\in\mathcal P(H_\gamma\times H_\gamma)\) of
+\(\bar\mu_{\alpha_1,0}\) and \(\bar\mu_{\alpha_2,0}\) in \(W_{2,H_\gamma}\), so that
+\begin{equation}
+  \int_{H_\gamma\times H_\gamma}\|x-y\|_{H_\gamma}^2\,\pi_0^\gamma(dx,dy)
+  \le
+  W_{2,H_\gamma}(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})^2+\varepsilon .
+  \label{eq:strong-initial-Hgamma-coupling}
+\end{equation}
+Realize the two independent equations with this initial coupling and with a common
+generalized \(Q\)-Wiener process. Again write
+\[
+  \Delta(t)=u_1(t)-u_2(t).
+\]
+The same coefficient estimates \eqref{eq:B-strong-label-est} and
+\eqref{eq:Xi-strong-label-est} hold. Since \(H_\gamma\hookrightarrow H\) continuously (cf. \cite{Hairer2023}, Sec. 5.4),
+there exists \(c_\gamma<\infty\) such that
+\[
+  \|x\|_H\le c_\gamma\|x\|_{H_\gamma},
+  \qquad x\in H_\gamma.
+\]
+Therefore, by \eqref{eq:strong-initial-Hgamma-coupling} and
+\hyperref[A8]{\textbf{(A8)}},
+\[
+  \mathbb E\|\Delta(0)\|_H^2
+  \le
+  c_\gamma^2
+  \bigl(
+    L_{0,\gamma}^2\delta^2+\varepsilon
+  \bigr).
+\]
+Repeating Step~4 gives
+\begin{equation}
+  \mathbb E\|\Delta\|_{*,T}^2
+  \le
+  K_9(\delta^2+\varepsilon),
+  \label{eq:H-aux-zero-strong-label}
+\end{equation}
+and hence
+\begin{align}
+  \sup_{s\in[0,T]}\mathbb E\|B(s)\|_H^2
+  &\le
+  K_{10}(\delta^2+\varepsilon),
+  \label{eq:B-sup-zero-strong-label}
+  \\
+  \sup_{s\in[0,T]}\mathbb E\|\Xi(s)\|_{L_2^{0,Q}}^2
+  &\le
+  K_{11}(\delta^2+\varepsilon).
+  \label{eq:Xi-sup-zero-strong-label}
+\end{align}
+
+Now apply the zero-time estimate \eqref{eq:maximal-Hgamma-zero} from
+Lemma~\ref{lem:maximal-Hgamma-convolution} to
+\eqref{eq:Delta-mild-strong-label}. Using
+\eqref{eq:strong-initial-Hgamma-coupling},
+\hyperref[A8]{\textbf{(A8)}},
+\eqref{eq:B-sup-zero-strong-label}, and
+\eqref{eq:Xi-sup-zero-strong-label}, we obtain
+\[
+  \mathbb E\|\Delta\|_{\gamma,*,T}^2
+  \le
+  K_{12,\gamma}(\delta^2+\varepsilon).
+\]
+Since \((u_1,u_2)\) is a coupling of
+\(\mu_{\alpha_1}^{\gamma}\) and \(\mu_{\alpha_2}^{\gamma}\) on
+\(C([0,T];H_\gamma)\), we get
+\[
+  W_{2,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\gamma},
+    \mu_{\alpha_2}^{\gamma}
+  \bigr)^2
+  \le
+  K_{12,\gamma}(\delta^2+\varepsilon).
+\]
+Letting \(\varepsilon\downarrow0\) proves
+\eqref{eq:strong-label-lip-zero}.
+\end{proof}
+
+
+
+
+
+\begin{thm}[Strong Coupling Estimate]
+\label{prop:coupling-strong}
+Assume \hyperref[A1]{\textbf{(A1)}} and
+\hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Assume moreover that the adjacency DGMs approximate the limiting DGMs in the sense that
+\[
+  d_\infty(\eta_{A^N},\eta)\xrightarrow[N\to\infty]{}0,
+  \qquad
+  d_\infty(\eta_{\hat A^N},\hat\eta)\xrightarrow[N\to\infty]{}0.
+\]
+Let \(\mu=(\mu_\alpha)_{\alpha\in I}\) be the unique law-valued solution of the
+independent process. Couple the particle system and the independent family as in
+Proposition~\ref{prop:coupling}, that is, use the same noise \(W_{i/N}^Q\) for
+\(u_i^N\) and \(\bar u_{i/N}\).
+
+Fix \(\gamma\in[0,\tfrac12)\) and \(\tau\in(0,T]\). Then
+\begin{equation}
+  \frac1N\sum_{i=1}^N
+  \E\|u_i^{N,\tau,\gamma}-\bar u_{i/N}^{\tau,\gamma}\|_{\gamma,*,\tau,T}^2
+  \xrightarrow[N\to\infty]{}0.
+  \label{eq:strong-coupling-away}
+\end{equation}
+
+If, moreover, \hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} holds,
+\(\gamma\in[0,\rho]\), and the particle initial data satisfy the strengthened
+\(H_\gamma\)-condition
+\begin{equation}
+  \sup_{N\ge1}\frac1N\sum_{i=1}^N \E\|u_{i,0}^N\|_{H_\gamma}^2 < \infty,
+  \qquad
+  \frac1N\sum_{i=1}^N \E\|u_{i,0}^N-\bar u_{i/N,0}\|_{H_\gamma}^2
+  \xrightarrow[N\to\infty]{}0,
+  \label{eq:strong-initial-gamma-coupling}
+\end{equation}
+then
+\begin{equation}
+  \frac1N\sum_{i=1}^N
+  \E\|u_i^{N,0,\gamma}-\bar u_{i/N}^{0,\gamma}\|_{\gamma,*,T}^2
+  \xrightarrow[N\to\infty]{}0.
+  \label{eq:strong-coupling-zero}
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Set
+\[
+  e_i(t):=u_i^N(t)-\bar u_{i/N}(t), \qquad i=1,\dots,N.
+\]
+Subtracting the mild formulations, as in the proof of
+Proposition~\ref{prop:coupling}, gives
+\[
+  e_i(t)
+  =
+  S(t)\bigl(u_{i,0}^N-\bar u_{i/N,0}\bigr)
+  +
+  \int_0^t S(t-s)G_i(s)\,ds
+  +
+  \int_0^t S(t-s)H_i(s)\,dW_{i/N}^Q(s),
+\]
+where \(G_i\) and \(H_i\) are the corresponding drift and diffusion errors.
+
+We apply the away-from-zero part of
+Lemma~\ref{lem:maximal-Hgamma-convolution} to this difference equation. Averaging over
+\(i\) yields
+\begin{align}
+  \frac1N\sum_{i=1}^N
+  \E\|e_i\|_{\gamma,*,\tau,T}^2
+  &\le
+  C_{\gamma,\tau,T}
+  \Biggl[
+    \frac1N\sum_{i=1}^N
+    \E\|u_{i,0}^N-\bar u_{i/N,0}\|_H^2
+    \nonumber\\
+  &\qquad
+    + \int_0^T
+      \frac1N\sum_{i=1}^N \E\|G_i(s)\|_H^2\,ds
+    + \int_0^T
+      \frac1N\sum_{i=1}^N
+      \E\|H_i(s)\|_{L_2^{0,Q}}^2\,ds
+  \Biggr].
+  \label{eq:strong-coupling-start-corrected}
+\end{align}
+Here the constant is independent of \(N\).
+
+The same decomposition used in Proposition~\ref{prop:coupling} gives, for every
+\(s\in[0,T]\),
+\begin{align}
+  \frac1N\sum_{i=1}^N \E\|G_i(s)\|_H^2
+  +
+  \frac1N\sum_{i=1}^N \E\|H_i(s)\|_{L_2^{0,Q}}^2
+  \le
+  C
+  \Biggl(
+    \frac1N\sum_{i=1}^N
+    \E\|u_i^N-\bar u_{i/N}\|_{*,s}^2
+    +\frac1N
+    +d_\infty(\eta_{A^N},\eta)^2
+    +d_\infty(\eta_{\hat A^N},\hat\eta)^2
+  \Biggr),
+  \label{eq:strong-coeff-error-corrected}
+\end{align}
+where \(C\) is independent of \(N\) and \(s\). Since
+\[
+  \|u_i^N-\bar u_{i/N}\|_{*,s}
+  \le
+  \|u_i^N-\bar u_{i/N}\|_{*,T},
+\]
+Proposition~\ref{prop:coupling} implies
+\[
+  \int_0^T
+  \frac1N\sum_{i=1}^N
+  \E\|u_i^N-\bar u_{i/N}\|_{*,s}^2\,ds
+  \le
+  T\,
+  \frac1N\sum_{i=1}^N
+  \E\|u_i^N-\bar u_{i/N}\|_{*,T}^2
+  \xrightarrow[N\to\infty]{}0.
+\]
+Together with \hyperref[Hstar7]{\textbf{(H$^*$7)}} and the assumed DGM convergence,
+\eqref{eq:strong-coupling-start-corrected} and
+\eqref{eq:strong-coeff-error-corrected} imply
+\[
+  \frac1N\sum_{i=1}^N
+  \E\|e_i\|_{\gamma,*,\tau,T}^2
+  \xrightarrow[N\to\infty]{}0.
+\]
+Choosing the \(H_\gamma\)-continuous versions on \([\tau,T]\) gives
+\eqref{eq:strong-coupling-away}.
+
+Assume now that \hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} holds,
+\(\gamma\in[0,\rho]\), and that
+\eqref{eq:strong-initial-gamma-coupling} holds. Applying instead the full-interval
+part of Lemma~\ref{lem:maximal-Hgamma-convolution} gives
+\begin{align*}
+  \frac1N\sum_{i=1}^N
+  \E\|e_i\|_{\gamma,*,T}^2
+  &\le
+  C_{\gamma,T}
+  \Biggl[
+    \frac1N\sum_{i=1}^N
+    \E\|u_{i,0}^N-\bar u_{i/N,0}\|_{H_\gamma}^2
+    \\
+  &\qquad
+    + \int_0^T
+      \frac1N\sum_{i=1}^N \E\|G_i(s)\|_H^2\,ds
+    + \int_0^T
+      \frac1N\sum_{i=1}^N
+      \E\|H_i(s)\|_{L_2^{0,Q}}^2\,ds
+  \Biggr].
+\end{align*}
+The first term tends to zero by
+\eqref{eq:strong-initial-gamma-coupling}, and the two coefficient-error terms tend to
+zero by the argument already given above. Hence,
+\[
+  \frac1N\sum_{i=1}^N
+  \E\|e_i\|_{\gamma,*,T}^2
+  \xrightarrow[N\to\infty]{}0,
+\]
+which is \eqref{eq:strong-coupling-zero}.
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{thm}[Strong Mean-Field Limit]
+\label{thm:mfl-strong}
+Assume \hyperref[A1]{\textbf{(A1)}},
+\hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Let \(\mu=(\mu_\alpha)_{\alpha\in I}\) be the unique law-valued solution of the
+independent process from Proposition~\ref{prop:exist-uniq}.
+Assume also that
+\[
+  d_\infty(\eta_{A^N},\eta)\to0,
+  \qquad
+  d_\infty(\eta_{\hat A^N},\hat\eta)\to0.
+\]
+
+Fix \(\gamma\in[0,\tfrac12)\) and \(\tau\in(0,T]\). Let
+\[
+  \widehat\mu_{\tau,\gamma}^N
+  :=
+  \frac1N\sum_{i=1}^N \delta_{u_i^{N,\tau,\gamma}}
+  \in \calP(\mathcal X_{\tau,T}^\gamma),
+\]
+where \(u_i^{N,\tau,\gamma}\) denotes the \(H_\gamma\)-valued continuous version of
+\(u_i^N|_{[\tau,T]}\), and define
+\[
+  \bar\mu_{\tau,\gamma}
+  :=
+  \int_I \mu_\alpha^{\tau,\gamma}\,d\alpha
+  \in \calP(\mathcal X_{\tau,T}^\gamma),
+\]
+where \(\mu_\alpha^{\tau,\gamma}\) is as in
+Proposition~\ref{prop:label-regularity-strong}.
+Then \(\widehat\mu_{\tau,\gamma}^N\) converges to \(\bar\mu_{\tau,\gamma}\) in
+probability against bounded Lipschitz test functions on
+\(\mathcal X_{\tau,T}^\gamma\). More precisely, for every bounded Lipschitz function
+\[
+  \Phi\colon \mathcal X_{\tau,T}^\gamma \to \R,
+\]
+one has
+\[
+  \left|
+    \int_{\mathcal X_{\tau,T}^\gamma}\Phi(x)\,\widehat\mu_{\tau,\gamma}^N(dx)
+    -
+    \int_{\mathcal X_{\tau,T}^\gamma}\Phi(x)\,\bar\mu_{\tau,\gamma}(dx)
+  \right|
+  \xrightarrow{\;\P\;} 0.
+\]
+
+If, moreover, \hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} holds,
+\(\gamma\in[0,\rho]\), the initial laws satisfy \hyperref[A8]{\textbf{(A8)}} for this
+same \(\gamma\), and the particle initial data satisfy
+\begin{equation}
+  \sup_{N\ge1}\frac1N\sum_{i=1}^N \E\|u_{i,0}^N\|_{H_\gamma}^2 < \infty,
+  \qquad
+  \frac1N\sum_{i=1}^N \E\|u_{i,0}^N-\bar u_{i/N,0}\|_{H_\gamma}^2
+  \xrightarrow[N\to\infty]{}0,
+  \label{eq:strong-initial-gamma-mfl}
+\end{equation}
+then the same conclusion holds on the full time interval in the \(H_\gamma\)-path
+topology. Namely, if
+\[
+  \widehat\mu_{0,\gamma}^N
+  :=
+  \frac1N\sum_{i=1}^N \delta_{u_i^{N,0,\gamma}}
+  \in \calP(\mathcal X_T^\gamma),
+  \qquad
+  \bar\mu_{0,\gamma}
+  :=
+  \int_I \mu_\alpha^\gamma\,d\alpha
+  \in \calP(\mathcal X_T^\gamma),
+\]
+then, for every bounded Lipschitz function
+\[
+  \Phi\colon \mathcal X_T^\gamma\to\R,
+\]
+one has
+\[
+  \left|
+    \int_{\mathcal X_T^\gamma}\Phi(x)\,\widehat\mu_{0,\gamma}^N(dx)
+    -
+    \int_{\mathcal X_T^\gamma}\Phi(x)\,\bar\mu_{0,\gamma}(dx)
+  \right|
+  \xrightarrow{\;\P\;}0.
+\]
+\end{thm}
+
+\begin{proof}
+We prove the first assertion. The proof of the zero-time assertion is identical, with the
+modifications indicated at the end.
+
+Fix a bounded Lipschitz function
+\(\Phi\colon\mathcal X_{\tau,T}^\gamma\to\R\). Since
+\(\bar\mu_{\tau,\gamma}=\int_I\mu_\alpha^{\tau,\gamma}\,d\alpha\), we have
+\[
+  \int_{\mathcal X_{\tau,T}^\gamma}\Phi\,d\widehat\mu_{\tau,\gamma}^N
+  =
+  \frac1N\sum_{i=1}^N \Phi\bigl(u_i^{N,\tau,\gamma}\bigr),
+  \qquad
+  \int_{\mathcal X_{\tau,T}^\gamma}\Phi\,d\bar\mu_{\tau,\gamma}
+  =
+  \int_I \E\Phi\bigl(\bar u_\alpha^{\tau,\gamma}\bigr)\,d\alpha.
+\]
+Adding and subtracting
+\[
+  \frac1N\sum_{i=1}^N \Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+  \qquad\text{and}\qquad
+  \frac1N\sum_{i=1}^N \E\Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr),
+\]
+we obtain
+\[
+  \left|
+    \int\Phi\,d\widehat\mu_{\tau,\gamma}^N
+    -
+    \int\Phi\,d\bar\mu_{\tau,\gamma}
+  \right|
+  \le
+  R_{1,\gamma}^N+R_{2,\gamma}^N+R_{3,\gamma}^N,
+\]
+where
+\begin{align*}
+  R_{1,\gamma}^N
+  &:=
+  \frac1N\sum_{i=1}^N
+  \left|
+    \Phi\bigl(u_i^{N,\tau,\gamma}\bigr)-\Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+  \right|,
+  \\
+  R_{2,\gamma}^N
+  &:=
+  \left|
+    \frac1N\sum_{i=1}^N
+    \Bigl(
+      \Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+      -
+      \E\Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+    \Bigr)
+  \right|,
+  \\
+  R_{3,\gamma}^N
+  &:=
+  \left|
+    \frac1N\sum_{i=1}^N
+    \E\Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+    -
+    \int_I \E\Phi\bigl(\bar u_\alpha^{\tau,\gamma}\bigr)\,d\alpha
+  \right|.
+\end{align*}
+
+\medskip\noindent
+\textbf{Step 1: Coupling term.}
+By the Lipschitz continuity of \(\Phi\),
+\[
+  R_{1,\gamma}^N
+  \le
+  \operatorname{Lip}(\Phi)\,
+  \frac1N\sum_{i=1}^N
+  \|u_i^{N,\tau,\gamma}-\bar u_{i/N}^{\tau,\gamma}\|_{\gamma,*,\tau,T}.
+\]
+Taking expectations and applying Cauchy--Schwarz,
+\[
+  \E R_{1,\gamma}^N
+  \le
+  \operatorname{Lip}(\Phi)
+  \left(
+    \frac1N\sum_{i=1}^N
+    \E\|u_i^{N,\tau,\gamma}-\bar u_{i/N}^{\tau,\gamma}\|_{\gamma,*,\tau,T}^2
+  \right)^{1/2}.
+\]
+By Proposition~\ref{prop:coupling-strong}, the right-hand side tends to \(0\).
+Hence \(R_{1,\gamma}^N\to0\) in \(L^1\), and therefore in probability.
+
+\medskip\noindent
+\textbf{Step 2: Fluctuation term.}
+By the chosen version of the independent family, for each fixed \(N\) the random
+variables
+\[
+  \Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr),
+  \qquad i=1,\dots,N,
+\]
+are independent. They are centered after subtraction of their expectations and bounded
+in absolute value by \(2\|\Phi\|_\infty\). Therefore
+\[
+  \E|R_{2,\gamma}^N|^2
+  =
+  \frac1{N^2}\sum_{i=1}^N
+  \operatorname{Var}\!\left(
+    \Phi\bigl(\bar u_{i/N}^{\tau,\gamma}\bigr)
+  \right)
+  \le
+  \frac{4\|\Phi\|_\infty^2}{N}.
+\]
+Hence \(R_{2,\gamma}^N\to0\) in \(L^2\), and therefore in probability.
+
+\medskip\noindent
+\textbf{Step 3: Riemann-sum term.}
+Define
+\[
+  \varphi_{\tau,\gamma}(\alpha)
+  :=
+  \E\Phi\bigl(\bar u_\alpha^{\tau,\gamma}\bigr),
+  \qquad \alpha\in I.
+\]
+Since \(\Phi\) is Lipschitz and bounded, Proposition~\ref{prop:label-regularity-strong}
+implies that, for all \(\alpha_1,\alpha_2\in I\),
+\[
+  |\varphi_{\tau,\gamma}(\alpha_1)-\varphi_{\tau,\gamma}(\alpha_2)|
+  \le
+  \operatorname{Lip}(\Phi)\,
+  W_{2,\tau,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\tau,\gamma},
+    \mu_{\alpha_2}^{\tau,\gamma}
+  \bigr)
+  \le
+  \operatorname{Lip}(\Phi)\,C_{L,\gamma,\tau}\,|\alpha_1-\alpha_2|.
+\]
+Thus \(\varphi_{\tau,\gamma}\) is Lipschitz on \(I=[0,1]\). Consequently,
+\[
+  \frac1N\sum_{i=1}^N \varphi_{\tau,\gamma}(i/N)
+  \xrightarrow[N\to\infty]{}
+  \int_I \varphi_{\tau,\gamma}(\alpha)\,d\alpha,
+\]
+and hence \(R_{3,\gamma}^N\to0\) deterministically.
+
+Combining the three estimates gives the first assertion.
+
+For the zero-time assertion, repeat the same argument with
+\(\mathcal X_{\tau,T}^\gamma\), \(u_i^{N,\tau,\gamma}\),
+\(\bar u_\alpha^{\tau,\gamma}\), and \(\mu_\alpha^{\tau,\gamma}\) replaced by
+\(\mathcal X_T^\gamma\), \(u_i^{N,0,\gamma}\), \(\bar u_\alpha^{0,\gamma}\), and
+\(\mu_\alpha^\gamma\), respectively. The coupling term is controlled by
+\eqref{eq:strong-coupling-zero}, which is available under
+\hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} and
+\eqref{eq:strong-initial-gamma-mfl}. The fluctuation term is unchanged. For the
+Riemann-sum term, the zero-time estimate
+\[
+  W_{2,T}^{(\gamma)}
+  \bigl(
+    \mu_{\alpha_1}^{\gamma},
+    \mu_{\alpha_2}^{\gamma}
+  \bigr)
+  \le
+  C_{L,\gamma}^{0}|\alpha_1-\alpha_2|
+\]
+from Proposition~\ref{prop:label-regularity-strong} applies, using
+\hyperref[A8]{\textbf{(A8)}} for the same \(\gamma\). Therefore the corresponding
+function
+\[
+  \varphi_{0,\gamma}(\alpha)
+  :=
+  \E\Phi\bigl(\bar u_\alpha^{0,\gamma}\bigr)
+\]
+is Lipschitz on \(I\), and the same Riemann-sum argument gives convergence of the
+zero-time empirical laws.
+\end{proof}
+
+\begin{cor}[Fixed-Time Strong Mean-Field Limit]
+\label{cor:fixed-time-strong}
+Under the assumptions of Theorem~\ref{thm:mfl-strong}, for every fixed
+\(t\in(0,T]\) and every \(\gamma\in[0,\tfrac12)\),
+\[
+  \widehat\mu_{t,\gamma}^N
+  :=
+  \frac1N\sum_{i=1}^N \delta_{u_i^N(t)}
+\]
+converges weakly in probability in \(\calP(H_\gamma)\) to
+\[
+  \bar\mu_{t,\gamma}
+  :=
+  \int_I \mu_{\alpha,t}\,d\alpha,
+  \qquad
+  \mu_{\alpha,t}:=(\mathrm{ev}_t)_\#\mu_\alpha.
+\]
+\end{cor}
+
+\begin{proof}
+Fix \(t\in(0,T]\) and apply Theorem~\ref{thm:mfl-strong} with \(\tau=t\).
+If \(\varphi\colon H_\gamma\to\R\) is bounded and Lipschitz, then
+\[
+  \Phi_t(x):=\varphi(x(t)),
+  \qquad
+  x\in C([t,T];H_\gamma),
+\]
+is again bounded and Lipschitz, since the evaluation map at time \(t\) is
+\(1\)-Lipschitz from \(C([t,T];H_\gamma)\) into \(H_\gamma\).
+The conclusion follows by testing Theorem~\ref{thm:mfl-strong} with \(\Phi_t\).
+\end{proof}
+
+\begin{rmk}[Continuity up to \(t=0\)]
+\label{rmk:strong-mfl-zero}
+The obstruction at \(t=0\) is the initial regularity. If one assumes
+\hyperref[A9rho]{\textbf{(A9}$_\rho$\textbf{)}} and the strengthened particle initial coupling
+\eqref{eq:strong-initial-gamma-coupling} for some \(\gamma\in[0,\rho]\), then the same
+argument as above, using \eqref{eq:strong-coupling-zero} and
+\eqref{eq:strong-label-lip-zero} in place of their away-from-zero versions, yields the
+full-space convergence
+\[
+  \frac1N\sum_{i=1}^N \delta_{u_i^{N,0,\gamma}}
+  \Longrightarrow
+  \int_I \mu_\alpha^{0,\gamma}\,d\alpha
+  \qquad\text{in }\calP\bigl(C([0,T];H_\gamma)\bigr)
+\]
+weakly in probability.
+\end{rmk}

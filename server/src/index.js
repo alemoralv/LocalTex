@@ -13,8 +13,10 @@ import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import fastifyMultipart from '@fastify/multipart';
 import { ensureWorkspaceSeeded } from './lib/workspace.js';
+import { registerClient } from './lib/wsHub.js';
 import projectsRoutes from './routes/projects.js';
 import filesRoutes from './routes/files.js';
+import compileRoutes from './routes/compile.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,6 +38,7 @@ await app.register(fastifyMultipart);
 await app.register(fastifyWebsocket);
 await app.register(projectsRoutes);
 await app.register(filesRoutes);
+await app.register(compileRoutes);
 
 // Static SPA assets. wildcard: false because we add our own SPA-fallback
 // route below (so client-side routes don't 404 on refresh).
@@ -50,15 +53,17 @@ app.get('/api/health', async () => {
   return { ok: true };
 });
 
-// --- WebSocket (stub) ----------------------------------------------------
-// M0: accepts connections and echoes a hello message. Compile lifecycle
-// events (compile:start/pass/done/error) are wired up in M2/M3.
+// --- WebSocket -------------------------------------------------------------
+// M2: registers every connection with the shared wsHub so
+// routes/compile.js can broadcast compile:start / compile:done /
+// compile:error to all connected clients. Still echoes any client message
+// back (unused by the M2 acceptance flow, harmless placeholder for M3).
 app.register(async (fastifyInstance) => {
   fastifyInstance.get('/ws', { websocket: true }, (socket) => {
+    registerClient(socket);
     socket.send(JSON.stringify({ type: 'hello', ok: true }));
 
     socket.on('message', (message) => {
-      // Stub: no-op echo for now.
       socket.send(JSON.stringify({ type: 'echo', data: message.toString() }));
     });
   });
