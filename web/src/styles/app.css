@@ -121,12 +121,124 @@ body {
   flex-shrink: 0;
   background: var(--lt-surface);
   border-right: 1px solid var(--lt-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.lt-filetree__switcher {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-filetree__switcher .lt-select {
+  width: 100%;
+}
+
+.lt-tree {
+  flex: 1;
+  overflow: auto;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.lt-tree__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 0;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--lt-text);
+  border-radius: 3px;
+}
+
+.lt-tree__row:hover {
+  background: var(--lt-surface-2);
+}
+
+.lt-tree__row--active {
+  background: var(--lt-selection);
+  color: #fff;
+}
+
+.lt-tree__caret {
+  width: 12px;
+  color: var(--lt-muted);
+  font-size: 10px;
+}
+
+.lt-tree__row--file .lt-tree__caret {
+  display: none;
+}
+
+.lt-tree__icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.lt-tree__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lt-editor {
   flex: 1;
   background: var(--lt-editor-bg);
   color: var(--lt-editor-text);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lt-editor__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.lt-editor__filename {
+  color: var(--lt-text);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-editor__status {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--lt-muted);
+}
+
+.lt-editor__status--saved {
+  color: var(--lt-success);
+}
+
+.lt-editor__status--error {
+  color: var(--lt-error);
+}
+
+.lt-editor__cursor {
+  margin-left: auto;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--lt-muted);
+  white-space: nowrap;
+}
+
+.lt-editor__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lt-editor__body .cm-editor {
+  height: 100%;
 }
 
 .lt-pdf {

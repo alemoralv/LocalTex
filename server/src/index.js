@@ -1,9 +1,10 @@
-// LocalTex server — Fastify app shell (M0).
+// LocalTex server — Fastify app shell.
 //
 // M0 scope: serve the built SPA (web/dist) with SPA fallback, expose
 // GET /api/health, and register a stub WebSocket route at /ws.
-// Routes under routes/ and the compile engine under engine/ are wired
-// up starting M1/M2 — see the stub files in those directories.
+// M1 adds the workspace model (first-run thesis seed) and the file APIs
+// (GET /api/projects, GET /api/tree, GET/PUT /api/file). The compile
+// engine under engine/ is wired up starting M2 — see its stub files.
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,9 @@ import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import fastifyMultipart from '@fastify/multipart';
+import { ensureWorkspaceSeeded } from './lib/workspace.js';
+import projectsRoutes from './routes/projects.js';
+import filesRoutes from './routes/files.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,12 +24,18 @@ const PORT = 3000;
 
 const webDistDir = path.resolve(__dirname, '../../web/dist');
 
+// First-run seed: copy localtex/thesis -> server/workspace/thesis if the
+// latter doesn't exist yet. Must happen before /api/projects can list it.
+await ensureWorkspaceSeeded();
+
 const app = Fastify({
   logger: true,
 });
 
 await app.register(fastifyMultipart);
 await app.register(fastifyWebsocket);
+await app.register(projectsRoutes);
+await app.register(filesRoutes);
 
 // Static SPA assets. wildcard: false because we add our own SPA-fallback
 // route below (so client-side routes don't 404 on refresh).
