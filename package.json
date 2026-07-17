@@ -1,0 +1,19 @@
+{
+  "name": "localtex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LocalTex — local, offline Overleaf replacement",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w web",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  }
+}

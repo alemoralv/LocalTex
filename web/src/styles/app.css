@@ -1,0 +1,179 @@
+/*
+ * LocalTex app shell layout — three-pane layout (file tree / editor / PDF),
+ * top toolbar, bottom log panel strip. Hand-rolled CSS, no framework.
+ * Colors come exclusively from the design tokens in tokens.css.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--lt-bg);
+  color: var(--lt-text);
+  font-family:
+    -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+}
+
+.lt-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* --- Toolbar ------------------------------------------------------- */
+
+.lt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--lt-surface);
+  border-bottom: 1px solid var(--lt-border);
+  flex-shrink: 0;
+}
+
+.lt-toolbar__title {
+  font-weight: 600;
+  margin-right: 16px;
+  color: var(--lt-text);
+}
+
+.lt-toolbar__spacer {
+  flex: 1;
+}
+
+.lt-btn {
+  background: var(--lt-surface-2);
+  color: var(--lt-text);
+  border: 1px solid var(--lt-border);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lt-btn:hover {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+  color: #fff;
+}
+
+.lt-btn--accent {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+  color: #fff;
+}
+
+.lt-btn--accent:hover {
+  background: var(--lt-accent-hover);
+  border-color: var(--lt-accent-hover);
+}
+
+.lt-select {
+  background: var(--lt-surface-2);
+  color: var(--lt-text);
+  border: 1px solid var(--lt-border);
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+
+/* --- Main three-pane body ------------------------------------------- */
+
+.lt-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.lt-pane {
+  overflow: auto;
+  min-width: 0;
+}
+
+.lt-pane__header {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--lt-muted);
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-pane__placeholder {
+  padding: 16px 12px;
+  color: var(--lt-muted);
+  font-size: 13px;
+}
+
+.lt-filetree {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--lt-surface);
+  border-right: 1px solid var(--lt-border);
+}
+
+.lt-editor {
+  flex: 1;
+  background: var(--lt-editor-bg);
+  color: var(--lt-editor-text);
+}
+
+.lt-pdf {
+  width: 45%;
+  flex-shrink: 0;
+  background: var(--lt-pdf-bg);
+  border-left: 1px solid var(--lt-border);
+}
+
+/* --- Bottom log panel strip ------------------------------------------ */
+
+.lt-logpanel {
+  flex-shrink: 0;
+  height: 160px;
+  background: var(--lt-surface);
+  border-top: 1px solid var(--lt-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.lt-logpanel__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--lt-border);
+}
+
+.lt-logpanel__tab {
+  background: transparent;
+  border: none;
+  color: var(--lt-muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.lt-logpanel__tab--active {
+  background: var(--lt-surface-2);
+  color: var(--lt-text);
+}
+
+.lt-logpanel__body {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 12px;
+  color: var(--lt-muted);
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 12px;
+}
