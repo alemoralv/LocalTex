@@ -421,8 +421,21 @@ body {
   overflow: hidden;
 }
 
+/* @uiw/react-codemirror inserts a .cm-theme wrapper div between the body and
+   .cm-editor; without an explicit height on it, .cm-editor's height:100%
+   resolves against an auto-height parent and the document grows unclipped —
+   no scrollbar and wheel scrolling dead. */
+.lt-editor__body .cm-theme {
+  height: 100%;
+}
+
 .lt-editor__body .cm-editor {
   height: 100%;
+}
+
+/* CM6 only scrolls vertically when its scroller is allowed to overflow. */
+.lt-editor__body .cm-scroller {
+  overflow: auto;
 }
 
 .lt-pdf {

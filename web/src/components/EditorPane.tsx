@@ -155,7 +155,9 @@ const latexExtension = latex({
 // by compile results, not document edits) has something to update.
 // `lintGutter()` adds the gutter dots; the squiggly underlines come from
 // the same lint state automatically.
-const extensions = [latexExtension, linter(() => []), lintGutter()];
+// EditorView.lineWrapping soft-wraps long lines at the pane edge; wrapped
+// continuation rows share the logical line's number (no horizontal scroll).
+const extensions = [latexExtension, linter(() => []), lintGutter(), EditorView.lineWrapping];
 
 /** `performSave`'s low-level result shape — used by both the retrying
  * background autosave path and the single-shot flush path so error
