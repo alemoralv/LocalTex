@@ -5,3 +5,4 @@ server/workspace/
 localtex.config.json
 *.log
 *.tsbuildinfo
+thesis/
