@@ -1,0 +1,3702 @@
+
+
+\chapter{Stochastic Interacting Particle Systems and Mean-Field Limits on Hilbert Spaces}\label{chap:HS-MFL}
+
+With the stochastic and semigroup machinery of the previous chapter in hand, we now introduce the remaining objects needed to formulate and prove our main results: the path-space  Wasserstein framework, the label-indexed law families, and the digraph measure (DGM) formalism that encodes the limiting interaction structure as $N \to \infty$.
+
+
+
+%% ================================================================
+\section{Preliminaries}
+%% ================================================================
+
+Throughout this chapter, let $H$ and $U$ be separable Hilbert spaces, let
+$Q\colon U\to U$ be a nonnegative self-adjoint operator, let $L\colon D(L)\subset H\to H$ be the infinitesimal generator
+of a $C_0$-semigroup $(S(t))_{t\ge0}$ on $H$, and $T>0$. We write
+\[
+  \mathcal X_T := C([0,T];H),
+  \qquad
+  \norm{x}_{*,t}:=\sup_{0\le s\le t}\norm{x(s)}_{H},
+  \qquad
+  \norm{x}_{*,T}:=\sup_{0\le s\le T}\norm{x(s)}_{H}.
+\]
+for path space, and the (running and full-time) supremum norms. Since $H$ is separable, $\mathcal X_T$ is a Polish space under the supremum norm. We denote by $\calB(\calX_T)$ the Borel $\sigma$-field corresponding to the topology induced by the full-time supremum norm. For $t \in [0,T]$, let $\text{ev}_t: \calX_T \to H$ be the evaluation functional at $t$, i.e. for $x \in \calX_T$, we set $\text{ev}_t(x) := x(t)$. Finally, denote by $\calP_2(\calX_T)$ the set of all probability measures on $\calX_T$ with finite second moment. We equip $\calP(\mathcal X_T)$ and $\calP_2(\mathcal X_T)$ with the  Borel $\sigma$-algebra induced by the corresponding $2$-Wasserstein topology (cf. Def. \ref{def:W2t}). Since
+$\mathcal X_T$ is Polish, so is $\calP_2(\mathcal X_T)$, and the
+$2$-Wasserstein topology coincides on $\calP_2(\mathcal X_T)$ with the topology
+of weak convergence together with convergence of second moments (cf. \cite{Villani2009, FigalliGlaudo2021}). All
+measurability statements concerning maps $\alpha\mapsto\mu_\alpha\in
+\calP(\mathcal X_T)$ below refer to this Borel $\sigma$-algebra.
+
+
+
+
+\begin{sdefn}[Path Space Wasserstein Metric]
+\label{def:W2t}
+For $\mu,\nu\in\calP_2(\mathcal X_T)$ and $t\in[0,T]$, define
+\[
+  W_{2,t}(\mu,\nu)
+  :=
+  \inf\Bigl\{
+    \Bigl(\eval \norm{X-\widetilde X}_{*,t}^2\Bigr)^{1/2}
+    :
+    \calL(X)=\mu,\ \calL(\widetilde X)=\nu
+  \Bigr\}.
+\]
+We also write $W_{2,T}=W_{2,T}(\cdot,\cdot)$.
+\end{sdefn}
+
+\begin{sdefn}[Label-Indexed Law Families]
+\label{def:Ninfty}
+Let $I=[0,1]$, endowed with its Borel $\sigma$-field $\calI$ and Lebesgue measure $\lambda$.
+We define
+\[
+  \widetilde{\calN}_\infty
+  :=
+  \Bigl\{
+    \mu=(\mu_\alpha)_{\alpha\in I}
+    :
+    \alpha\mapsto \mu_\alpha \text{ is Borel measurable from } I
+    \text{ into } \calP(\mathcal X_T) \text{ with }
+\]
+\[
+    \hspace{6em}
+    \sup_{\alpha\in I}\int_{\mathcal X_T}\norm{x}_{*,T}^2\,\mu_\alpha(dx)<\infty
+  \Bigr\}.
+\]
+For $\mu,\nu\in\widetilde{\calN}_\infty$ and $t\in[0,T]$, define
+\[
+  W_{2,t}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  :=
+  \sup_{\alpha\in I} W_{2,t}(\mu_\alpha,\nu_\alpha).
+\]
+For $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$, its \textbf{averaged
+law} is the probability measure $\bar\mu\in\calP(\mathcal X_T)$ given by
+\[
+  \bar\mu(B):=\int_I \mu_\alpha(B)\,d\alpha,
+  \qquad
+  B\in\calB(\mathcal X_T).
+\]
+\end{sdefn}
+
+
+The following result will be used to invoke the Banach fixed-point theorem to show the well-posedness of the so-called independent process. The proof is fiberwise. One takes a Cauchy sequence in $\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$, 
+uses completeness of \(\calP_2(\mathcal X_T)\) for each fixed \(\alpha\), and obtains a candidate limit \((\mu_\alpha)_{\alpha\in I}\). One then checks that \(\alpha\mapsto \mu_\alpha\) is measurable and that the uniform second-moment bound is preserved in the limit. Finally, the uniform Cauchy property in \(\alpha\) passes to the limit and gives convergence in \(W_{2,T}^{\widetilde{\calN}_\infty,\infty}\), making the space complete. The proof is included in the appendix (see Lemma \ref{lem:Ninfty-completeapp}).
+
+
+\begin{slemma}[Completeness of the Family-Law Space]
+\label{lem:Ninfty-complete}
+The metric space
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$
+is complete.
+\end{slemma}
+
+\begin{sdefn}[Bounded-Lipschitz Metric on $H$]
+\label{def:dBL-H}
+Let $\rho,\nu\in\calP(H)$. We define
+\[
+  d_{\text{BL}}(\rho,\nu)
+  :=
+  \sup_{\varphi\in\text{BL}_1(H)}
+  \left|
+    \int_H \varphi(x)\,\rho(dx)-\int_H \varphi(x)\,\nu(dx)
+  \right|,
+\]
+where
+\[
+  \text{BL}_1(H)
+  :=
+  \Bigl\{
+    \varphi\colon H\to\R
+    :
+    \norm{\varphi}_{\infty}+\text{Lip}(\varphi)\le1
+  \Bigr\}.
+\]
+\end{sdefn}
+
+\begin{rmk}
+\label{rmk:dBL-W2}
+For $\rho,\nu\in\calP_2(H)$ one has by an extension of the Kantorovich duality (cf. \cite{FigalliGlaudo2021}) and the classical $L^p$-hierarchy,
+\[
+  d_{\text{BL}}(\rho,\nu)\le W_1(\rho,\nu)\le W_2(\rho,\nu).
+\]
+ Hence, if $\mu_\alpha,\nu_\alpha\in\calP(\mathcal X_T)$ and
+$\mu_{\alpha,t}:=(\mathrm{ev}_t)_\#\mu_\alpha$,
+$\nu_{\alpha,t}:=(\mathrm{ev}_t)_\#\nu_\alpha$, then,
+\[
+  d_{\text{BL}}(\mu_{\alpha,t},\nu_{\alpha,t})
+  \le W_2(\mu_{\alpha,t},\nu_{\alpha,t})
+  \le W_{2,t}(\mu_\alpha,\nu_\alpha).
+\]
+We shall use this repeatedly throughout the sequel.
+\end{rmk}
+
+We recall the notions from \cite{KuehnPulido2025} and~\cite{KuehnXu2022}. Let $\calM_+(I)$ denote the set of finite nonnegative Borel measures on $I$ and endow it with the initial topology with respect to $d_{\text{BL}}$ over $I$.
+
+\begin{sdefn}[Digraph Measure]
+\label{def:DGM}
+A \textbf{digraph measure} (DGM) on $I$ is an element
+$\eta\in\calB(I,\calM_+(I))$, i.e.\ a bounded measurable map from~$I$
+to the set of finite positive Borel measures on~$I$.  For each
+$\alpha\in I$, $\eta^\alpha\in\calM_+(I)$ is called the
+\textbf{fiber measure at}~$\alpha$.
+
+We say that a digraph measure $\eta$ is \textbf{continuous}, if $\eta \in \calC(I, \calM_+(I))$.
+\end{sdefn}
+
+\begin{sdefn}[DGM Metric and Matrix-Associated DGMs]
+\label{def:DGMmetric}
+For $\eta,\nu\in\calB(I,\calM_+(I))$, define the \textbf{uniform bounded Lipschitz metric}
+\[
+  d_\infty(\eta,\nu)
+  :=
+  \sup_{\alpha\in I}
+  \underbrace{
+    \sup_{\phi\in\mathrm{BL}_1(I)}
+    \left|
+      \int_I \phi(\beta)\,\eta^\alpha(d\beta)
+      -
+      \int_I \phi(\beta)\,\nu^\alpha(d\beta)
+    \right|
+  }_{=: \, d_{\mathrm{BL},I}\!\left(\eta^\alpha,\nu^\alpha\right)}.
+\]
+For an adjacency matrix $A^N=(A_{ij}^N)_{1\le i,j\le N}$, define the \textbf{associated
+DGM} $\eta_{A^N}\in\calB(I,\calM_+(I))$ by
+\[
+  \eta_{A^N}^\alpha
+  :=
+  \sum_{i=1}^N \mathbf 1_{I_i^N}(\alpha)\,
+  \frac1N\sum_{j=1}^N A_{ij}^N\,\delta_{j/N},
+\]
+where
+\[
+  I_1^N=[0,1/N],
+  \qquad
+  I_i^N=((i-1)/N,i/N]
+  \quad\text{for }2\le i\le N,
+\]
+and the subscript $j/N$ of the Dirac measure is a placeholder for $I_j^N$ for $j \in \set{1,..., N}$. The DGM $\eta_{\widehat A^N}$ is defined analogously from $\widehat A^N$.
+\end{sdefn}
+
+\begin{rmk}
+The DGM metric and the matrix-to-DGM embedding above are exactly the objects
+used in \cite{KuehnPulido2025}. In the present chapter, the graph variable is
+unchanged. Only the particle state space is replaced by a separable Hilbert
+space.
+\end{rmk}
+
+
+The following notion is required for one of the measure-theoretic assumptions (cf. \hyperref[Hstar6]{\textbf{(H$^*$6)}}) we need for our main result.
+
+
+\begin{sdefn}[Fubini Extension and Essential Pairwise Independence -- \cite{BayraktarHeKim2025}, Def. 2.5]
+Let $(I,\mathcal I,\lambda)$ and $(\Omega,\mathcal F,\mathbb P)$ be probability spaces.
+A probability space
+\[
+  (I\times \Omega,\mathcal W,\mathbb Q)
+\]
+is called a \textbf{Fubini extension} of the product space $ (I\times\Omega,\mathcal I\otimes\mathcal F,\lambda\otimes\mathbb P)$, if the following hold:
+\begin{enumerate}[label=(\roman*)]
+\item $\mathcal I\otimes\mathcal F\subset \mathcal W$ and $\mathbb Q\vert_{\mathcal I\otimes\mathcal F}
+        =\lambda\otimes\mathbb P;$
+        
+\item for every $g\in L^1(I\times\Omega,\mathcal W,\mathbb Q)$, there exists a
+      $\mathbb Q$-version,\footnote{A $\mathbb Q$-version of a function $g$ is a function $\tilde g$ such that
+\[
+\tilde g = g \qquad \mathbb Q\text{-a.e. on } I\times\Omega.
+\]} still denoted by $g$, such that
+      \[
+        g_\omega(\alpha):=g(\alpha,\omega)
+        \quad\text{is $\mathcal I$-measurable for $\mathbb P$-a.e. }\omega \in \W,
+      \]
+      \[
+        g_\alpha(\omega):=g(\alpha,\omega)
+        \quad\text{is $\mathcal F$-measurable for $\lambda$-a.e. }\alpha \in I,
+      \]
+      both sections are integrable, and the Fubini identities hold:
+      \[
+        \int_{I\times\Omega} g(\alpha,\omega)\,\mathbb Q(d\alpha,d\omega)
+        =
+        \int_I\Bigl(\int_\Omega g_\alpha(\omega)\,\mathbb P(d\omega)\Bigr)\lambda(d\alpha)  =
+        \int_\Omega\Bigl(\int_I g_\omega(\alpha)\,\lambda(d\alpha)\Bigr)\mathbb P(d\omega).
+      \]
+\end{enumerate}
+
+A family of random variables $(X_\alpha)_{\alpha\in I}$ with values in a Polish
+space $E$ is called \textbf{essentially pairwise independent} if for
+$\lambda$-a.e. $\alpha\in I$, the random variable $X_\alpha$ is independent of
+$X_\beta$ for $\lambda$-a.e. $\beta\in I$. That is to say, there exists a measurable set \(I_{0}\subset I\) with \(\lambda(I_{0})=1\) such that, for every \(\alpha\in I_{0}\), there exists a measurable set \(I_{\alpha}\subset I\) with \(\lambda(I_{\alpha})=1\) for which \(X_{\alpha}\) is independent of \(X_{\beta}\) for every \(\beta\in I_{\alpha}\).
+
+A Fubini extension is called \textbf{rich} if it is large enough to support
+jointly measurable, essentially pairwise independent families with prescribed
+marginals on Polish state spaces.
+\end{sdefn}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%% ================================================================
+\section{Main Assumptions and Statement of the Mean-Field Theorem}
+\label{subsec:main}
+%% ================================================================
+
+
+
+In addition to the assumptions required for well-posedness of the mild solution of the particle system (\ref{eq:mild-particle}), we now need further hypotheses in order for the limiting process to be well-posed and so that (\ref{eq:mild-particle}) does in fact approach this limiting process.
+
+
+
+
+\begin{description}
+
+\item[(\textbf{H$^*$1})\phantomsection\label{Hstar1}] \textbf{Semigroup.}
+      $L\colon D(L)\to H$ generates a $C_0$-semigroup $(S(t))_{t\ge0}$ on $H$
+      satisfying the semigroup bound (\ref{eq:semigroup-bound}).
+
+\item[(\textbf{H$^*$2})\phantomsection\label{Hstar2}] \textbf{Drift interaction.}
+      $g\colon H\times H\to H$ is bounded and Lipschitz:
+      \[
+        B_g:=\sup_{x,y\in H}\norm{g(x,y)}_{H}<\infty,
+      \]
+      \[
+        \norm{g(x_1,y_1)-g(x_2,y_2)}_{H}
+        \le
+        L_g\bigl(\norm{x_1-x_2}_{H}+\norm{y_1-y_2}_{H}\bigr).
+      \]
+
+\item[(\textbf{H$^*$3})\phantomsection\label{Hstar3}] \textbf{Noise interaction.}
+      $h\colon H\times H\to L_2^{0,Q}$ is bounded and Lipschitz:
+      \[
+        B_h:=\sup_{x,y\in H}\norm{h(x,y)}_{L_2^{0,Q}}<\infty,
+      \]
+      \[
+        \norm{h(x_1,y_1)-h(x_2,y_2)}_{L_2^{0,Q}}
+        \le
+        L_h\bigl(\norm{x_1-x_2}_{H}+\norm{y_1-y_2}_{H}\bigr).
+      \]
+
+\item[(\textbf{H$^*$4})\phantomsection\label{Hstar4}] \textbf{Bounded DGMs.}
+      $\eta,\hat\eta\in\calB(I,\calM_+(I))$ are bounded digraph measures with
+      \[
+        m_\eta:=\sup_{\alpha\in I}\eta^\alpha(I)<\infty,
+        \qquad
+        m_{\hat\eta}:=\sup_{\alpha\in I}\hat\eta^\alpha(I)<\infty.
+      \]
+
+\item[(\textbf{H$^*$5})\phantomsection\label{Hstar5}] \textbf{Strengthened graph condition.}
+      The adjacency matrices satisfy
+      \begin{equation*}
+      \alpha_A
+        :=
+        \sup_{N\ge1}\sup_{1\le i\le N}
+        \frac1N\sum_{j=1}^N (A_{ij}^N)^2
+        <\infty \qquad \text{ and } \qquad \hat\alpha_A
+        :=
+        \sup_{N\ge1}\sup_{1\le i\le N}
+        \frac1N\sum_{j=1}^N (\hat A_{ij}^N)^2
+        <\infty.
+  \end{equation*}
+
+\item[(\textbf{H$^*$6})\phantomsection\label{Hstar6}]
+\textbf{Independent initial family and noises on a rich Fubini extension.}
+Let \((I,\mathcal I,\lambda)\) be the label space. There exist
+\begin{itemize}
+\item a filtered probability space \((\Omega,\mathcal F,\mathbb P,(\mathcal F_t)_{t\ge0})\),
+\item a rich Fubini extension \((I\times\Omega,\mathcal W,\mathbb Q)\) of \((I\times\Omega,\mathcal I\otimes\mathcal F,\lambda\otimes\mathbb P)\),
+\end{itemize}
+such that:
+\begin{enumerate}[label=(\alph*)]
+\item there exists a $\mathcal W$-$\mathcal B(H)$-measurable map
+      \[
+        (\alpha,\omega)\longmapsto \bar u_{\alpha,0}(\omega)\in H,
+      \]
+      and a measurable family of laws
+      \[
+        \alpha\longmapsto \bar\mu_{\alpha,0}\in\mathcal P_2(H),
+      \]
+      satisfying, for \(\lambda\)-a.e. \(\alpha\in I\), \(\mathcal L_{\mathbb P}(\bar u_{\alpha,0})=\bar\mu_{\alpha,0}\), and
+      \[
+        \sup_{\alpha\in I}\int_H \|x\|_H^2\,\bar\mu_{\alpha,0}(dx)<\infty;
+      \]
+
+\item there exists a $\mathcal W$-$\mathcal B(C(\mathbb R_+;U_1))$-measurable map
+      \[
+        (\alpha,\omega)\longmapsto W^Q_\alpha(\cdot,\omega)\in C(\mathbb R_+;U_1),
+      \]
+      where \(U_1\) is the Hilbert space in the definition of a generalized
+      \(Q\)-Wiener process, such that for \(\lambda\)-a.e. \(\alpha\in I\) the process
+      \(W^Q_\alpha\) is an \((\mathcal F_t)_{t\ge0}\)-adapted generalized
+      \(Q\)-Wiener process;
+
+\item the \(H\times C(\mathbb R_+;U_1)\)-valued random field
+      \(Z_\alpha:=\bigl(\bar u_{\alpha,0},W^Q_\alpha\bigr)\), \(\alpha\in I\),
+      is essentially pairwise independent, and for \(\lambda\)-a.e. \(\alpha\in I\),
+      \[
+        \mathcal L_{\mathbb P}(Z_\alpha)
+        =\bar\mu_{\alpha,0}\otimes\mathbb W^Q,
+      \]
+      where \(\mathbb W^Q\) denotes the law on \(C(\mathbb R_+;U_1)\) of a
+      generalized \(Q\)-Wiener process.
+\end{enumerate}
+
+
+\item[(\textbf{H$^*$7})\phantomsection\label{Hstar7}] \textbf{Strengthened particle initial data condition.}
+      The particle initial conditions satisfy
+      \[
+        \sup_{N\ge1}\frac1N\sum_{i=1}^N \eval\norm{u_{i,0}^N}_{H}^2<\infty
+      \]
+      and are coupled with the family $(\bar u_{\alpha,0})_{\alpha\in I}$ so that
+      \begin{equation*}
+        \frac1N\sum_{i=1}^N
+        \eval\norm{u_{i,0}^N-\bar u_{i/N,0}}_{H}^2
+        \xrightarrow[N\to\infty]{}0.
+      \end{equation*}
+
+
+\item[(\textbf{H$^*$8})\phantomsection\label{Hstar8}] \textbf{Initial and DGM Label-Regularity.}
+    There exist constants $L_0,L_\eta,L_{\hat\eta}\ge 0$ such that for all
+    $\alpha_1,\alpha_2\in I$,
+    \begin{align}
+      W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})
+      &\le L_0\,|\alpha_1-\alpha_2|,
+      \label{eq:init-label-Lip-prime}
+      \\
+      d_{\mathrm{BL},I}(\eta^{\alpha_1},\eta^{\alpha_2})
+      &\le L_\eta\,|\alpha_1-\alpha_2|,
+      \label{eq:eta-label-BL}
+      \\
+      d_{\mathrm{BL},I}(\hat\eta^{\alpha_1},\hat\eta^{\alpha_2})
+      &\le L_{\hat\eta}\,|\alpha_1-\alpha_2|.
+      \label{eq:hateta-label-BL}
+    \end{align}
+
+\end{description}
+
+
+\begin{rmk}
+    The above set of hypotheses are not optimal in order to get a mean-field limit. The chapter that follows will be dedicated to the classification and comparison of the hypotheses made with respect to those in the current literature. It is, however, already worth to mention that, though the regularity \hyperref[Hstar8]{\textbf{(H$^*$8)}} is stronger than what one needs to show a mean-field limit (cf. e.g. \cite{KuehnPulido2025}), it does provide us with a stronger regularity of the limit process itself (cf. Thm. \ref{prop:label-regularity}). We will see a similar phenomenon in Chapter 4: by strengthening \hyperref[Hstar1]{\textbf{(H$^*$1)}}, we will be able to show a mean-field limit in a stronger topology (cf. Thm. \ref{thm:mfl-strong}).
+\end{rmk}
+
+
+\begin{sexa}[Graph Condition 1]
+    If the graphs are unweighted, in the sense that
+\(A_{ij}^N,\hat A_{ij}^N\in\{0,1\}\), then, \hyperref[Hstar5]{\textbf{(H$^*$5)}} is automatic. Indeed,
+for every \(N\) and every \(i\),
+\[
+\frac1N\sum_{j=1}^N (A_{ij}^N)^2
+=
+\frac1N\sum_{j=1}^N A_{ij}^N
+=
+\frac{\deg_A(i)}{N}
+\le 1.
+\]
+\end{sexa}
+
+
+
+\begin{sexa}[Graph Condition 2]
+Let \(\alpha>\frac12\), and for each \(N\ge1\) define a weighted adjacency matrix by
+\[
+A_{ij}^N := \frac{N^\alpha}{(1+|i-j|)^\alpha},
+\qquad 1\le i,j\le N.
+\]
+Then, for every \(i\),
+\[
+\frac1N\sum_{j=1}^N (A_{ij}^N)^2
+=
+N^{2\alpha-1}\sum_{j=1}^N \frac{1}{(1+|i-j|)^{2\alpha}} \geq N^{2\alpha-1}.
+\]
+Now, because \(2\alpha-1>0\), the right-hand side diverges as \(N\to\infty\). Hence,
+\[
+\sup_{N\ge1}\sup_{1\le i\le N}\frac1N\sum_{j=1}^N (A_{ij}^N)^2 = \infty,
+\]
+so, \(A^N\) does not satisfy \hyperref[Hstar5]{\textbf{(H$^*$5)}}. In words, a sufficiently strong short-range singularity produces rows that are not uniformly \(L^2\)-bounded after the \(1/N\)-normalization.
+\end{sexa}
+
+
+\begin{rmk}
+The formulation in Hypothesis \hyperref[Hstar6]{\textbf{(H$^*$6)}} is used because, for an uncountable
+label space $I$, one should not expect to realize a continuum of non-degenerate
+independent random objects as a jointly measurable field on the ordinary product
+space $(I\times\Omega,\mathcal I\otimes\mathcal F)$.
+
+A rich Fubini extension enlarges the product
+$\sigma$-field just enough to retain the Fubini property for integrable
+functions, so that all arguments based on integration in the label variable
+$\alpha$ remain true, while still allowing jointly measurable
+\textit{continuum-indexed} families with prescribed marginals and essential pairwise
+independence, which is not a trivial matter (cf. \cite{HammondSun2006} and \cite{HammondSun2021}).
+
+Essential pairwise independence turns out to be the natural continuum
+analogue of an i.i.d.\ family when the label variable is itself a measurable
+parameter and the arguments depend only on $\lambda$-a.e.\ properties in
+$\alpha$.
+\end{rmk}
+
+
+
+
+
+
+
+
+
+\begin{rmk}[Choice of Version for the Continuum Family]
+\label{rmk:standing-version}
+Let
+\[
+Z_\alpha:=\bigl(\bar u_{\alpha,0},W^Q_\alpha\bigr)\in
+H\times C(\mathbb R_+;U_1).
+\]
+The coupling arguments in Sections~\ref{subsec:coupling} and
+\ref{subsec:proof-main} use, for each fixed $N$, the joint independence of the finite
+subfamily $\{Z_{i/N}\}_{i=1}^N$. This does \emph{not} follow directly from
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}(c), because \hyperref[Hstar6]{\textbf{(H$^*$6)}}(c)
+only yields pairwise independence for $(\alpha,\beta)$ outside a
+$(\lambda\otimes\lambda)$-null set in $I\times I$, whereas the deterministic grid
+\[
+D=\bigcup_{N\ge1}\Bigl\{\frac{i}{N}:1\le i\le N\Bigr\}
+\]
+is itself $\lambda$-null.
+
+Lemma~\ref{lem:grid-version}, however, shows that one may modify the continuum family on the
+countable set $D$ only, replacing the variables there by an auxiliary jointly independent
+family with the prescribed laws $\mathcal L_{\mathbb P}(Z_{i/N})
+=\bar\mu_{i/N,0}\otimes\mathbb W^Q$. Because the modification is performed on a $\lambda$-null set, it does not change any
+$\lambda$-a.e.\ statement in $\alpha$, nor any $(\lambda\otimes\lambda)$-a.e.\ statement in
+$(\alpha,\beta)$, and in particular it preserves the essential pairwise independence
+property required in \hyperref[Hstar6]{\textbf{(H$^*$6)}}(c).
+
+Throughout the sequel, we fix such a modified version and, to avoid
+additional notation, we continue to denote it by
+\[
+(\alpha,\omega)\longmapsto Z_\alpha(\omega)
+=\bigl(\bar u_{\alpha,0}(\omega),W^Q_\alpha(\cdot,\omega)\bigr).
+\]
+Hence, for every $N\ge1$, the family $\{Z_{i/N}\}_{i=1}^N$ is jointly independent, while
+for $\lambda$-a.e.\ $\alpha\in I$ one still has $\mathcal L_{\mathbb P}(Z_\alpha)=\bar\mu_{\alpha,0}\otimes\mathbb W^Q$, and the essential pairwise independence property of
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}(c) remains valid.
+\end{rmk}
+
+A large class of graph limits are described by so-called graphons \cite{Kuehn2025, BayraktarChakrabortyWu2023, Lovasz2012, LovaszSzegedy2006}. They encode the limiting interaction strength from a particle with label \(\alpha\in I\) to particles with labels \(\beta\in I\).
+
+\begin{sdefn}[Weighted Graphon Kernel]
+A \textbf{weighted graphon kernel} is a bounded Borel measurable function
+\[
+W:I\times I\to [0,\infty).
+\]
+ Equivalently, it defines a family of finite measures $\eta^\alpha(d\beta):=W(\alpha,\beta)\,d\beta$ for $\alpha\in I$.
+\end{sdefn}
+
+
+
+
+
+
+\begin{sexa}[Dirichlet Laplacian]\label{exa:dirichletlapsim}
+Let
+\(H=U=L^2([0,1])\), \(L=\nu \Delta_D-\kappa I\), where \(\Delta_D\) is the Dirichlet Laplacian on \([0,1]\), $\nu, \kappa >0$, and let \(Q=(I-\Delta_D)^{-1}\). Then, \(L\) generates a \(C_0\)-semigroup on \(H\). Define the interaction terms by
+\[
+g(u,v):=c_g\,\tanh(v-u),
+\]
+where \(\tanh\) acts pointwise on \([0,1]\) in the sense that $\tanh(w)(x) = \tanh(w(x))$ for $w \in H$ and a.e. $x \in [0,1]$, and
+\[
+h(u,v):=\sigma_h\,\tanh\!\bigl(\langle \ell,v-u\rangle_H\bigr)\,G,
+\]
+for a fixed \(\ell\in H\) and a fixed \(G\in L_2^{0,Q}\). Then, \(g\colon H\times H\to H\) and \(h\colon H\times H\to L_2^{0,Q}\) are bounded and globally Lipschitz.
+
+For the graph limits, set \(\eta^\alpha(d\beta)=W(\alpha,\beta)\,d\beta\) and \(\hat\eta^\alpha(d\beta)=\widehat W(\alpha,\beta)\,d\beta\), with the smooth bounded kernels
+\[
+W(\alpha,\beta)=1+\frac14\cos\!\bigl(2\pi(\alpha-\beta)\bigr),
+\qquad
+\widehat W(\alpha,\beta)=\frac12+\frac14\sin^2\!\bigl(\pi(\alpha+\beta)\bigr).
+\]
+
+The specific (trigonometric) form is not essential. It is chosen as a simple nonconstant example for which positivity, boundedness, and Lipschitz regularity are immediate, while allowing the drift and diffusion interactions to have different graph limits. Indeed, these kernels are nonnegative, bounded, and Lipschitz in \(\alpha\), hence, the associated DGMs satisfy \eqref{eq:eta-label-BL} and \eqref{eq:hateta-label-BL}. Their quadrature discretizations yield matrices \(A^N,\widehat A^N\) satisfying \hyperref[Hstar5]{\textbf{(H$^*$5)}}.
+
+For the initial laws, let \(\bar\mu_{\alpha,0}=\calN\!\bigl(m(\alpha)e_1,\Sigma_0\bigr)\), where \(e_1\) is the first Dirichlet eigenfunction, \(\Sigma_0\) is a fixed trace-class covariance on \(H\), and \(m\) is Lipschitz. Then,
+\[
+W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})
+=
+|m(\alpha_1)-m(\alpha_2)|\,\norm{e_1}_H
+\le \text{Lip}(m)\,|\alpha_1-\alpha_2|,
+\]
+so, the initial-law part of \hyperref[Hstar8]{\textbf{(H$^*$8)}} holds as well. We will simulate this example in a future work.
+\end{sexa}
+
+
+
+
+
+
+
+
+
+
+
+\begin{sexa}[Label-Regularity Assumption and Graphons]\label{exa:countersandnon}
+A  sufficient condition for the DGM regularities in \hyperref[Hstar8]{\textbf{(H$^*$8)}} is the following: if \(\eta^\alpha(d\beta)=W(\alpha,\beta)\,d\beta\) with \(W\ge0\) bounded and \(\int_0^1 |W(\alpha_1,\beta)-W(\alpha_2,\beta)|\,d\beta \le C\,|\alpha_1-\alpha_2|\), then,
+\[
+d_{\mathrm{BL},I}(\eta^{\alpha_1},\eta^{\alpha_2})
+\le
+\int_0^1 \bigl|W(\alpha_1,\beta)-W(\alpha_2,\beta)\bigr|\,d\beta
+\le C\,|\alpha_1-\alpha_2|,
+\]
+so, the DGM regularity condition in \hyperref[Hstar8]{\textbf{(H$^*$8)}} holds. Some examples of such graphons are:
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Latent-distance network kernel (social/recommender/network ML, \cite{HoffRafteryHandcock2002}).}
+Take
+\[
+W(\alpha,\beta)=c\,\exp\!\Bigl(-\frac{\norm{z(\alpha)-z(\beta)}^2}{\ell^2}\Bigr),
+\]
+where \(z\in C^{0,1}([0,1];\R^m)\). This is the continuum analogue of a latent-position or latent-distance network model.
+
+\item \textbf{Soft random geometric kernel (wireless/sensor/spatial biology networks, \cite{Penrose2016}).}
+Take
+\[
+W(\alpha,\beta)=c\,\exp\!\Bigl(-\frac{|r(\alpha)-r(\beta)|}{\ell}\Bigr),
+\]
+where \(r\in C^{0,1}([0,1])\) is a spatial embedding. This is a soft version of a random geometric graph kernel, and it satisfies \hyperref[Hstar8]{\textbf{(H$^*$8)}} because the exponential profile is Lipschitz in the location variable.
+
+\item \textbf{Spatial neural-field kernel (neuroscience, \cite{Amari1977}).}
+Take
+\[
+W(\alpha,\beta)=J_0+J_1\exp\!\Bigl(-\frac{|\alpha-\beta|^2}{\ell^2}\Bigr),
+\qquad J_0,J_1\ge0.
+\]
+This is the standard positive spatial-coupling part of a neural-field interaction kernel.
+
+\item \textbf{Smooth mixed-membership block kernel (community-structured networks, \cite{AiroldiBleiFienbergXing2008}).}
+Let \(p_1,\dots,p_K\in C^{0,1}([0,1])\) satisfy \(p_k\ge0\) and \(\sum_{k=1}^K p_k(\alpha)=1\), and let \(B=(B_{k\ell})_{k,\ell=1}^K\) have nonnegative entries. Then,
+\[
+W(\alpha,\beta)=\sum_{k,\ell=1}^K p_k(\alpha)\,B_{k\ell}\,p_\ell(\beta)
+\]
+defines a nonnegative bounded graphon/DGM density with Lipschitz fibers, hence, \hyperref[Hstar8]{\textbf{(H$^*$8)}} holds.
+\end{enumerate}
+
+A natural application-relevant \emph{nonexample} is the \textbf{hard two-block stochastic block model} (cf. \cite{HollandLaskeyLeinhardt1983})
+\[
+W(\alpha,\beta)
+=
+p_{\mathrm{in}}\,
+\mathbf 1_{\{\alpha,\beta\in[0,1/2]\ \text{or}\ \alpha,\beta\in(1/2,1]\}}
++
+p_{\mathrm{out}}\,
+\mathbf 1_{\{\alpha\in[0,1/2],\,\beta\in(1/2,1]\ \text{or vice versa}\}},
+\]
+with \(p_{\mathrm{in}}\neq p_{\mathrm{out}}\). Then, the fiber \(\eta^\alpha(d\beta)=W(\alpha,\beta)\,d\beta\) jumps discontinuously at \(\alpha=\tfrac12\). Indeed, if \(\alpha_1<\tfrac12<\alpha_2\) and both approach \(\tfrac12\), then, \(d_{\mathrm{BL},I}(\eta^{\alpha_1},\eta^{\alpha_2})\) stays bounded away from \(0\), while \(|\alpha_1-\alpha_2|\to0\). Hence, no Lipschitz constant \(L_\eta\) can satisfy \eqref{eq:eta-label-BL}.
+
+So, in application terms, \hyperref[Hstar8]{\textbf{(H$^*$8)}} still allows a fairly broad class of smooth latent-space, spatial, and mixed-type DGMs. On the other hand, it excludes sharp label-discontinuities such as hard block boundaries.
+\end{sexa}
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+The following is the object towards which we wish to show that the particle system \eqref{eq:mild-particle} converges to. Its well-posedness will be shown later in Prop. \ref{prop:exist-uniq}.
+
+
+
+\begin{defn}[Independent Process]
+\label{def:indep-process}
+Let $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$.
+For each $\alpha\in I$, define
+\begin{align}
+  b_\mu^\alpha(t,x)
+  &:=
+  \int_I\!\int_H g(x,y)\,\mu_{\beta,t}(dy)\,\eta^\alpha(d\beta),
+  \label{eq:eff-drift-star}\\[1mm]
+  \Sigma_\mu^\alpha(t,x)
+  &:=
+  \int_I\!\int_H h(x,y)\,\mu_{\beta,t}(dy)\,\hat\eta^\alpha(d\beta),
+  \label{eq:eff-diff-star}
+\end{align}
+where
+\[
+  \mu_{\beta,t}:=(\mathrm{ev}_t)_\#\mu_\beta.
+\]
+A family of laws $\mu=(\mu_\alpha)_{\alpha\in I}$ is called a
+\textbf{law-valued solution of the independent process} if, for every
+$\alpha\in I$, there exists an adapted mild solution $\bar u_\alpha$ of
+\begin{align}
+  \bar u_\alpha(t)
+  &= S(t)\bar u_{\alpha,0}
+     + \int_0^t S(t-s)\,b_\mu^\alpha\bigl(s,\bar u_\alpha(s)\bigr)\,ds
+     \nonumber\\
+  &\quad
+     + \int_0^t S(t-s)\,\Sigma_\mu^\alpha\bigl(s,\bar u_\alpha(s)\bigr)\,
+       dW^Q_\alpha(s),
+  \label{eq:indep-star}
+\end{align}
+such that
+\begin{equation}\label{eq:lawindepprocess}
+    \mu_\alpha=\calL(\bar u_\alpha(\cdot))\in\calP(\mathcal X_T).
+\end{equation}
+\end{defn}
+
+
+We seek to show the following mean-field limit theorem:
+
+
+\begin{thm}[Mean-Field Limit on DGMs in Hilbert Space]
+\label{thm:mfl}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Let $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ be the unique
+law-valued solution of the independent process as defined in \eqref{eq:lawindepprocess}.\footnote{Whose existence and uniqueness will be shown in Proposition~\ref{prop:exist-uniq}}
+
+
+Let $\{A^N\}_{N\ge1}$ and $\{\hat A^N\}_{N\ge1}$ be adjacency matrices such that their associated DGMs satisfy
+\[
+  d_\infty(\eta_{A^N},\eta)\to0,
+  \qquad
+  d_\infty(\eta_{\hat A^N},\hat\eta)\to0,
+  \qquad N\to\infty.
+\]
+For the particle system (\ref{eq:mild-particle}), we set the empirical path-measure
+\[
+  \widehat\mu^N:=\frac1N\sum_{i=1}^N \delta_{u_i^N(\cdot)}
+  \in\calP(\mathcal X_T),
+\]
+and for the limit law, we average over the continuum representing the particles in the limit:
+\[
+  \bar\mu:=\int_I \mu_\alpha\,d\alpha
+  \in\calP(\mathcal X_T).
+\]
+Then, $\widehat\mu^N$ converges weakly in probability to $\bar\mu$ in
+$\calP(\mathcal X_T)$. More precisely, for every bounded Lipschitz function
+\[
+  \Phi\colon \mathcal X_T\to\R,
+\]
+one has
+\[
+  \left|
+    \int_{\mathcal X_T}\Phi(x)\,\widehat\mu^N(dx)
+    -
+    \int_{\mathcal X_T}\Phi(x)\,\bar\mu(dx)
+  \right|
+  \xrightarrow{\;\P\;}0.
+\]
+\end{thm}
+
+For the proof of the following corollary, one composes a bounded Lipschitz function $\varphi: H \to \R$ with the evaluation map at time $t$, namely set $x \mapsto \Phi_t(x):=\varphi(x(t))$, and uses Thm.~\ref{thm:mfl} with the bounded Lipschitz test function given by the evaluation map at time \(t\). Since evaluation maps are  Lipschitz from \((\mathcal X_T,\|\cdot\|_{*,T})\) to \(H\), the function \(\Phi_t\) is again bounded and Lipschitz on path space.
+
+\begin{cor}
+\label{cor:fixed-time}
+Under the assumptions of Theorem~\ref{thm:mfl}, for every fixed $t\in[0,T]$,
+\[
+  \widehat\mu_t^N:=\frac1N\sum_{i=1}^N \delta_{u_i^N(t)}
+\]
+converges weakly in probability in $\calP(H)$ to
+\[
+  \bar\mu_t:=\int_I \mu_{\alpha,t}\,d\alpha,
+  \qquad
+  \mu_{\alpha,t}:=(\mathrm{ev}_t)_\#\mu_\alpha.
+\]
+\end{cor}
+
+
+
+\newpage
+%% ================================================================
+\section{Existence and Uniqueness of the Independent Process}
+\label{subsec:existence}
+%% ================================================================
+
+To show the well-posedness of the independent process (\ref{def:indep-process}), we will proceed similarly to the proof for (\ref{eq:mild-particle}): we reduce it to the existence of a unique fixed-point of a contraction mapping over a complete metric space.
+
+\begin{slemma}[The Fixed-Point Map]
+\label{lem:admiss}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar4]{\textbf{(H$^*$4)}} and \hyperref[Hstar6]{\textbf{(H$^*$6)}}. Fix $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ and define
+$b_\mu^\alpha$, $\Sigma_\mu^\alpha$ by
+\eqref{eq:eff-drift-star}--\eqref{eq:eff-diff-star}. Then,
+\begin{enumerate}[label=(\roman*)]
+\item For every $\alpha\in I$, the maps
+      $(t,x)\mapsto b_\mu^\alpha(t,x)$ and
+      $(t,x)\mapsto \Sigma_\mu^\alpha(t,x)$ are measurable.
+
+\item Uniformly in $\alpha\in I$ and $t\in[0,T]$,
+      \[
+        \norm{b_\mu^\alpha(t,x)}_{H}\le B_g\,m_\eta,
+        \qquad
+        \norm{\Sigma_\mu^\alpha(t,x)}_{L_2^{0,Q}}\le B_h\,m_{\hat\eta},
+      \]
+      and, for all $x,x'\in H$,
+      \[
+        \norm{b_\mu^\alpha(t,x)-b_\mu^\alpha(t,x')}_{H}
+        \le L_g\,m_\eta\,\norm{x-x'}_{H},
+      \]
+      \[
+        \norm{\Sigma_\mu^\alpha(t,x)-\Sigma_\mu^\alpha(t,x')}_{L_2^{0,Q}}
+        \le L_h\,m_{\hat\eta}\,\norm{x-x'}_{H}.
+      \]
+
+\item For each $\alpha\in I$ and for the fixed $\mu \in\widetilde{\calN}_\infty$ as above, the equation
+      \begin{align*}
+        u_\alpha^\mu(t)
+        &= S(t)\bar u_{\alpha,0}
+          + \int_0^t S(t-s)\,b_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)\,ds
+          \nonumber\\
+        &\quad
+          + \int_0^t S(t-s)\,\Sigma_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)\,
+            dW^Q_\alpha(s)
+        \label{eq:frozen-star}
+      \end{align*}
+      admits a unique adapted mild solution
+      \[
+        u_\alpha^\mu\in L^2\bigl(\Omega;\mathcal X_T\bigr).
+      \]
+
+\item The family
+      \[
+        F(\mu)_\alpha:=\calL\bigl(u_\alpha^\mu(\cdot)\bigr),
+        \qquad \alpha\in I,
+      \]
+      belongs to $\widetilde{\calN}_\infty$.
+\end{enumerate}
+\end{slemma}
+
+\begin{pf}
+Items (i) and (ii) are immediate from the Lipschitz properties of $g$ and $h$, together with the boundedness of
+the DGM fibers, respectively. Indeed, measurability is a product of continuity and the fact we are working with Borel $\sigma$-fields. Moreover, for (ii), we see
+\[
+  \norm{b_\mu^\alpha(t,x)}_{H}
+  \le
+  \int_I\!\int_H \norm{g(x,y)}_{H}\,\mu_{\beta,t}(dy)\,\eta^\alpha(d\beta)
+  \le
+  B_g\,\eta^\alpha(I)\le B_g\,m_\eta,
+\]
+and similarly
+\[
+  \norm{\Sigma_\mu^\alpha(t,x)}_{L_2^{0,Q}}
+  \le
+  B_h\,\hat\eta^\alpha(I)\le B_h\,m_{\hat\eta}.
+\]
+The spatial Lipschitz bounds in (ii) follow in exactly the same way.
+
+For (iii), since $b_\mu^\alpha$ and $\Sigma_\mu^\alpha$ are bounded and
+globally Lipschitz in the state variable, the standard well-posedness theory for
+semilinear stochastic evolution equations on Hilbert spaces yields a unique mild
+solution in $L^2(\Omega;\mathcal X_T)$ (cf. \cite{Hairer2023}{, Chapter 7}). The strategy follows similarly to that of Thm. \ref{thm:wp-particle} without the need of the product space construction. The
+required integrability of the stochastic convolution follows from the semigroup
+estimate and the boundedness of $\Sigma_\mu^\alpha$.
+
+It remains to prove (iv). First, using the semigroup bound (\ref{eq:semigroup-bound}) and the Burkholder--Davis--Gundy
+inequality (\ref{eq:BDG}), we get a constant $C_T<\infty$ depending only on
+$M,\omega,T,B_g,B_h,m_\eta,m_{\hat\eta}$ (in particular not on $\alpha \in I$) such that
+\[
+  \eval\norm{u_\alpha^\mu}_{*,T}^2
+  \le
+  C_T\Bigl(
+    1+\eval\norm{\bar u_{\alpha,0}}_{H}^2
+  \Bigr).
+\]
+This is proven in the appendix (see Lemma \ref{lemma:appupper1}). With this bound, we get together with \hyperref[Hstar6]{\textbf{(H$^*$6)}}
+\[
+  \sup_{\alpha\in I}\eval\norm{u_\alpha^\mu}_{*,T}^2<\infty,
+\]
+so, the uniform second-moment condition in $\widetilde{\calN}_\infty$ holds.
+
+Second, we verify measurability of
+$\alpha\mapsto F(\mu)_\alpha\in\calP_2(\mathcal X_T)$.
+Define the Picard sequence by
+\[
+  u_{\alpha}^{\mu,0}(t):=S(t)\bar u_{\alpha,0},
+\]
+and recursively for $n \geq 0$,
+\begin{align*}
+  u_{\alpha}^{\mu,n+1}(t)
+  &:= S(t)\bar u_{\alpha,0}
+      + \int_0^t S(t-s)\,
+        b_\mu^\alpha\bigl(s,u_{\alpha}^{\mu,n}(s)\bigr)\,ds \\
+  &\quad
+      + \int_0^t S(t-s)\,
+        \Sigma_\mu^\alpha\bigl(s,u_{\alpha}^{\mu,n}(s)\bigr)\,dW^Q_\alpha(s).
+\end{align*}
+Because the initial family and the Wiener family are jointly measurable in
+$\alpha$ by \hyperref[Hstar6]{\textbf{(H$^*$6)}}, and because the coefficients are measurable in $(\alpha,t,x)$, each
+Picard iterate is jointly measurable in $(\alpha,\omega,t)$. Therefore,
+$\alpha\mapsto\calL(u_{\alpha}^{\mu,n})$ is measurable for every $n$.
+Since the Picard iteration converges in $L^2(\Omega;\mathcal X_T)$  with bounds
+uniform in $\alpha \in I$, we have
+\[
+  \sup_{\alpha\in I}
+  \eval\norm{u_{\alpha}^{\mu,n}-u_\alpha^\mu}_{*,T}^2\to0,
+\]
+as $n \to \infty$, and therefore, by minimality of the Wasserstein distance under couplings, so does
+\[
+  \sup_{\alpha\in I}
+  W_{2,T}\bigl(\calL(u_{\alpha}^{\mu,n}),\calL(u_\alpha^\mu)\bigr)\to0
+\]
+hold (see Lemma \ref{lemma:apppicard} for more details). Hence, $\alpha\mapsto\calL(u_\alpha^\mu)=F(\mu)_\alpha$ is measurable as the
+pointwise limit of measurable maps into the Polish space
+$\calP_2(\mathcal X_T)$.
+Thus, $F(\mu)\in\widetilde{\calN}_\infty$.
+\end{pf}
+
+By Lemma~\ref{lem:admiss}, we get in particular that the map
+\[
+  F\colon\widetilde{\calN}_\infty\to\widetilde{\calN}_\infty,
+  \qquad
+  F(\mu)_\alpha:=\calL(u_\alpha^\mu(\cdot)),
+\]
+is well-defined. The proof of the next result follows the same philosophy as that of Banach's fixed-point theorem, but the key estimate is an integral stability estimate rather than a one-step contraction. One couples \(u_\alpha^\mu\) and \(u_\alpha^\nu\) with the same initial datum and noise, estimates the drift and diffusion differences using the Lipschitz properties of \(g,h\) and the bound $d_{\mathrm{BL}}\leq W_2$, and then applies the semigroup estimate (\ref{eq:semigroup-bound}) and BDG inequality (\ref{eq:BDG}). This yields a bound of the form
+\[
+  W_{2,t}^{\widetilde{\calN}_\infty,\infty}(F(\mu),F(\nu))^2
+  \leq
+  C\int_0^t
+  W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)^2\,ds.
+\]
+Iterating this estimate gives factorial decay of successive differences between $F^{n+1}(\nu_0)$ and $F^n(\nu_0)$, so, the iterates form a Cauchy sequence. Completeness gives existence of a fixed point, and uniqueness follows from Gr\"onwall applied to two fixed points.
+
+
+
+
+
+
+
+\begin{prop}[Existence and Uniqueness at the Level of Law Families]
+\label{prop:exist-uniq}
+Under \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar4]{\textbf{(H$^*$4)}} and \hyperref[Hstar6]{\textbf{(H$^*$6)}}, there exists a unique
+$\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ such that
+\[
+  \mu=F(\mu).
+\]
+Equivalently, there exists a unique law-valued solution of the independent
+process \eqref{eq:indep-star}.
+\end{prop}
+
+\begin{pf}
+
+
+Let $\mu,\nu\in\widetilde{\calN}_\infty$, and for fixed $\alpha\in I$, we couple
+$u_\alpha^\mu$ and $u_\alpha^\nu$ by using the same initial datum
+$\bar u_{\alpha,0}$ and the same noise $W_\alpha^Q$.
+Set
+\begin{equation}\label{eq:stab-diff-star}
+      \Delta_\alpha(t):=u_\alpha^\mu(t)-u_\alpha^\nu(t).
+\end{equation}
+  
+Then,
+\begin{align*}
+  \Delta_\alpha(t)
+  &= \int_0^t S(t-s)\Bigl(
+       b_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)
+       -
+       b_\nu^\alpha\bigl(s,u_\alpha^\nu(s)\bigr)
+     \Bigr)\,ds
+     \nonumber\\
+  &\quad
+     +\int_0^t S(t-s)\Bigl(
+       \Sigma_\mu^\alpha\bigl(s,u_\alpha^\mu(s)\bigr)
+       -
+       \Sigma_\nu^\alpha\bigl(s,u_\alpha^\nu(s)\bigr)
+     \Bigr)\,dW^Q_\alpha(s).
+  \label{eq:stab-diff-star}
+\end{align*}
+
+We first estimate the drift coefficient. For fixed $x\in H$,
+\begin{align*}
+  &\norm{b_\mu^\alpha(t,x)-b_\nu^\alpha(t,x)}_{H} \\
+  &\qquad=
+  \norm{
+    \int_I
+    \left(
+      \int_H g(x,y)\,\mu_{\beta,t}(dy)
+      -
+      \int_H g(x,y)\,\nu_{\beta,t}(dy)
+    \right)\eta^\alpha(d\beta)
+  }_{H}.
+\end{align*}
+For $\xi\in H$ with $\norm{\xi}_{H}\le1$, the mapping
+\[
+  \varphi_{x,\xi}\colon H\to\mathbb R,
+  \qquad
+  \varphi_{x,\xi}(y):=\sp{g(x,y)}{\xi}_H,
+\]
+belongs to $\mathrm{BL}(H)$ and satisfies
+\[
+  \norm{\varphi_{x,\xi}}_{\infty}\le B_g,
+  \qquad
+  \mathrm{Lip}(\varphi_{x,\xi})\le L_g,
+\]
+thanks to \hyperref[Hstar2]{\textbf{(H$^*$2)}}. Hence, $ \norm{\varphi_{x,\xi}}_{\infty}+\mathrm{Lip}(\varphi_{x,\xi})
+  \le B_g+L_g.$ Therefore, by Definition~\ref{def:dBL-H} and Remark~\ref{rmk:dBL-W2},
+\[
+  \left|
+    \int_H \sp{g(x,y)}{\xi}_H\,(\mu_{\beta,t}-\nu_{\beta,t})(dy)
+  \right|
+  \le
+  C_g\,W_{2,t}(\mu_\beta,\nu_\beta),
+\]
+where $C_g:=B_g+L_g$. Taking the supremum over $\norm{\xi}_{H}\le1$, integrating in $\beta$ with respect to the fiber measure $\eta^{\alpha}$, and using Rmk. \ref{rmk:dBL-W2} as well as \hyperref[Hstar4]{\textbf{(H$^*$4)}}
+yields
+\[
+  \norm{b_\mu^\alpha(t,x)-b_\nu^\alpha(t,x)}_{H}
+  \le
+  C_g\,m_\eta\,
+  W_{2,t}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu).
+\]
+Combining this with the spatial Lipschitz bound from
+Lemma~\ref{lem:admiss}(ii) gives
+\begin{align}
+  &\norm{
+    b_\mu^\alpha\bigl(t,u_\alpha^\mu(t)\bigr)
+    -
+    b_\nu^\alpha\bigl(t,u_\alpha^\nu(t)\bigr)
+  }_{H}^2
+  \nonumber\\
+  &\qquad\le
+  2L_g^2m_\eta^2\norm{\Delta_\alpha(t)}_{H}^2
+  +
+  2C_g^2m_\eta^2
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2.
+  \label{eq:drift-stab-star}
+\end{align}
+
+
+More explicitly, one inserts and subtracts the intermediate term $b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)$ so that
+\[
+b^\alpha_\mu\bigl(t,u^\mu_\alpha(t)\bigr)-b^\alpha_\nu\bigl(t,u^\nu_\alpha(t)\bigr)
+=
+\Bigl(b^\alpha_\mu\bigl(t,u^\mu_\alpha(t)\bigr)-b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)\Bigr)
++
+\Bigl(b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)-b^\alpha_\nu\bigl(t,u^\nu_\alpha(t)\bigr)\Bigr).
+\]
+Hence, by \(\|x+y\|_H^2\le 2\|x\|_H^2+2\|y\|_H^2\),
+\[
+\begin{aligned}
+\left\|b^\alpha_\mu\bigl(t,u^\mu_\alpha(t)\bigr)-b^\alpha_\nu\bigl(t,u^\nu_\alpha(t)\bigr)\right\|_H^2
+&\le
+2\left\|b^\alpha_\mu\bigl(t,u^\mu_\alpha(t)\bigr)-b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)\right\|_H^2 \\
+&\quad+
+2\left\|b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)-b^\alpha_\nu\bigl(t,u^\nu_\alpha(t)\bigr)\right\|_H^2.
+\end{aligned}
+\]
+The first term is controlled by the spatial Lipschitz estimate from Lemma \ref{lem:admiss} (ii), yielding
+\[
+\left\|b^\alpha_\mu\bigl(t,u^\mu_\alpha(t)\bigr)-b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)\right\|_H^2
+\le L_g^2 m_\eta^2 \|\Delta_\alpha(t)\|_H^2,
+\]
+while the second term is bounded by the previously derived estimate in the measure argument,
+\[
+\left\|b^\alpha_\mu\bigl(t,u^\nu_\alpha(t)\bigr)-b^\alpha_\nu\bigl(t,u^\nu_\alpha(t)\bigr)\right\|_H^2
+\le C_g^2 m_\eta^2 \Bigl[W^{\widetilde{\calN}_\infty,\infty}_{2,t}(\mu,\nu)\Bigr]^2.
+\]
+Combining these two bounds gives \eqref{eq:drift-stab-star}.
+
+
+
+
+
+
+
+
+
+
+
+Exactly the same argument yields
+\begin{align}
+  &\norm{
+    \Sigma_\mu^\alpha\bigl(t,u_\alpha^\mu(t)\bigr)
+    -
+    \Sigma_\nu^\alpha\bigl(t,u_\alpha^\nu(t)\bigr)
+  }_{L_2^{0,Q}}^2
+  \nonumber\\
+  &\qquad\le
+  2L_h^2m_{\hat\eta}^2\norm{\Delta_\alpha(t)}_{H}^2
+  +
+  2C_h^2m_{\hat\eta}^2
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2,
+  \label{eq:diff-stab-star}
+\end{align}
+where $C_h:=B_h + L_h$.
+
+Applying \eqref{eq:drift-stab-star}, \eqref{eq:diff-stab-star}, the semigroup bound (\ref{eq:semigroup-bound}), Cauchy--Schwarz in time for the drift
+convolution, and the Burkholder--Davis--Gundy inequality (\ref{eq:BDG}) for the stochastic
+convolution, we obtain constants $C_1,C_2<\infty$ such that
+\begin{align}
+  \eval\norm{\Delta_\alpha}_{*,t}^2
+  &\le
+  C_1\int_0^t \eval\norm{\Delta_\alpha}_{*,s}^2\,ds
+  +
+  C_2\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2\,ds.
+  \label{eq:stab-Gronwall-star}
+\end{align}
+
+The details are included in the appendix (see Lemma \ref{lemma:appupper2}).
+
+
+
+
+
+
+
+
+
+
+By the particular coupling used above, the definition of $\Delta_\alpha$, and the minimality of the Wasserstein distance with respect to all such couplings,
+\begin{equation}\label{eq:help12}
+W_{2,t}\bigl(F(\mu)_\alpha,F(\nu)_\alpha\bigr)^2
+  \le
+  \eval\norm{\Delta_\alpha}_{*,t}^2.
+\end{equation}
+Seeing that the right-hand side of \eqref{eq:help12} is bounded from above in (\ref{eq:stab-Gronwall-star}) and taking the supremum over $\alpha\in I$ in \eqref{eq:help12} gives
+\[
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}\bigl(F(\mu),F(\nu)\bigr)
+  \Bigr]^2
+  \le
+  C_1\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}\bigl(F(\mu),F(\nu)\bigr)
+  \Bigr]^2\,ds
+\]
+\[
+  \hspace{9em}
+  +
+  C_2\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2\,ds.
+\]
+Hence, by Gr\"onwall,
+\begin{equation}\label{eq:stab-final-star}
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}\bigl(F(\mu),F(\nu)\bigr)
+  \Bigr]^2
+  \le
+  C\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2\,ds,
+\end{equation}
+for some constant $C=C(T,M,\omega,L_g,L_h,B_g,B_h,m_\eta,m_{\hat\eta})$.
+
+Now fix $\nu_0\in\widetilde{\calN}_\infty$ and set
+\[
+  a_n(t)
+  :=
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}
+    \bigl(F^{n+1}(\nu_0),F^n(\nu_0)\bigr)
+  \Bigr]^2.
+\]
+From \eqref{eq:stab-final-star},
+\[
+  a_n(t)\le C\int_0^t a_{n-1}(s)\,ds.
+\]
+By induction,
+\[
+  a_n(T)\le \frac{(CT)^n}{n!}\,a_0(T).
+\]
+Hence, $(F^n(\nu_0))_{n\ge0}$ is Cauchy in the complete metric space
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$ (cf. Lemma~\ref{lem:Ninfty-complete}), and therefore
+converges to some $\mu\in\widetilde{\calN}_\infty$. Passing to the limit in
+\eqref{eq:stab-final-star} shows that $F(\mu)=\mu$.
+
+Finally, if $\mu$ and $\nu$ are two fixed points, then, \eqref{eq:stab-final-star}
+implies
+\[
+  \Bigl[
+    W_{2,t}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2
+  \le
+  C\int_0^t
+  \Bigl[
+    W_{2,s}^{\widetilde{\calN}_\infty,\infty}(\mu,\nu)
+  \Bigr]^2\,ds.
+\]
+Gr\"onwall's lemma yields $\mu=\nu$.
+\end{pf}
+
+
+
+
+
+
+
+
+\section{Label-Regularity of the Independent Process}
+
+
+
+The following estimate is a regularity property of the limiting law-valued object. 
+It should be viewed as a quantitative version of the qualitative regularity 
+properties that appear already in spatially heterogeneous mean-field limits. Related 
+label-indexed or graph-indexed limiting systems occur, for instance, in neural-field 
+mean-field limits \cite{Touboul2014}, graphon mean-field systems 
+\cite{BayraktarChakrabortyWu2023}, and the digraph-measure framework of 
+\cite{KuehnPulido2025}. In the Hilbert-space setting considered here, the result is 
+also naturally related to recent work on McKean--Vlasov SDEs and SPDEs with 
+locally monotone coefficients \cite{HongHuLiu2024}.
+
+In words, the regularity of the initial conditions and that of the DGMs in 
+\hyperref[Hstar8]{\textbf{(H$^*$8)}} propagate in time to yield a time-uniform 
+Lipschitz estimate in the label variable: small changes in the label cannot produce 
+large changes in the law of the corresponding limiting process. In particular, the 
+limiting family $(\mu_\alpha)_{\alpha\in I}$ is not only measurable in $\alpha$, 
+as shown in \cite{KuehnPulido2025} under weaker assumptions, but also has a 
+quantitative spatial regularity in the label variable. In Sec.~\ref{sec:minimalityofh8}, 
+we will discuss the minimality of the regularity assumptions in 
+\hyperref[Hstar8]{\textbf{(H$^*$8)}} with respect to the conclusions of 
+Thm.~\ref{prop:label-regularity}.
+
+
+
+
+
+\begin{thm}[Label Regularity]
+\label{prop:label-regularity}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar4]{\textbf{(H$^*$4)}},  \hyperref[Hstar6]{\textbf{(H$^*$6)}} and \hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Let $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ be a law-valued solution of
+\eqref{eq:indep-star}. Then, there exists a constant
+\[
+  C_L
+  =
+  C_L\bigl(
+    M,\omega,T,L_g,L_h,B_g,B_h,m_\eta,m_{\hat\eta},L_0,L_\eta,L_{\hat\eta}
+  \bigr)
+  <\infty
+\]
+such that for all $t \in [0, T]$
+\[
+  W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L\,|\alpha_1-\alpha_2|,
+  \qquad
+  \alpha_1,\alpha_2\in I.
+\]
+In particular, $W_{2,T}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L\,|\alpha_1-\alpha_2|$ for all $\alpha_1,\alpha_2\in I$.
+\end{thm}
+
+\begin{proof}
+Set $M_T:=M e^{\omega T}$, $C_g:=B_g + L_g$, and $C_h:=B_h + L_h$.
+For $t\in[0,T]$, define the label modulus
+\[
+  D_t
+  :=
+  \sup_{\alpha_1\neq \alpha_2}
+  \frac{W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})}{|\alpha_1-\alpha_2|}
+  \in [0,\infty].
+\]
+We shall prove that
+\begin{equation}
+  D_t^2
+  \le
+  A_0 + A_1 \int_0^t D_s^2\,ds,
+  \qquad t\in[0,T],
+  \label{eq:Dt-Volterra}
+\end{equation}
+for suitable constants $A_0,A_1<\infty$. The conclusion then follows from Gr\"onwall's
+lemma.
+
+\medskip\noindent
+\textbf{Step 1: Coupling of Two Labels.} The initial couplings are already fixed on the Fubini extension from
+ \hyperref[Hstar6]{\textbf{(H$^*$6)}} and are essentially pairwise independent, so, they cannot be coupled directly. We therefore need a new realization on an auxiliary probability space.
+
+Fix $\alpha_1,\alpha_2\in I$ with $\delta:=|\alpha_1-\alpha_2|>0$, and fix
+$\varepsilon>0$. By Proposition~\ref{prop:exist-uniq}, the laws
+$\mu_{\alpha_1}$ and $\mu_{\alpha_2}$ of the independent process
+\eqref{eq:indep-star} are uniquely determined, so, we are free to choose
+any realizations of these laws on any probability space. We build such a
+realization tailored to the stability estimate that follows.
+ 
+Let $\pi_0\in\mathcal P(H\times H)$ be an $\varepsilon$-optimal coupling of
+$\bar\mu_{\alpha_1,0}$ and $\bar\mu_{\alpha_2,0}$ in $W_2$, i.e.\
+\[
+  \int_{H\times H}\|x-y\|_H^2\,\pi_0(dx,dy)
+  \le
+  W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})^2+\varepsilon;
+\]
+such a coupling exists by definition of $W_2$ as an infimum.
+On a filtered probability space
+$(\widetilde\Omega,\widetilde{\mathcal F},\widetilde{\mathbb P},(\widetilde{\mathcal F}_t)_{t\ge 0})$,
+construct a pair $(U_1^0,U_2^0)$ of $H$-valued random variables with joint law $\pi_0$
+and an $(\widetilde{\mathcal F}_t)$-adapted generalized $Q$-Wiener process $W^Q$
+independent of $(U_1^0,U_2^0)$. For each $i=1,2$, let $u_i$ be the unique adapted mild solution of
+\begin{equation*}
+  u_i(t)
+  =
+  S(t)U_i^0
+  +\int_0^t S(t-s)\,b_\mu^{\alpha_i}(s,u_i(s))\,ds
+  +\int_0^t S(t-s)\,\Sigma_\mu^{\alpha_i}(s,u_i(s))\,dW^Q(s),
+  \qquad t\in[0,T],
+\end{equation*}
+whose existence and uniqueness follow from Lemma~\ref{lem:admiss}\emph{(iii)}.
+Since $\mathcal L_{\widetilde{\mathbb P}}(U_i^0)=\bar\mu_{\alpha_i,0}$ and the driving
+noise has the same law as in \eqref{eq:indep-star}, uniqueness of the mild
+solution in distribution gives
+\[
+  \mathcal L_{\widetilde{\mathbb P}}(u_i)=\mu_{\alpha_i}
+  \quad\text{on}\quad \mathcal X_T,
+  \qquad i=1,2.
+\]
+Thus, $(u_1,u_2)$ is a coupling of $\mu_{\alpha_1}$ and $\mu_{\alpha_2}$ on
+$\mathcal X_T$, and by the minimality of the Wasserstein distance over couplings,
+\begin{equation}
+  W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})^2
+  \le
+  \widetilde{\mathbb E}\|u_1-u_2\|_{*,t}^2,
+  \qquad t\in[0,T],
+  \label{eq:W2t-coupling-bound}
+\end{equation}
+where $ \widetilde{\mathbb E}$ denotes the expected value with respect to the measure $\widetilde{\P}$. Set $\Delta(t):=u_1(t)-u_2(t)$. Subtracting the two mild formulations yields
+\begin{equation}
+\label{eq:Delta-mild-label}
+  \Delta(t)
+  =
+  S(t)\Delta(0)
+  +\int_0^t S(t-s)B(s)\,ds
+  +\int_0^t S(t-s)\Xi(s)\,dW^Q(s),
+\end{equation}
+where
+\[
+  B(s)
+  :=
+  b_\mu^{\alpha_1}(s,u_1(s))-b_\mu^{\alpha_2}(s,u_2(s)),
+  \qquad
+  \Xi(s)
+  :=
+  \Sigma_\mu^{\alpha_1}(s,u_1(s))-\Sigma_\mu^{\alpha_2}(s,u_2(s)).
+\]
+In addition,
+\begin{equation}
+  \widetilde{\mathbb E}\|\Delta(0)\|_H^2
+  =
+  \int_{H\times H}\|x-y\|_H^2\,\pi_0(dx,dy)
+  \le
+  W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})^2+\varepsilon.
+  \label{eq:initial-coupling-bound}
+\end{equation}
+ 
+The following steps analyze \eqref{eq:Delta-mild-label} on this auxiliary
+probability space. The final label-Lipschitz estimate does not depend on
+the specific auxiliary space, because \eqref{eq:W2t-coupling-bound} lives
+purely at the level of laws, not of realizations.
+
+\medskip\noindent
+\textbf{Step 2: Drift Coefficient Estimate.}
+For $x\in H$ and $s\in[0,T]$, define
+\[
+  G_{x,s}(\beta)
+  :=
+  \int_H g(x,y)\,\mu_{\beta,s}(dy),
+  \qquad
+  \beta\in I.
+\]
+Then, $b_\mu^\alpha(s,x)=\int_I G_{x,s}(\beta)\,\eta^\alpha(d\beta).$
+Hence,
+\begin{align*}
+  \|B(s)\|_H
+  &\le
+  \left\|
+    \int_I \bigl(G_{u_1(s),s}(\beta)-G_{u_2(s),s}(\beta)\bigr)\,\eta^{\alpha_1}(d\beta)
+  \right\|_H
+  \\
+  &\quad
+  +
+  \left\|
+    \int_I G_{u_2(s),s}(\beta)\,(\eta^{\alpha_1}-\eta^{\alpha_2})(d\beta)
+  \right\|_H.
+\end{align*}
+By \hyperref[Hstar2]{\textbf{(H$^*$2)}},
+\[
+  \|G_{x_1,s}(\beta)-G_{x_2,s}(\beta)\|_H
+  \le
+  L_g \|x_1-x_2\|_H,
+\]
+uniformly in $\beta$, hence, the first summand can be estimated from above by
+\[
+  \left\|
+    \int_I \bigl(G_{u_1(s),s}(\beta)-G_{u_2(s),s}(\beta)\bigr)\,\eta^{\alpha_1}(d\beta)
+  \right\|_H
+  \le
+  L_g m_\eta \|\Delta(s)\|_H.
+\]
+
+To estimate the second term, fix $\xi\in H$ with $\|\xi\|_H\le 1$ and consider
+\[
+  \varphi_{x,s,\xi}(\beta)
+  :=
+  \langle G_{x,s}(\beta),\xi\rangle_H
+  =
+  \int_H \langle g(x,y),\xi\rangle_H\,\mu_{\beta,s}(dy).
+\]
+By \hyperref[Hstar2]{\textbf{(H$^*$2)}}, we have $\|\varphi_{x,s,\xi}\|_\infty \le B_g.$
+Moreover, for $\beta_1,\beta_2\in I$, the map
+$y\mapsto \langle g(x,y),\xi\rangle_H$ is bounded-Lipschitz on $H$, with
+\[
+  \Bigl\|\langle g(x,\cdot),\xi\rangle_H\Bigr\|_\infty \le B_g,
+  \qquad
+  \mathrm{Lip}\!\Bigl(\langle g(x,\cdot),\xi\rangle_H\Bigr)\le L_g.
+\]
+Therefore, by Definition~\ref{def:dBL-H} and Remark~\ref{rmk:dBL-W2},
+\[
+  |\varphi_{x,s,\xi}(\beta_1)-\varphi_{x,s,\xi}(\beta_2)|
+  \le
+  C_g\,W_{2,s}(\mu_{\beta_1},\mu_{\beta_2})
+  \le
+  C_g\,D_s\,|\beta_1-\beta_2|.
+\]
+Hence, combining the two estimates from above,  $\|\varphi_{x,s,\xi}\|_{\mathrm{BL}(I)} \le B_g + C_g D_s.$
+Taking the supremum over $\|\xi\|_H\le 1$, we conclude that
+\[
+  \left\|
+    \int_I G_{x,s}(\beta)\,(\eta^{\alpha_1}-\eta^{\alpha_2})(d\beta)
+  \right\|_H
+  \le
+  (B_g+C_gD_s)\,d_{\mathrm{BL},I}(\eta^{\alpha_1},\eta^{\alpha_2}).
+\]
+Using \hyperref[Hstar8]{\textbf{(H$^*$8)}},
+\[
+  \left\|
+    \int_I G_{x,s}(\beta)\,(\eta^{\alpha_1}-\eta^{\alpha_2})(d\beta)
+  \right\|_H
+  \le
+  L_\eta(B_g+C_gD_s)\,\delta.
+\]
+Altogether,
+\begin{equation}
+\label{eq:B-label-est}
+  \|B(s)\|_H
+  \le
+  L_g m_\eta \|\Delta(s)\|_H
+  +
+  L_\eta(B_g+C_gD_s)\,\delta.
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 3: Diffusion Coefficient Estimate.}
+Define for $x\in H$ and $s\in[0,T]$
+\[
+  H_{x,s}(\beta)
+  :=
+  \int_H h(x,y)\,\mu_{\beta,s}(dy)
+  \in L_2^{0,Q},
+  \qquad
+  \beta\in I.
+\]
+Then, $\Sigma_\mu^\alpha(s,x)=\int_I H_{x,s}(\beta)\,\hat\eta^\alpha(d\beta).$
+Similar to the estimates derived above, we obtain
+\begin{equation}
+\label{eq:Xi-label-est}
+  \|\Xi(s)\|_{L_2^{0,Q}}
+  \le
+  L_h m_{\hat\eta}\|\Delta(s)\|_H
+  +
+  L_{\hat\eta}(B_h+C_hD_s)\,\delta.
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 4: Mild Estimate.}
+From \eqref{eq:Delta-mild-label}, for every $r\in[0,t]$,
+\[
+  \Delta(r)
+  =
+  S(r)\Delta(0)
+  +
+  \int_0^r S(r-s)B(s)\,ds
+  +
+  \int_0^r S(r-s)\Xi(s)\,dW^Q(s).
+\]
+Taking the supremum over $r\in[0,t]$, using $\|S(r)\|\le M_T$, and then
+$(a+b+c)^2\le 3a^2+3b^2+3c^2$, we obtain
+\begin{align*}
+  \|\Delta\|_{*,t}^2
+  &\le
+  3M_T^2\|\Delta(0)\|_H^2
+  +
+  3M_T^2\left(\int_0^t \|B(s)\|_H\,ds\right)^2 \\
+  &\quad
+  +
+  3\sup_{0\le r\le t}
+  \left\|
+    \int_0^r S(r-s)\Xi(s)\,dW^Q(s)
+  \right\|_H^2.
+\end{align*}
+By Cauchy--Schwarz,
+\[
+  \left(\int_0^t \|B(s)\|_H\,ds\right)^2
+  \le
+  t\int_0^t \|B(s)\|_H^2\,ds
+  \le
+  T\int_0^t \|B(s)\|_H^2\,ds.
+\]
+Moreover, by the BDG-inequality \eqref{eq:BDG},
+\[
+  \mathbb E\Biggl[
+    \sup_{0\le r\le t}
+    \left\|
+      \int_0^r S(r-s)\Xi(s)\,dW^Q(s)
+    \right\|_H^2
+  \Biggr]
+  \le
+  4\,M_T^2
+  \int_0^t \mathbb E\|\Xi(s)\|_{L_2^{0,Q}}^2\,ds.
+\]
+Hence, with
+\[
+  C_1:=3M_T^2\max\{T,\, 4\},
+\]
+we get
+\begin{align}
+  \mathbb E\|\Delta\|_{*,t}^2
+  &\le
+  C_1\,\mathbb E\|\Delta(0)\|_H^2
+  +
+  C_1\int_0^t \mathbb E\|B(s)\|_H^2\,ds
+  +
+  C_1\int_0^t \mathbb E\|\Xi(s)\|_{L_2^{0,Q}}^2\,ds.
+  \label{eq:Delta-master-est}
+\end{align}
+
+Using \eqref{eq:B-label-est}, \eqref{eq:Xi-label-est}, and
+$(a+b)^2\le 2a^2+2b^2$, we obtain
+\begin{align*}
+  \mathbb E\|B(s)\|_H^2
+  &\le
+  2L_g^2 m_\eta^2\,\mathbb E\|\Delta(s)\|_H^2
+  +
+  2L_\eta^2(B_g+C_gD_s)^2\,\delta^2,
+  \\
+  \mathbb E\|\Xi(s)\|_{L_2^{0,Q}}^2
+  &\le
+  2L_h^2 m_{\hat\eta}^2\,\mathbb E\|\Delta(s)\|_H^2
+  +
+  2L_{\hat\eta}^2(B_h+C_hD_s)^2\,\delta^2.
+\end{align*}
+Since $\|\Delta(s)\|_H^2\le \|\Delta\|_{*,s}^2$, it follows that
+\begin{align*}
+  \mathbb E\|\Delta\|_{*,t}^2
+  &\le
+  C_1\,\mathbb E\|\Delta(0)\|_H^2
+  +
+  C_2\int_0^t \mathbb E\|\Delta\|_{*,s}^2\,ds \\
+  &\quad
+  +
+  C_1\delta^2
+  \int_0^t
+  \Bigl(
+    2L_\eta^2(B_g+C_gD_s)^2
+    +
+    2L_{\hat\eta}^2(B_h+C_hD_s)^2
+  \Bigr)\,ds,
+\end{align*}
+where $C_2:=2C_1\bigl(L_g^2m_\eta^2+L_h^2m_{\hat\eta}^2\bigr)$. Now set $ C_*:=4\Bigl(
+    L_\eta^2(B_g^2+C_g^2)
+    +
+    L_{\hat\eta}^2(B_h^2+C_h^2)
+  \Bigr)$. Then,\footnote{ Because
+\[
+  2L_\eta^2(B_g+C_gD_s)^2
+  \le
+  4L_\eta^2(B_g^2+C_g^2D_s^2),
+  \qquad
+  2L_{\hat\eta}^2(B_h+C_hD_s)^2
+  \le
+  4L_{\hat\eta}^2(B_h^2+C_h^2D_s^2),
+\]
+and
+\[
+  B_g^2+C_g^2D_s^2\le (B_g^2+C_g^2)(1+D_s^2),
+  \qquad
+  B_h^2+C_h^2D_s^2\le (B_h^2+C_h^2)(1+D_s^2).
+\]}
+\[
+  2L_\eta^2(B_g+C_gD_s)^2
+  +
+  2L_{\hat\eta}^2(B_h+C_hD_s)^2
+  \le
+  C_*(1+D_s^2).
+\]
+Therefore,
+\[
+  \mathbb E\|\Delta\|_{*,t}^2
+  \le
+  C_1\,\mathbb E\|\Delta(0)\|_H^2
+  +
+  C_2\int_0^t \mathbb E\|\Delta\|_{*,s}^2\,ds
+  +
+  C_1C_*\delta^2
+  \left(
+    t+\int_0^t D_s^2\,ds
+  \right).
+\]
+Since $t\le T$,
+\[
+  t+\int_0^t D_s^2\,ds
+  \le
+  (T\vee 1)
+  \left(
+    1+\int_0^t D_s^2\,ds
+  \right).
+\]
+Hence,
+\begin{equation}
+\label{eq:Delta-final-est}
+  \mathbb E\|\Delta\|_{*,t}^2
+  \le
+  C_1\,\mathbb E\|\Delta(0)\|_H^2
+  +
+  C_2\int_0^t \mathbb E\|\Delta\|_{*,s}^2\,ds
+  +
+  C_3\,\delta^2
+  \left(
+    1+\int_0^t D_s^2\,ds
+  \right)
+\end{equation}
+ with $C_3:=C_1C_*(T\vee 1)$.
+
+
+
+
+\medskip\noindent
+\textbf{Step 5: Passage to Wasserstein distance (pairwise estimate).}
+Fix the $\varepsilon$-optimal initial coupling chosen in Step~1. Applying
+Gr\"onwall's lemma to \eqref{eq:Delta-final-est} gives, for every $t\in[0,T]$,
+\[
+  \mathbb E\|\Delta\|_{*,t}^2
+  \le
+  \Bigl(
+    C_1\,\mathbb E\|\Delta(0)\|_H^2
+    +
+    C_3\delta^2
+    \bigl(1+\!\int_0^t D_s^2\,ds\bigr)
+  \Bigr)e^{C_2 t},
+\]
+where, as noted in the statement of \eqref{eq:Delta-final-est}, the integrand $D_s^2$ here refers to the Lipschitz
+modulus of the \emph{input} law-family $\mu$ appearing in the interaction terms
+$b_\mu^\alpha$ and $\Sigma_\mu^\alpha$; see the proof of \eqref{eq:B-label-est} and
+\eqref{eq:Xi-label-est}. Since $\mathcal L(u_i)=\mu_{\alpha_i}$, letting $\varepsilon\downarrow0$ and using \hyperref[Hstar8]{\textbf{(H$^*$8)}} to bound
+$W_2(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})^2\le L_0^2\delta^2$, we obtain
+\begin{equation}
+  W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})^2
+  \le
+  \delta^2
+  \Bigl[
+    A_0 + A_1\!\int_0^t D_s^2\,ds
+  \Bigr],
+  \qquad t\in[0,T],
+  \label{eq:pairwise-Dt-bound}
+\end{equation}
+where $ A_0:=e^{C_2T}(C_1L_0^2+C_3)$ and $A_1:=e^{C_2T}C_3$.
+ 
+\medskip\noindent
+\textbf{Step 6: Bootstrapping via Picard iterates.}
+The inequality \eqref{eq:pairwise-Dt-bound} has the label modulus $D_s$
+of the input law-family $\mu$ on its right-hand side. Taking the supremum in
+$(\alpha_1,\alpha_2)$ for $\alpha_1 \neq  \alpha_2$ gives
+\begin{equation}
+  D_t^2
+  \le
+  A_0 + A_1\!\int_0^t D_s^2\,ds,
+  \qquad t\in[0,T].
+  \label{eq:Volterra-raw}
+\end{equation}
+Note that this inequality is vacuous if $D_s\equiv\infty$.
+To rule this out, we argue on the Picard iterates.
+ 
+Fix $\nu_0\in\widetilde{\calN}_\infty$ with $\nu_{0,\alpha}$ independent of $\alpha$ (e.g.\ $\nu_{0,\alpha}\equiv\delta_{\mathbf 0}$ for every $\alpha$). Let $F$ be as in Lemma \ref{lem:admiss} and
+\[
+  \mu^{(n)}:=F^n(\nu_0)\in\widetilde{\calN}_\infty,\qquad n\ge0.
+\]
+Set
+\[
+  D^{(n)}_t
+  :=
+  \sup_{\alpha_1\neq\alpha_2}
+  \frac{W_{2,t}(\mu^{(n)}_{\alpha_1},\mu^{(n)}_{\alpha_2})}{|\alpha_1-\alpha_2|}
+  \in[0,\infty],
+  \qquad t\in[0,T].
+\]
+Since $\nu_0$ does not depend on $\alpha$, we have $D^{(0)}_t\equiv 0$.
+ 
+Repeating the calculation in Steps~1--5 with the fixed-point map $F$
+evaluated at $\mu^{(n)}$ instead of at $\mu$, and with the coupled solutions
+$(u_1,u_2)$ satisfying $\mathcal L(u_i)=F(\mu^{(n)})_{\alpha_i}=\mu^{(n+1)}_{\alpha_i}$,
+we obtain in place of \eqref{eq:pairwise-Dt-bound}\footnote{Note that \eqref{eq:pairwise-Dt-bound} is already acting on the fixed-point of $F$, whereas \eqref{eq:newpairwise-Dt-bound} is on the level of the iterates.}
+\begin{equation}\label{eq:newpairwise-Dt-bound}  W_{2,t}\bigl(\mu^{(n+1)}_{\alpha_1},\mu^{(n+1)}_{\alpha_2}\bigr)^2
+  \le
+  \delta^2
+  \Bigl[
+    A_0 + A_1\!\int_0^t (D^{(n)}_s)^2\,ds
+  \Bigr].
+\end{equation}
+Note that the constants $A_0$ and $A_1$ are unchanged since they depend only
+on the structural quantities from hypotheses \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar4]{\textbf{(H$^*$4)}},  \hyperref[Hstar6]{\textbf{(H$^*$6)}} and \hyperref[Hstar8]{\textbf{(H$^*$8)}}, not on $n$.
+Dividing by $\delta^2$ and taking the supremum over $\alpha_1\neq\alpha_2$:
+\begin{equation}
+  (D^{(n+1)}_t)^2
+  \le
+  A_0 + A_1\!\int_0^t (D^{(n)}_s)^2\,ds,
+  \qquad n\ge0,\ t\in[0,T].
+  \label{eq:picard-recursion}
+\end{equation}
+ 
+We now prove by induction on $n$ that
+\begin{equation}
+  (D^{(n)}_t)^2 \le A_0\sum_{k=0}^{n-1}\frac{(A_1 t)^k}{k!},
+  \qquad n\ge1,\ t\in[0,T].
+  \label{eq:picard-induction}
+\end{equation}
+For $n=1$, from \eqref{eq:picard-recursion} and $D^{(0)}\equiv0$ we get
+$(D^{(1)}_t)^2\le A_0$, which is \eqref{eq:picard-induction} with $n=1$.
+Assuming \eqref{eq:picard-induction} for $n$, we compute
+\[
+  (D^{(n+1)}_t)^2
+  \le
+  A_0 + A_1\!\int_0^t A_0\sum_{k=0}^{n-1}\frac{(A_1 s)^k}{k!}\,ds
+  =
+  A_0\Bigl(1+\sum_{k=0}^{n-1}\frac{(A_1 t)^{k+1}}{(k+1)!}\Bigr)
+  =
+  A_0\sum_{k=0}^{n}\frac{(A_1 t)^k}{k!},
+\]
+which is \eqref{eq:picard-induction} with $n+1$. In particular,
+\begin{equation}
+  D^{(n)}_t
+  \le
+  \sqrt{A_0}\,e^{A_1 T/2}
+  =:
+  C_L,
+  \qquad n\ge0,\ t\in[0,T].
+  \label{eq:uniform-CL}
+\end{equation}
+ 
+Finally, as seen in the proof of  Proposition~\ref{prop:exist-uniq}, $\mu^{(n)}\to\mu$ in
+$\bigl(\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty}\bigr)$
+as $n\to\infty$. In particular, for every $\alpha\in I$ and every $t\in[0,T]$,
+$W_{2,t}(\mu^{(n)}_\alpha,\mu_\alpha)\le W_{2,T}(\mu^{(n)}_\alpha,\mu_\alpha)\to0$. By the inverse triangle inequality for $W_{2,t}$,
+\[
+  \bigl|
+    W_{2,t}(\mu^{(n)}_{\alpha_1},\mu^{(n)}_{\alpha_2})
+    -
+    W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \bigr|
+  \le
+  W_{2,t}(\mu^{(n)}_{\alpha_1},\mu_{\alpha_1})
+  +
+  W_{2,t}(\mu^{(n)}_{\alpha_2},\mu_{\alpha_2})
+  \xrightarrow[n\to\infty]{}0,
+\]
+so that $W_{2,t}(\mu^{(n)}_{\alpha_1},\mu^{(n)}_{\alpha_2})\to W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})$ as $n \to \infty$.
+Combining this with \eqref{eq:uniform-CL}, which gives
+$W_{2,t}(\mu^{(n)}_{\alpha_1},\mu^{(n)}_{\alpha_2})\le C_L|\alpha_1-\alpha_2|$
+for every $n$, and passing to the limit $n\to\infty$, we obtain
+\[
+  W_{2,T}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L\,|\alpha_1-\alpha_2|,
+  \qquad \alpha_1,\alpha_2\in I,
+\]
+as desired.
+
+
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%% ================================================================
+\section{Coupling Estimate}
+\label{subsec:coupling}
+%% ================================================================
+
+The proof idea of Proposition~\ref{prop:coupling} is already in its title: one \textit{couples} the particle system and the independent family using the same noise for \(u_i^N\) and \(\bar u_{i/N}\), solving \eqref{eq:mild-particle} and \eqref{eq:indep-star} respectively, and studies the error
+\[
+  e_i(t):=u_i^N(t)-\bar u_{i/N}(t).
+\]
+After subtracting the mild formulations, one decomposes the drift and diffusion errors into a Lipschitz term, a sampling term, and a DGM approximation term. The Lipschitz term is controlled by the current averaged coupling error, the sampling term is of order \(1/N\) by conditional independence and boundedness, and the DGM term is controlled by \(d_\infty(\eta_{A^N},\eta)\) and \(d_\infty(\eta_{\hat A^N},\hat\eta)\), using the label-Lipschitz property shown in Thm. \ref{prop:label-regularity}. Inserting these bounds into the mild estimate and applying Gr\"onwall yields convergence of the averaged pathwise error to zero.
+
+
+
+\begin{prop}[Coupling Estimate]
+\label{prop:coupling}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar8]{\textbf{(H$^*$8)}}. Let
+$\mu=(\mu_\alpha)_{\alpha\in I}$ be the unique law-valued solution of the
+independent process. Couple the particle system and the independent family by using, for each
+$i=1,\dots,N$, the same noise $W^Q_{i/N}$ for $u_i^N$ and $\bar u_{i/N}$ solving \eqref{eq:mild-particle} and \eqref{eq:indep-star} respectively.
+If
+\[
+  d_\infty(\eta_{A^N},\eta)\to0,
+  \qquad
+  d_\infty(\eta_{\hat A^N},\hat\eta)\to0,
+\]
+then,
+\[
+  \frac1N\sum_{i=1}^N
+  \eval\norm{u_i^N-\bar u_{i/N}}_{*,T}^2
+  \xrightarrow[N\to\infty]{}0.
+\]
+\end{prop}
+
+\begin{pf}
+Set
+\[
+  {\color{orange}e_i(t)}:=u_i^N(t)-\bar u_{i/N}(t).
+\]
+Subtracting the two mild formulations gives
+\begin{equation*}\label{eq:coupling-diff-star}
+  {\color{orange}e_i(t)}
+  =
+  S(t)\bigl(u_{i,0}^N-\bar u_{i/N,0}\bigr)
+  +
+  \int_0^t S(t-s){\color{blue}G_i(s)}\,ds
+  +
+  \int_0^t S(t-s){\color{teal}H_i(s)}\,dW^Q_{i/N}(s),
+\end{equation*}
+where
+\begin{align*}
+  {\color{blue}G_i(s)}
+  &:=
+  \frac1N\sum_{j=1}^N A_{ij}^N {\color{magenta}g\bigl(u_i^N(s),u_j^N(s)\bigr)}
+  -
+  \int_I\! {\color{purple} \int_H g\bigl(\bar u_{i/N}(s),y\bigr)\,
+  \mu_{\beta,s}(dy) }\,\eta^{i/N}(d\beta),\\
+  {\color{teal}H_i(s)}
+  &:=
+  \frac1N\sum_{j=1}^N \hat A_{ij}^N {\color{cyan}h\bigl(u_i^N(s),u_j^N(s)\bigr)}
+  -
+  \int_I\! \int_H h\bigl(\bar u_{i/N}(s),y\bigr)\,
+  \mu_{\beta,s}(dy)\,\hat\eta^{i/N}(d\beta).
+\end{align*}
+
+
+\begin{slemma}\label{lemma:superbounds}
+There exist constants $C_0,C_1,C_2<\infty$
+independent of $N$ such that
+\begin{align}
+  \frac1N\sum_{i=1}^N \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{orange}e_i(r)}}_{H}^2\Bigr]
+  &\le
+  C_0 {\color{brown}E_0^N}
+  +
+  C_1\int_0^t \frac1N\sum_{i=1}^N \eval\norm{{\color{blue}G_i(s)}}_{H}^2\,ds
+  \nonumber\\
+  &\quad
+  +
+  C_2\int_0^t \frac1N\sum_{i=1}^N \eval\norm{{\color{teal}H_i(s)}}_{L_2^{0,Q}}^2\,ds,
+  \label{eq:coupling-top-star}
+\end{align}
+where
+\[
+  {\color{brown}E_0^N}
+  :=
+  \frac1N\sum_{i=1}^N \eval\norm{u_{i,0}^N-\bar u_{i/N,0}}_{H}^2.
+\]
+\end{slemma}
+
+\begin{pf}
+For each $i\in\{1,\dots,N\}$, set
+\[
+  {\color{red}\delta_i}:=u_{i,0}^N-\bar u_{i/N,0},
+\]
+and define
+\[
+  {\color{violet}D_i(r)}:=\int_0^r S(r-s){\color{blue}G_i(s)}\,ds,
+  \qquad
+  {\color{green}M_i(r)}:=\int_0^r S(r-s){\color{teal}H_i(s)}\,dW^Q_{i/N}(s),
+  \qquad r\in[0,t].
+\]
+Then, the mild difference formula reads
+\[
+  {\color{orange}e_i(r)}=S(r){\color{red}\delta_i}+{\color{violet}D_i(r)}+{\color{green}M_i(r)},
+  \qquad 0\le r\le t.
+\]
+
+We first note that all terms are well-defined. Indeed, by the boundedness of $g$ and $h$
+from \hyperref[Hstar2]{\textbf{(H$^*$2)}}--\hyperref[Hstar3]{\textbf{(H$^*$3)}}, the boundedness of the DGM fibers from
+\hyperref[Hstar4]{\textbf{(H$^*$4)}}, and the rowwise $L^2$-bounds on the adjacency matrices from
+\hyperref[Hstar5]{\textbf{(H$^*$5)}}, one has for every $s\in[0,T]$,
+\begin{align*}
+  \norm{{\color{blue}G_i(s)}}_H
+  &\le
+  \frac1N\sum_{j=1}^N |A_{ij}^N|\,\norm{g(u_i^N(s),u_j^N(s))}_H
+  +
+  \int_I\!\int_H \norm{g(\bar u_{i/N}(s),y)}_H\,\mu_{\beta,s}(dy)\,\eta^{i/N}(d\beta) \\
+  &\le
+  B_g \frac1N\sum_{j=1}^N |A_{ij}^N| + B_g m_\eta \\
+  &\le
+  B_g \Bigl(\frac1N\sum_{j=1}^N (A_{ij}^N)^2\Bigr)^{1/2} + B_g m_\eta
+  \le
+  B_g\alpha_A^{1/2}+B_gm_\eta,
+\end{align*}
+and similarly
+\begin{align*}
+  \norm{{\color{teal}H_i(s)}}_{L_2^{0,Q}}
+  &\le
+  \frac1N\sum_{j=1}^N |\hat A_{ij}^N|\,\norm{h(u_i^N(s),u_j^N(s))}_{L_2^{0,Q}}
+  +
+  \int_I\!\int_H \norm{h(\bar u_{i/N}(s),y)}_{L_2^{0,Q}}\,
+    \mu_{\beta,s}(dy)\,\hat\eta^{i/N}(d\beta) \\
+  &\le
+  B_h \frac1N\sum_{j=1}^N |\hat A_{ij}^N| + B_h m_{\hat\eta} \\
+  &\le
+  B_h \Bigl(\frac1N\sum_{j=1}^N (\hat A_{ij}^N)^2\Bigr)^{1/2} + B_h m_{\hat\eta}
+  \le
+  B_h\hat\alpha_A^{1/2}+B_hm_{\hat\eta}.
+\end{align*}
+Hence, ${\color{blue}G_i}\in L^2(\Omega\times[0,T];H)$ and
+${\color{teal}H_i}\in\mathcal N^2_{W^Q}(0,T;L_2^{0,Q})$.
+
+Next, let
+\[
+  K_T:=\sup_{0\le r\le T}\norm{S(r)}_{\mathcal S_{\infty}(H)}.
+\]
+By the semigroup bound \eqref{eq:semigroup-bound},
+\[
+  K_T\le M e^{\omega T}<\infty.
+\]
+
+We now estimate the three terms in the decomposition of ${\color{orange}e_i}$.
+
+\medskip
+\noindent
+\textbf{Step 1: Initial Condition Term.}
+For every $r\in[0,t]$,
+\[
+  \norm{S(r){\color{red}\delta_i}}_H \le K_T \norm{{\color{red}\delta_i}}_H,
+\]
+hence,
+\[
+  \sup_{0\le r\le t}\norm{S(r){\color{red}\delta_i}}_H^2
+  \le
+  K_T^2\norm{{\color{red}\delta_i}}_H^2.
+\]
+Taking expectations gives
+\begin{equation}\label{eq:init-est-coupling}
+  \eval\Bigl[\sup_{0\le r\le t}\norm{S(r){\color{red}\delta_i}}_H^2\Bigr]
+  \le
+  K_T^2 \eval\norm{{\color{red}\delta_i}}_H^2.
+\end{equation}
+
+\medskip
+\noindent
+\textbf{Step 2: Deterministic Convolution Term.}
+For every $r\in[0,t]$,
+\[
+  \norm{{\color{violet}D_i(r)}}_H
+  =
+  \Bigl\|
+    \int_0^r S(r-s){\color{blue}G_i(s)}\,ds
+  \Bigr\|_H
+  \le
+  \int_0^r \norm{S(r-s)}_{\mathcal S_{\infty}(H)}\,\norm{{\color{blue}G_i(s)}}_H\,ds
+  \le
+  K_T\int_0^r \norm{{\color{blue}G_i(s)}}_H\,ds.
+\]
+Therefore,
+\[
+  \sup_{0\le r\le t}\norm{{\color{violet}D_i(r)}}_H
+  \le
+  K_T\int_0^t \norm{{\color{blue}G_i(s)}}_H\,ds.
+\]
+Squaring and applying Cauchy--Schwarz in time,
+\[
+  \sup_{0\le r\le t}\norm{{\color{violet}D_i(r)}}_H^2
+  \le
+  K_T^2\Bigl(\int_0^t \norm{{\color{blue}G_i(s)}}_H\,ds\Bigr)^2
+  \le
+  K_T^2\,t\int_0^t \norm{{\color{blue}G_i(s)}}_H^2\,ds.
+\]
+Taking expectations and using Fubini's theorem,
+\begin{equation}\label{eq:driftconv-est-coupling}
+  \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{violet}D_i(r)}}_H^2\Bigr]
+  \le
+  K_T^2\,t\int_0^t \eval\norm{{\color{blue}G_i(s)}}_H^2\,ds.
+\end{equation}
+
+\medskip
+\noindent
+\textbf{Step 3: Stochastic Convolution Term.}
+By the BDG-inequality \eqref{eq:BDG},
+there exists a constant $C_T<\infty$, depending only on the semigroup bound
+(and therefore only on $M,\omega,T$), such that for every
+$\Phi\in\mathcal N^2_{W^Q}(0,T;L_2^{0,Q})$,
+\begin{equation}\label{eq:stoch-conv-max}
+  \eval\sup_{0\le r\le t}
+  \Bigl\|
+    \int_0^r S(r-s)\Phi(s)\,dW^Q(s)
+  \Bigr\|_H^2
+  \le
+  C_T\,
+  \eval\int_0^t \norm{\Phi(s)}_{L_2^{0,Q}}^2\,ds.
+\end{equation}
+Applying \eqref{eq:stoch-conv-max} with $\Phi={\color{teal}H_i}$ and $W^Q=W^Q_{i/N}$ yields
+\begin{equation}\label{eq:stochconv-est-coupling}
+  \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{green}M_i(r)}}_H^2\Bigr]
+  \le
+  C_T\int_0^t \eval\norm{{\color{teal}H_i(s)}}_{L_2^{0,Q}}^2\,ds.
+\end{equation}
+
+\medskip
+\noindent
+\textbf{Step 4: Combine.} 
+For all $r\in[0,t]$,
+\[
+  {\color{orange}e_i(r)}=S(r){\color{red}\delta_i}+{\color{violet}D_i(r)}+{\color{green}M_i(r)},
+\]
+so, by $(a+b+c)^2\le 3a^2+3b^2+3c^2$,
+\[
+  \sup_{0\le r\le t}\norm{{\color{orange}e_i(r)}}_H^2
+  \le
+  3\sup_{0\le r\le t}\norm{S(r){\color{red}\delta_i}}_H^2
+  +
+  3\sup_{0\le r\le t}\norm{{\color{violet}D_i(r)}}_H^2
+  +
+  3\sup_{0\le r\le t}\norm{{\color{green}M_i(r)}}_H^2.
+\]
+Taking expectations and using
+\eqref{eq:init-est-coupling}, \eqref{eq:driftconv-est-coupling},
+and \eqref{eq:stochconv-est-coupling}, we obtain
+\[
+  \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{orange}e_i(r)}}_H^2\Bigr]
+  \le
+  3K_T^2\,\eval\norm{{\color{red}\delta_i}}_H^2
+  +
+  3K_T^2\,t\int_0^t \eval\norm{{\color{blue}G_i(s)}}_H^2\,ds
+  +
+  3C_T\int_0^t \eval\norm{{\color{teal}H_i(s)}}_{L_2^{0,Q}}^2\,ds.
+\]
+Now average over $i=1,\dots,N$:
+\begin{align*}
+  \frac1N\sum_{i=1}^N \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{orange}e_i(r)}}_H^2\Bigr]
+  &\le
+  3K_T^2\,
+  \frac1N\sum_{i=1}^N \eval\norm{u_{i,0}^N-\bar u_{i/N,0}}_H^2 \\
+  &\quad
+  +
+  3K_T^2\,t
+  \int_0^t \frac1N\sum_{i=1}^N \eval\norm{{\color{blue}G_i(s)}}_H^2\,ds \\
+  &\quad
+  +
+  3C_T
+  \int_0^t \frac1N\sum_{i=1}^N \eval\norm{{\color{teal}H_i(s)}}_{L_2^{0,Q}}^2\,ds.
+\end{align*}
+Since $t\le T$ and $K_T\le Me^{\omega T}$, this is exactly
+\eqref{eq:coupling-top-star} with, for example,
+\[
+  C_0:=3M^2e^{2\omega T},
+  \qquad
+  C_1:=3TM^2e^{2\omega T},
+  \qquad
+  C_2:=3C_T.
+\]
+These constants are finite and independent of $N$.
+\end{pf}
+
+
+
+
+
+
+
+
+
+
+Back to the actual proof: by \hyperref[Hstar7]{\textbf{(H$^*$7)}}, ${\color{brown}E_0^N}\to0$.
+
+We now decompose
+\[
+  {\color{blue}G_i}={\color{red}E_{g1,i}}+{\color{ForestGreen}E_{g2,i}}+{\color{purple}E_{g3,i}},
+  \qquad
+  {\color{teal}H_i}={\color{magenta}E_{h1,i}}+{\color{cyan}E_{h2,i}}+{\color{brown}E_{h3,i}},
+\]
+with
+\begin{align*}
+  {\color{red}E_{g1,i}}(s)
+  &:=
+  \frac1N\sum_{j=1}^N A_{ij}^N
+  \Bigl[
+    {\color{magenta}g\bigl(u_i^N(s),u_j^N(s)\bigr)}
+    -
+    {\color{blue} g\bigl(\bar u_{i/N}(s),\bar u_{j/N}(s)\bigr)}
+  \Bigr],\\
+  {\color{ForestGreen}E_{g2,i}}(s)
+  &:=
+  \frac1N\sum_{j=1}^N A_{ij}^N
+  \Bigl[
+        {\color{blue} g\bigl(\bar u_{i/N}(s),\bar u_{j/N}(s)\bigr)}
+    -
+    {\color{ForestGreen} K_{i,s}^g(j/N)}
+  \Bigr],\\
+  {\color{purple}E_{g3,i}}(s)
+  &:=
+  \frac1N\sum_{j=1}^N A_{ij}^N {\color{ForestGreen} K_{i,s}^g(j/N)}
+  -
+  \int_I {\color{purple} K_{i,s}^g(\beta) }\,\eta^{i/N}(d\beta),
+\end{align*}
+where
+\[
+  {\color{purple} K_{i,s}^g(\beta)
+  :=
+  \int_H g\bigl(\bar u_{i/N}(s),y\bigr)\,\mu_{\beta,s}(dy) }\in H.
+\]
+The terms ${\color{magenta}E_{h1,i}},{\color{cyan}E_{h2,i}},{\color{brown}E_{h3,i}}$ are defined analogously with $h$ and
+\[
+  {\color{brown}K_{i,s}^h(\beta)}
+  :=
+  \int_H h\bigl(\bar u_{i/N}(s),y\bigr)\,\mu_{\beta,s}(dy)\in L_2^{0,Q}.
+\]
+
+\medskip\noindent
+\textbf{Step 1: Lipschitz terms.}
+Using the Lipschitz property \hyperref[Hstar2]{\textbf{(H$^*$2)}} of $g$  and Cauchy--Schwarz,
+\begin{align*}
+  \norm{{\color{red}E_{g1,i}(s)}}_{H}^2
+  &\le
+  \Bigl(\frac1N\sum_{j=1}^N (A_{ij}^N)^2\Bigr)
+  \Bigl(
+    \frac1N\sum_{j=1}^N
+    L_g^2\bigl(\norm{{\color{orange}e_i(s)}}_{H}+\norm{{\color{orange}e_j(s)}}_{H}\bigr)^2
+  \Bigr)\\
+  &\le
+  2L_g^2 \alpha_A
+  \left(
+    \norm{{\color{orange}e_i(s)}}_{H}^2
+    +
+    \frac1N\sum_{j=1}^N \norm{{\color{orange}e_j(s)}}_{H}^2
+  \right).
+\end{align*}
+Averaging in $i$ gives
+\[
+  \frac1N\sum_{i=1}^N \eval\norm{{\color{red}E_{g1,i}(s)}}_{H}^2
+  \le
+  4L_g^2\alpha_A\cdot
+  \frac1N\sum_{i=1}^N \eval\norm{{\color{orange}e_i(s)}}_{H}^2.
+\]
+Similarly, now using \hyperref[Hstar3]{\textbf{(H$^*$3)}}
+\[
+  \frac1N\sum_{i=1}^N \eval\norm{{\color{magenta}E_{h1,i}(s)}}_{L_2^{0,Q}}^2
+  \le
+  4L_h^2\hat\alpha_A\cdot
+  \frac1N\sum_{i=1}^N \eval\norm{{\color{orange}e_i(s)}}_{H}^2.
+\]
+
+\medskip\noindent
+\textbf{Step 2: Sampling terms.}
+For fixed \(i\), write
+\[
+{\color{ForestGreen}E_{g2,i}(s)}
+=
+\frac1N \sum_{j=1}^N Z_{ij}(s),
+\qquad
+Z_{ij}(s):=
+A_{ij}^N\Bigl(
+g(\bar u_{i/N}(s),\bar u_{j/N}(s)) - {\color{ForestGreen}K_{i,s}^g(j/N)}
+\Bigr).
+\]
+
+
+
+
+If \(j\neq i\), then, \(\bar u_{j/N}(s)\) is independent of \(\bar u_{i/N}(s)\) and has law \(\mu_{j/N,s}\), so,
+\[
+\mathbb E\!\left[g(\bar u_{i/N}(s),\bar u_{j/N}(s)) \mid \bar u_{i/N}(s)\right]
+=
+{\color{ForestGreen}K_{i,s}^g(j/N)}.
+\]
+Hence, by linearity of conditional expectations, for \(j\neq i\),
+\[
+\mathbb E\!\left[ Z_{ij}(s)\mid \bar u_{i/N}(s)\right]=0,
+\]
+and the family \(\{Z_{ij}(s)\}_{j\neq i}\) is conditionally independent given \(\bar u_{i/N}(s)\). So,
+\[
+\mathbb{E}\!\left[g\!\left(\bar u_{i/N}(s),\bar u_{j/N}(s)\right)\middle| \bar u_{i/N}(s)\right]
+=\int_H g\!\left(\bar u_{i/N}(s),y\right)\,\mu_{j/N,s}(dy)
+={\color{ForestGreen}K_{i,s}^g(j/N)},
+\]
+\[
+\mathbb{E}\!\left[Z_{ij}(s)\middle| \bar u_{i/N}(s)\right]
+=A_{ij}^N\!\left(\mathbb{E}\!\left[g\!\left(\bar u_{i/N}(s),\bar u_{j/N}(s)\right)\middle| \bar u_{i/N}(s)\right]-{\color{ForestGreen}K_{i,s}^g(j/N)}\right)=0.
+\]
+
+Therefore, after conditioning on \(\bar u_{i/N}(s)\), all mixed terms vanish when expanding the square.
+
+
+For the diagonal index $j=i$, the term
+\[
+  Z_{ii}(s)
+  =
+  A_{ii}^N\Bigl(
+    g(\bar u_{i/N}(s),\bar u_{i/N}(s))
+    -
+    {\color{ForestGreen}K_{i,s}^g(i/N)}
+  \Bigr)
+\]
+is not centered; however, by \hyperref[Hstar2]{\textbf{(H$^*$2)}} it satisfies
+$\|Z_{ii}(s)\|_H\le 2B_g|A_{ii}^N|$ pointwise, so, by \hyperref[Hstar5]{\textbf{(H$^*$5)}},
+\[
+  \frac1{N^2}\,\mathbb E\|Z_{ii}(s)\|_H^2
+  \le
+  \frac{4B_g^2 (A_{ii}^N)^2}{N^2}
+  \le
+  \frac{4B_g^2}{N}\cdot\frac1N\sum_{j=1}^N (A_{ij}^N)^2
+  \le
+  \frac{4B_g^2\alpha_A}{N}.
+\]
+Hence, the diagonal term contributes an $O(1/N)$ deterministic remainder to
+$\mathbb E\|{\color{ForestGreen}E_{g2,i}(s)}\|_H^2$. Thus,
+\[
+\mathbb E \|{\color{ForestGreen}E_{g2,i}(s)}\|_H^2 \le \frac{C'_g\alpha_A}{N}.
+\]
+More detailed calculations are included in the appendix (see Lemma \ref{lemma:appsecondstep}). Averaging over \(i\) yields
+\[
+\frac1N\sum_{i=1}^N \mathbb E \|{\color{ForestGreen}E_{g2,i}(s)}\|_H^2 \le \frac{C'_g\alpha_A}{N}
+\]
+Similarly, but now instead with \hyperref[Hstar3]{\textbf{(H$^*$3)}}, we get
+\[
+\frac1N\sum_{i=1}^N \mathbb E \|{\color{cyan}E_{h2,i}(s)}\|_{L^{0, Q}_2}^2 \le \frac{C_h'\hat{\alpha}_A}{N}
+\]
+for some  $C_h'< \infty$.
+
+\medskip\noindent
+\textbf{Step 3: DGM Approximation terms.}
+By boundedness \hyperref[Hstar2]{\textbf{(H$^*$2)}} of $g$,
+\begin{equation}\label{eq:DGMapp1}
+    \sup_{\beta\in I}\norm{{\color{purple}K_{i,s}^g(\beta)}}_{H}\le B_g.
+\end{equation}
+Moreover, for $\beta_1,\beta_2\in I$ we get using the definition of norms through dual action, the bounds discussed in Rmk. \ref{rmk:dBL-W2}, and the Lipschitz-label bound obtained in Thm. \ref{prop:label-regularity}
+\begin{align}\label{align:help}
+  \norm{{\color{purple}K_{i,s}^g(\beta_1)}-{\color{purple}K_{i,s}^g(\beta_2)}}_{H}
+  &=
+  \sup_{\norm{\xi}_{H}\le1}
+  \left|
+    \int_H \sp{g(\bar u_{i/N}(s),y)}{\xi}_H\,
+    (\mu_{\beta_1,s}-\mu_{\beta_2,s})(dy)
+  \right|\nonumber\\
+  &\le
+  C_g\,d_{\text{BL}}(\mu_{\beta_1,s},\mu_{\beta_2,s})\nonumber\\
+  &\le
+  C_g\,W_2(\mu_{\beta_1,s},\mu_{\beta_2,s})\nonumber\\
+  &\le
+  C_g\,W_{2,T}(\mu_{\beta_1},\mu_{\beta_2})\nonumber\\
+  &\le
+  C_g C_L\,|\beta_1-\beta_2|.
+\end{align}
+Thus, for every $\xi\in H$ with $\norm{\xi}_{H}\le1$, the scalar map
+\[
+  \beta\longmapsto \sp{{\color{purple}K_{i,s}^g(\beta)}}{\xi}_H
+\]
+belongs to $\text{BL}(I)$ with
+\[
+  \norm{\sp{{\color{purple}K_{i,s}^g(\cdot)}}{\xi}_H}_{\infty} \stackrel{\eqref{eq:DGMapp1}}{\leq } B_g,
+  \qquad
+  \text{Lip}\!\left(\sp{{\color{purple}K_{i,s}^g(\cdot)}}{\xi}_H\right)\stackrel{\eqref{align:help}}{\leq} C_g C_L.
+\]
+
+
+For fixed \(i\), since \(i/N\in I_i^N\), Definition~\ref{def:DGMmetric} gives
+\[
+  \eta_{A^N}^{\,i/N}
+  =
+  \frac1N\sum_{j=1}^N A_{ij}^N\,\delta_{j/N}.
+\]
+Hence, the discrete term can be rewritten as
+\[
+  \frac1N\sum_{j=1}^N A_{ij}^N {\color{ForestGreen}K_{i,s}^g(j/N)}
+  =
+  \int_I {\color{purple}K_{i,s}^g(\beta)}\,\eta_{A^N}^{\,i/N}(d\beta).
+\]
+Therefore,
+\[
+  {\color{purple}E_{g3,i}(s)}
+  =
+  \int_I {\color{purple}K_{i,s}^g(\beta)}\,
+  \bigl(\eta_{A^N}^{\,i/N}-\eta^{i/N}\bigr)(d\beta).
+\]
+
+
+
+
+
+In particular, the function
+$\phi_\xi(\beta):=\sp{{\color{purple}K_{i,s}^g(\beta)}}{\xi}_H/(B_g+C_gC_L)$
+belongs to $\mathrm{BL}_1(I)$, since
+\[
+  \|\phi_\xi\|_\infty+\mathrm{Lip}(\phi_\xi)
+  \le
+  \frac{B_g+C_gC_L}{B_g+C_gC_L}=1,
+\]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+and by  Definition~\ref{def:DGMmetric}, it follows that
+\begin{equation*}
+  \left|
+    \sp{{\color{purple}E_{g3,i}(s)}}{\xi}_H
+  \right| \leq   \bigl(B_g+C_gC_L\bigr)\,{\color{red}d_\infty(\eta_{A^N},\eta)}.
+\end{equation*}
+Taking the supremum over all \(\xi\in H\) with \(\|\xi\|_H\le1\), we obtain
+\[
+  \|{\color{purple}E_{g3,i}(s)}\|_H
+  \le
+  \bigl(B_g+C_gC_L\bigr)\,{\color{red}d_\infty(\eta_{A^N},\eta)}.
+\]
+
+
+Similarly,
+\[
+  \norm{{\color{brown}E_{h3,i}(s)}}_{L_2^{0,Q}}
+  \le
+  (B_h+C_hC_L)\,{\color{red}d_\infty(\eta_{\hat A^N},\hat\eta)}.
+\]
+
+\medskip\noindent
+Finally, combining the three estimates for ${\color{blue}G_i}$ and ${\color{teal}H_i}$ in
+\eqref{eq:coupling-top-star}, and using $  \norm{{\color{orange}e_i(s)}}_{H}^2 \le \sup_{0\le q\le s}\norm{{\color{orange}e_i(q)}}_{H}^2$, we obtain constants $\widetilde C_1,\widetilde C_2<\infty$ independent of $N$
+such that
+\begin{align*}
+  \frac1N\sum_{i=1}^N
+  \eval\Bigl[\sup_{0\le r\le t}\norm{{\color{orange}e_i(r)}}_{H}^2\Bigr]
+  &\le
+  \widetilde C_1\int_0^t
+  \frac1N\sum_{i=1}^N
+  \eval\Bigl[\sup_{0\le q\le s}\norm{{\color{orange}e_i(q)}}_{H}^2\Bigr]\,ds\\
+  &\quad
+  +
+  \widetilde C_2
+  \Biggl(
+    {\color{brown}E_0^N}
+    +\frac1N
+    +{\color{red}d_\infty(\eta_{A^N},\eta)^2}
+    +{\color{red}d_\infty(\eta_{\hat A^N},\hat\eta)^2}
+  \Biggr).
+\end{align*}
+
+
+More precisely, the constants $\widetilde C_1,\widetilde C_2$ are obtained by inserting the bounds for $G_i$ and $H_i$ into the estimate of Lemma~\ref{lemma:superbounds} and then collecting terms. More precisely, $\widetilde C_1$ is the coefficient of the error term
+\[
+\int_0^t \frac1N\sum_{i=1}^N \E\Bigl[\sup_{0\le q\le s}\norm{e_i(q)}_H^2\Bigr]\,ds,
+\]
+whereas $\widetilde C_2$ absorbs all remaining contributions, namely $E_0^N$, the sampling terms of order $1/N$, and the DGM approximation errors. A possible choice for these constants is
+\begin{align*}
+    \widetilde C_1
+&:=
+12\,C_1L_g^2\alpha_A
++
+12\,C_2L_h^2\hat\alpha_A\\
+\widetilde C_2
+&:=
+C_0
++
+3\,C_1C'_g\alpha_A
++
+3\,C_2C'_h\hat\alpha_A
++
+3\,C_1(B_g+C_gC_L)^2
++
+3\,C_2(B_h+C_hC_L)^2
+\end{align*}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Taking now the supremum up to $t = T$ and using Gr\"onwall's lemma gives us the estimate
+\[
+  \frac1N\sum_{i=1}^N \eval\norm{{\color{orange}u_i^N-\bar u_{i/N}}}_{*,T}^2
+  \le
+  \widetilde C_2 e^{\widetilde C_1T}
+  \Biggl(
+    {\color{brown}E_0^N}
+    +\frac1N
+    +{\color{red}d_\infty(\eta_{A^N},\eta)^2}
+    +{\color{red}d_\infty(\eta_{\hat A^N},\hat\eta)^2}
+  \Biggr).
+\]
+Every term on the right-hand side tends to zero, proving the claim.
+\end{pf}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+%% ================================================================
+\section{Proof of the Mean-Field Theorem}
+\label{subsec:proof-main}
+%% ================================================================
+
+\begin{pf}[Proof of Theorem~\ref{thm:mfl}]
+Let $\Phi\colon\mathcal X_T\to\R$ be bounded and Lipschitz. Write
+\[
+  \int_{\mathcal X_T}\Phi\,d\widehat\mu^N
+  =
+  \frac1N\sum_{i=1}^N \Phi\bigl(u_i^N(\cdot)\bigr),
+  \qquad
+  \int_{\mathcal X_T}\Phi\,d\bar\mu
+  =
+  \int_I \int_{\mathcal X_T}\Phi(x)\,\mu_\alpha(dx)\,d\alpha.
+\]
+Add and subtract the terms
+\begin{equation*}
+    \frac1N\sum_{i=1}^N \Phi\bigl(\bar u_{i/N}(\cdot)\bigr) \qquad \text{ and } \qquad \frac1N\sum_{i=1}^N \eval \Phi\bigl(\bar u_{i/N}(\cdot)\bigr)
+\end{equation*}
+in order to apply the triangle inequality
+\begin{align*}
+  \left|
+    \int\Phi\,d\widehat\mu^N-\int\Phi\,d\bar\mu
+  \right|
+  &\le
+  R_1^N+R_2^N+R_3^N,
+\end{align*}
+where the reminder terms $ R_1^N,  R_2^N,  R_3^N$ are given by
+\begin{align*}
+  R_1^N
+  &:=
+  \frac1N\sum_{i=1}^N
+  \left|
+    \Phi\bigl(u_i^N(\cdot)\bigr)-\Phi\bigl(\bar u_{i/N}(\cdot)\bigr)
+  \right|,\\
+  R_2^N
+  &:=
+  \left|
+    \frac1N\sum_{i=1}^N
+    \Bigl(
+      \Phi\bigl(\bar u_{i/N}(\cdot)\bigr)
+      -
+      \eval \Phi\bigl(\bar u_{i/N}(\cdot)\bigr)
+    \Bigr)
+  \right|,\\
+  R_3^N
+  &:=
+  \left|
+    \frac1N\sum_{i=1}^N
+    \eval \Phi\bigl(\bar u_{i/N}(\cdot)\bigr)
+    -
+    \int_I \int_{\mathcal X_T}\Phi(x)\,\mu_\alpha(dx)\,d\alpha
+  \right|.
+\end{align*}
+
+\textbf{First Reminder Term:} For $R_1^N$, by the Lipschitz property of $\Phi$,
+\[
+  R_1^N
+  \le
+  \text{Lip}(\Phi)\,
+  \frac1N\sum_{i=1}^N \norm{u_i^N-\bar u_{i/N}}_{*,T}.
+\]
+Taking expectations and using Cauchy--Schwarz,
+
+
+\[
+\begin{aligned}
+\mathbb{E}R_1^N
+&\le \operatorname{Lip}(\Phi)\,\mathbb{E}\!\left[\frac1N\sum_{i=1}^N \|u_i^N-\bar u_{i/N}\|_{*,T}\right] \\
+&\le \operatorname{Lip}(\Phi)\,\mathbb{E}\!\left[\left(\frac1N\sum_{i=1}^N 1^2\right)^{1/2}
+\left(\frac1N\sum_{i=1}^N \|u_i^N-\bar u_{i/N}\|_{*,T}^2\right)^{1/2}\right] \\
+&= \operatorname{Lip}(\Phi)\,\mathbb{E}\!\left[\left(\frac1N\sum_{i=1}^N \|u_i^N-\bar u_{i/N}\|_{*,T}^2\right)^{1/2}\right] \\
+&\le \operatorname{Lip}(\Phi)\left(\frac1N\sum_{i=1}^N \mathbb{E}\|u_i^N-\bar u_{i/N}\|_{*,T}^2\right)^{1/2}.
+\end{aligned}
+\]
+
+By the coupling estimate (Proposition~\ref{prop:coupling}), $\eval R_1^N\to0$, hence,
+$R_1^N\to0$ in probability.
+
+\textbf{Second Reminder Term:} For $R_2^N$, note that the random variables
+$\Phi(\bar u_{i/N}(\cdot))$, $i=1,\dots,N$, are independent because the
+processes $\bar u_{i/N}$ are independent for distinct labels and $\Phi$ is measurable. Therefore, the covariances vanish and we get
+\[
+  \text{Var}(R_2^N) = \text{Var}\!\left(
+    \frac1N\sum_{i=1}^N
+    \Bigl(
+      \Phi(\bar u_{i/N}(\cdot))
+      -
+      \eval \Phi(\bar u_{i/N}(\cdot))
+    \Bigr)
+  \right)
+  =
+  \frac1{N^2}\sum_{i=1}^N
+  \text{Var}\!\left(\Phi(\bar u_{i/N}(\cdot))\right)
+  \le
+  \frac{4\norm{\Phi}_{\infty}^2}{N}.
+\]
+Thus, $R_2^N\to0$ in $L^2$ and hence, by Chebyshev's inequality, also in probability.
+
+\textbf{Third Reminder Term:} For $R_3^N$, define
+\[
+  f_\Phi(\alpha):=
+  \int_{\mathcal X_T}\Phi(x)\,\mu_\alpha(dx).
+\]
+By boundedness and Lipschitz continuity of $\Phi$, together with Thm. \ref{prop:label-regularity},
+\[
+  |f_\Phi(\alpha_1)-f_\Phi(\alpha_2)|
+  \le
+  \text{Lip}(\Phi)\,W_{2,T}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  \text{Lip}(\Phi)\,C_L\,|\alpha_1-\alpha_2|.
+\]
+Hence, $f_\Phi$ is Lipschitz on $I=[0,1]$, and therefore its Riemann sums
+converge to its integral:
+\[
+  \frac1N\sum_{i=1}^N f_\Phi(i/N)
+  \xrightarrow[N\to\infty]{}
+  \int_I f_\Phi(\alpha)\,d\alpha.
+\]
+Thus, $R_3^N\to0$. %(deterministically).
+
+All in all, we conclude that
+\[
+  \left|
+    \int_{\mathcal X_T}\Phi\,d\widehat\mu^N
+    -
+    \int_{\mathcal X_T}\Phi\,d\bar\mu
+  \right|
+  \xrightarrow{\;\P\;}0.
+\]
+\end{pf}
+
+
+
+
+
+\begin{pf}[Proof of Corollary~\ref{cor:fixed-time}]
+Fix $t\in[0,T]$ and let $\varphi\colon H\to\R$ be bounded and Lipschitz.
+Define
+\[
+  \Phi_t(x):=\varphi\bigl(x(t)\bigr),
+  \qquad x\in\mathcal X_T.
+\]
+Then,
+\[
+  |\Phi_t(x)-\Phi_t(y)|
+  \le
+  \text{Lip}(\varphi)\,\norm{x(t)-y(t)}_{H}
+  \le
+  \text{Lip}(\varphi)\,\norm{x-y}_{*,T},
+\]
+so, $\Phi_t$ is bounded and Lipschitz on $\mathcal X_T$.
+Applying Theorem~\ref{thm:mfl} to $\Phi_t$ gives
+\[
+  \int_H \varphi(z)\,\widehat\mu_t^N(dz)
+  =
+  \int_{\mathcal X_T}\Phi_t(x)\,\widehat\mu^N(dx)
+  \xrightarrow{\;\P\;}
+  \int_{\mathcal X_T}\Phi_t(x)\,\bar\mu(dx)
+  =
+  \int_H \varphi(z)\,\bar\mu_t(dz).
+\]
+Hence, $\widehat\mu_t^N$ converges weakly in probability to $\bar\mu_t$.
+\end{pf}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{Weak Nonlinear Kolmogorov Equation}
+
+\begin{sdefn}[Cylindrical Test Core]
+\label{def:cyl-core}
+Let
+\[
+  \mathfrak T
+  :=
+  \bigcup_{m\ge1}
+  \left\{
+    \phi:H\to\R:
+    \phi(x)
+    =
+    \varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr),
+    \ \xi_1,\dots,\xi_m\in D(L^*),
+    \ \varphi\in C_b^2(\R^m)
+  \right\}.
+\]
+For $\phi\in\mathfrak T$ of the above form, define
+\[
+  D\phi(x)
+  =
+  \sum_{i=1}^m
+  \partial_i\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,\xi_i,
+\]
+and
+\[
+  D^2\phi(x)
+  =
+  \sum_{i,j=1}^m
+  \partial_{ij}\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,
+  \xi_i\otimes\xi_j.
+\]
+Then, $D\phi(x)\in D(L^*)$ and $D^2\phi(x)$ is finite-rank for every $x\in H$.
+\end{sdefn}
+
+The following proposition shows that the set $\mathfrak T$ is large enough to distinguish between two measures on $H$.
+
+\begin{sprop}[The Cylindrical Core is Law-Determining]
+\label{prop:cyl-core-law-determining}
+Let $\nu_1,\nu_2\in\calP(H)$.
+Assume that
+\[
+  \int_H \phi(x)\,\nu_1(dx)
+  =
+  \int_H \phi(x)\,\nu_2(dx),
+  \qquad
+  \forall\,\phi\in\mathfrak T.
+\]
+Then, $\nu_1=\nu_2$.
+\end{sprop}
+
+\begin{pf}
+Since $L$ generates a $C_0$-semigroup on the separable Hilbert space $H$, $L$ is closed and densely defined. Hence, the Hilbert-space adjoint $L^*$ is also closed and densely defined (cf. \cite{Kreyszig1978}), so,
+$D(L^*)$ is a dense linear subspace of $H$. Choose a countable dense subset
+$\{f_n:n\ge1\}\subset D(L^*)$ of the separable space $D(L^*)$ and apply the Gram--Schmidt orthonormalization procedure in $H$. Since each finite linear combination of the $f_n$ lies in $D(L^*)$, the resulting sequence
+$(e_n)_{n\ge1}$ is an orthonormal system in $H$ with $e_n\in D(L^*)$ for every $n$,
+and $\overline{\mathrm{span}}\{e_n:n\ge1\}=\overline{D(L^*)}=H$. Hence,
+$(e_n)_{n\ge1}$ is a complete orthonormal system of $H$ consisting of elements of
+$D(L^*)$.
+ 
+Let $P_m:H\to H$ denote the orthogonal projection onto
+$\mathrm{span}\{e_1,\dots,e_m\}$. For every $\psi\in C_b^\infty(\mathbb R^m)$, the function
+\[
+  \phi_\psi(x)
+  :=
+  \psi\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_m\rangle_H\bigr)
+\]
+belongs to $\mathfrak T$ because $e_1,\dots,e_m\in D(L^*)$ and $\psi\in C_b^\infty(\mathbb R^m)\subset C_b^2(\mathbb R^m)$.
+Hence, by hypothesis
+\[
+  \int_H \phi_\psi(x)\,\nu_1(dx)
+  =
+  \int_H \phi_\psi(x)\,\nu_2(dx),
+  \qquad
+  \forall\,\psi\in C_b^\infty(\mathbb R^m).
+\]
+Therefore the push-forward measures
+$(P_m)_\#\nu_1$ and $(P_m)_\#\nu_2$ on $\R^m$ agree on all test functions in
+$C_b^\infty(\mathbb R^m)$. Hence, since $C_b^\infty(\mathbb R^m)$ is law-determining (cf. \cite{Billingsley1995}) they coincide:
+\[
+  (P_m)_\#\nu_1=(P_m)_\#\nu_2,
+  \qquad
+  \forall\,m\ge1.
+\]
+Now, the cylinder sets generated by the coordinate maps
+$x\mapsto\langle x,e_n\rangle_H$ generate $\calB(H)$ because $H$ is separable.
+Since $\nu_1$ and $\nu_2$ have the same finite-dimensional marginals with respect to
+all $(e_1,\dots,e_m)$, they agree on the generating cylinder $\pi$-system, and hence,
+on $\calB(H)$ by the monotone class theorem (cf. \cite{Durrett2019}, Thm. 5.2.2).
+Thus, $\nu_1=\nu_2$.
+\end{pf}
+
+
+Recall that the limiting object $(\mu_{\alpha,t})_{\alpha \in I, \, t \in [0,T]}$ was constructed by a
+mild fixed-point argument on the path-space law family
+\(\widetilde{\calN}_\infty\). We now identify the time marginals as the solution to a weak
+nonlinear Kolmogorov/Fokker--Planck equation on \(H\) over the cylindrical test core $\mathfrak T$ which, as we have shown in Prop. \ref{prop:cyl-core-law-determining}, is a law-determining set.
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{thm}[Weak Nonlinear Kolmogorov Equation on $\mathfrak T$]
+\label{thm:weak-kolmogorov-cyl-core}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}} and let
+$\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ be a law-valued solution of
+\eqref{eq:indep-star}. Fix $\alpha\in I$, and let $\bar u_\alpha$ be an adapted mild
+solution of \eqref{eq:indep-star} with $\calL(\bar u_\alpha(\cdot))=\mu_\alpha$.
+Then, for every $\phi\in\mathfrak T$ and every $t\in[0,T]$,
+\begin{align}
+  \int_H \phi(x)\,\mu_{\alpha,t}(dx)
+  &=
+  \int_H \phi(x)\,\mu_{\alpha,0}(dx)
+  +\int_0^t\int_H \langle x,L^*D\phi(x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\int_0^t\int_H \langle D\phi(x),b_\mu^\alpha(s,x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\frac12\int_0^t\int_H
+  \Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi(x)
+  \Bigr)\,\mu_{\alpha,s}(dx)\,ds,
+  \label{eq:weak-kolmogorov-cyl-core}
+\end{align}
+where $\mu_{\alpha,s}:=(\mathrm{ev}_s)_\#\mu_\alpha$.
+Moreover, if
+\[
+  \phi(x)
+  =
+  \varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr),
+\]
+for $\xi_1,...,\xi_m \in D(L^*)$, then,
+\begin{align}
+  &\Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi(x)
+  \Bigr)
+  \nonumber\\
+  &\qquad=
+  \sum_{i,j=1}^m
+  \partial_{ij}\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,
+  \Bigl\langle
+    \bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*\xi_i,
+    \bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*\xi_j
+  \Bigr\rangle_{U_0},
+  \label{eq:trace-cyl-core-explicit}
+\end{align}
+with $U_0:=Q^{1/2}(U)$.
+\end{thm}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\begin{pf}
+Fix $\alpha\in I$, and choose an adapted, mild realization $\bar u_\alpha$ of
+\eqref{eq:indep-star} with law $\mu_\alpha$.
+For the sake of notational brevity, set
+\[
+  \textcolor{blue}{X}(t):=\bar u_\alpha(t),\qquad
+  \textcolor{red}{b}(t):=b_\mu^\alpha\bigl(t,\textcolor{blue}{X}(t)\bigr),\qquad
+  \textcolor{magenta}{\Sigma}(t):=\Sigma_\mu^\alpha\bigl(t,\textcolor{blue}{X}(t)\bigr).
+\]
+Then, $\textcolor{blue}{X}$ satisfies
+\begin{equation}
+  \textcolor{blue}{X}(t)
+  =
+  S(t)\bar u_{\alpha,0}
+  +\int_0^t S(t-s)\textcolor{red}{b}(s)\,ds
+  +\int_0^t S(t-s)\textcolor{magenta}{\Sigma}(s)\,dW_\alpha^Q(s),
+  \qquad t\in[0,T].
+  \label{eq:proof-mild-X}
+\end{equation}
+By the boundedness of $b_\mu^\alpha$ and $\Sigma_\mu^\alpha$, together with the
+moment bound for the mild solution established earlier in the chapter (cf. Lemma \ref{lem:admiss}), we have
+\begin{equation}
+  \mathbb E\Bigl[\sup_{0\le r\le T}\|\textcolor{blue}{X}(r)\|_H^2\Bigr]
+  +
+  \mathbb E\int_0^T \|\textcolor{red}{b}(r)\|_H^2\,dr
+  +
+  \mathbb E\int_0^T \|\textcolor{magenta}{\Sigma}(r)\|_{L_2^{0,Q}}^2\,dr
+  <\infty.
+  \label{eq:proof-integrability}
+\end{equation}
+
+\medskip\noindent
+\textbf{Step 1: Weak Coordinate Equations.}
+Fix $i\in\{1,\dots,m\}$ and define
+\[
+  \textcolor{cyan}{Y_i}(t):=\langle \textcolor{blue}{X}(t),\xi_i\rangle_H,\qquad t\in[0,T].
+\]
+We claim that
+\begin{equation}
+  \textcolor{cyan}{Y_i}(t)
+  =
+  \textcolor{cyan}{Y_i}(0)
+  +
+  \int_0^t
+  \Bigl(
+    \langle \textcolor{blue}{X}(r),L^*\xi_i\rangle_H
+    +
+    \langle \textcolor{red}{b}(r),\xi_i\rangle_H
+  \Bigr)\,dr
+  +
+  \textcolor{green}{M_i}(t),
+  \label{eq:weak-coordinate}
+\end{equation}
+where
+\[
+  \textcolor{green}{M_i}(t)
+  :=
+  \int_0^t \bigl\langle \textcolor{magenta}{\Sigma}(r)^*\xi_i,dW_\alpha^Q(r)\bigr\rangle_{U_0}.
+\]
+
+Indeed, pairing \eqref{eq:proof-mild-X} with $\xi_i$ gives
+\begin{align}
+  \textcolor{cyan}{Y_i}(t)
+  &=
+  \langle S(t)\bar u_{\alpha,0},\xi_i\rangle_H
+  +
+  \int_0^t \langle S(t-s)\textcolor{red}{b}(s),\xi_i\rangle_H\,ds
+  \nonumber\\
+  &\quad
+  +
+  \int_0^t \bigl\langle S(t-s)\textcolor{magenta}{\Sigma}(s)\,dW_\alpha^Q(s),\xi_i\bigr\rangle_H.
+  \label{eq:paired-mild}
+\end{align}
+Since $\xi_i\in D(L^*)$, one has
+\[
+  S(t)^*\xi_i
+  =
+  \xi_i+\int_0^t S(r)^*L^*\xi_i\,dr,
+\]
+see \cite{Hairer2023}{, proof of Proposition 5.15}. Hence, we can rewrite the first term in \eqref{eq:paired-mild} as
+\begin{equation}
+  \langle S(t)\bar u_{\alpha,0},\xi_i\rangle_H
+  =
+  \langle \bar u_{\alpha,0},\xi_i\rangle_H
+  +
+  \int_0^t \langle S(r)\bar u_{\alpha,0},L^*\xi_i\rangle_H\,dr.
+  \label{eq:initial-term-expand}
+\end{equation}
+Similarly, for the second term in \eqref{eq:paired-mild}
+\begin{align}
+  \int_0^t \langle S(t-s)\textcolor{red}{b}(s),\xi_i\rangle_H\,ds
+  &=
+  \int_0^t \langle \textcolor{red}{b}(s),\xi_i\rangle_H\,ds
+  \nonumber\\
+  &\quad
+  +
+  \int_0^t\int_s^t
+  \langle S(r-s)\textcolor{red}{b}(s),L^*\xi_i\rangle_H\,dr\,ds
+  \nonumber\\
+  &=
+  \int_0^t \langle \textcolor{red}{b}(s),\xi_i\rangle_H\,ds
+  +
+  \int_0^t\int_0^r
+  \langle S(r-s)\textcolor{red}{b}(s),L^*\xi_i\rangle_H\,ds\,dr,
+  \label{eq:drift-term-expand}
+\end{align}
+where the last step is deterministic Fubini, justified by
+\eqref{eq:proof-integrability} and the semigroup bound \eqref{eq:semigroup-bound}.
+
+For the stochastic convolution term in \eqref{eq:paired-mild}, write
+\[
+  S(t-s)^*\xi_i
+  =
+  \xi_i+\int_0^{t-s}S(r)^*L^*\xi_i\,dr.
+\]
+Using this identity and then the stochastic Fubini theorem (cf. \cite{DPZ2014}{, Thm. 4.33}), we obtain
+\begin{align}
+  \int_0^t \bigl\langle S(t-s)\textcolor{magenta}{\Sigma}(s)\,dW_\alpha^Q(s),\xi_i\bigr\rangle_H
+  &=
+  \int_0^t \bigl\langle \textcolor{magenta}{\Sigma}(s)^*\xi_i,dW_\alpha^Q(s)\bigr\rangle_{U_0}
+  \nonumber\\
+  &\quad
+  +
+  \int_0^t\int_s^t
+  \bigl\langle
+    \textcolor{magenta}{\Sigma}(s)^*S(r-s)^*L^*\xi_i,
+    dW_\alpha^Q(s)
+  \bigr\rangle_{U_0}\,dr
+  \nonumber\\
+  &=
+  \textcolor{green}{M_i}(t)
+  +
+  \int_0^t\int_0^r
+  \bigl\langle
+    S(r-s)\textcolor{magenta}{\Sigma}(s)\,dW_\alpha^Q(s),
+    L^*\xi_i
+  \bigr\rangle_H\,dr.
+  \label{eq:stochastic-term-expand}
+\end{align}
+The hypotheses of stochastic Fubini are satisfied because $\Sigma$ is bounded in
+$L_2^{0,Q}$ (see Lemma \ref{lem:admiss}) and $(S(t))_{t\ge0}$ satisfies the semigroup bound \eqref{eq:semigroup-bound}.
+
+Substituting \eqref{eq:initial-term-expand}, \eqref{eq:drift-term-expand}, and
+\eqref{eq:stochastic-term-expand} into \eqref{eq:paired-mild}, we get
+\begin{align*}
+  \textcolor{cyan}{Y_i}(t)
+  &=
+  \textcolor{cyan}{Y_i}(0)
+  +
+  \int_0^t \langle \textcolor{red}{b}(r),\xi_i\rangle_H\,dr
+  +
+  \textcolor{green}{M_i}(t) \\
+  &\quad
+  +
+  \int_0^t
+  \Biggl\langle
+    \underbrace{
+      S(r)\bar u_{\alpha,0}
+      +\int_0^r S(r-s)\textcolor{red}{b}(s)\,ds
+      +\int_0^r S(r-s)\textcolor{magenta}{\Sigma}(s)\,dW_\alpha^Q(s)
+    }_{=\,\textcolor{blue}{X}(r)\text{ by \eqref{eq:proof-mild-X}}},
+    L^*\xi_i
+  \Biggr\rangle_H\,dr,
+\end{align*}
+proving \eqref{eq:weak-coordinate}.
+
+\medskip\noindent
+\textbf{Step 2: Quadratic Covariations.}
+For $i,j\in\{1,\dots,m\}$, the martingale parts are $\textcolor{green}{M_i}$ and $\textcolor{green}{M_j}$, so,
+\[
+  [\textcolor{cyan}{Y_i},\textcolor{cyan}{Y_j}]_t=[\textcolor{green}{M_i},\textcolor{green}{M_j}]_t
+  =
+  \int_0^t
+  \Bigl\langle
+    \textcolor{magenta}{\Sigma}(r)^*\xi_i,\textcolor{magenta}{\Sigma}(r)^*\xi_j
+  \Bigr\rangle_{U_0}\,dr.
+\]
+Hence, the $\mathbb R^m$-valued process
+\[
+  \textcolor{cyan}{Y}(t):=\bigl(\textcolor{cyan}{Y_1}(t),\dots,\textcolor{cyan}{Y_m}(t)\bigr)
+\]
+is a continuous semimartingale.
+
+\medskip\noindent
+\textbf{Step 3: Finite-Dimensional It\^o Formula.}
+By construction,
+\[
+  \phi(\textcolor{blue}{X}(t))
+  =
+  \varphi\bigl(\textcolor{cyan}{Y}(t)\bigr).
+\]
+So, applying the classical It\^o formula in $\mathbb R^m$ yields
+\begin{align}
+  \phi(\textcolor{blue}{X}(t))
+  &=
+  \phi(\textcolor{blue}{X}(0))
+  +
+  \sum_{i=1}^m
+  \int_0^t
+  \partial_i\varphi\bigl(\textcolor{cyan}{Y}(r)\bigr)\,d\textcolor{cyan}{Y_i}(r)
+  \nonumber\\
+  &\quad
+  +
+  \frac12
+  \sum_{i,j=1}^m
+  \int_0^t
+  \partial_{ij}\varphi\bigl(\textcolor{cyan}{Y}(r)\bigr)\,d[\textcolor{cyan}{Y_i},\textcolor{cyan}{Y_j}]_r.
+  \label{eq:ito-fd}
+\end{align}
+For $\phi \in \mathfrak T$ with $ \phi(x)
+  =
+  \varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)$ one has
+\[
+  \textcolor{orange}{D\phi}(x)
+  =
+  \sum_{i=1}^m
+  \partial_i\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,\xi_i,
+\]
+and therefore $\textcolor{orange}{D\phi}(x)\in \operatorname{span}\{\xi_1,\dots,\xi_m\}\subset D(L^*)$,
+with
+\[
+  L^*\textcolor{orange}{D\phi}(x)
+  =
+  \sum_{i=1}^m
+  \partial_i\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,
+  L^*\xi_i.
+\]
+Similarly,
+\[
+  \textcolor{violet}{D^2\phi}(x)
+  =
+  \sum_{i,j=1}^m
+  \partial_{ij}\varphi\bigl(\langle x,\xi_1\rangle_H,\dots,\langle x,\xi_m\rangle_H\bigr)\,
+  \xi_i\otimes\xi_j,
+\]
+which is finite-rank.
+
+Using \eqref{eq:weak-coordinate} inside \eqref{eq:ito-fd}, we obtain
+\begin{align}
+  \phi(\textcolor{blue}{X}(t))
+  &=
+  \phi(\textcolor{blue}{X}(0))
+  +
+  \int_0^t \langle \textcolor{blue}{X}(r),L^*\textcolor{orange}{D\phi}(\textcolor{blue}{X}(r))\rangle_H\,dr
+  +
+  \int_0^t \langle \textcolor{orange}{D\phi}(\textcolor{blue}{X}(r)),\textcolor{red}{b}(r)\rangle_H\,dr
+  \nonumber\\
+  &\quad
+  +
+  \int_0^t
+  \bigl\langle \textcolor{orange}{D\phi}(\textcolor{blue}{X}(r)),\textcolor{magenta}{\Sigma}(r)\,dW_\alpha^Q(r)\bigr\rangle_H
+  \nonumber\\
+  &\quad
+  +
+  \frac12\int_0^t
+  \operatorname{Tr}\!\Bigl(
+    \textcolor{magenta}{\Sigma}(r)\textcolor{magenta}{\Sigma}(r)^*\textcolor{violet}{D^2\phi}(\textcolor{blue}{X}(r))
+  \Bigr)\,dr.
+  \label{eq:ito-cyl-H}
+\end{align}
+Here the trace identity follows from the explicit form of $\textcolor{violet}{D^2\phi}$:
+\begin{align*}
+  \operatorname{Tr}\!\Bigl(\textcolor{magenta}{\Sigma}(r)\textcolor{magenta}{\Sigma}(r)^*\textcolor{violet}{D^2\phi}(\textcolor{blue}{X}(r))\Bigr)
+  =
+  \sum_{i,j=1}^m
+  \partial_{ij}\varphi\bigl(\textcolor{cyan}{Y}(r)\bigr)\,
+  \bigl\langle \textcolor{magenta}{\Sigma}(r)^*\xi_i,\textcolor{magenta}{\Sigma}(r)^*\xi_j\bigr\rangle_{U_0}.
+\end{align*}
+
+\medskip\noindent
+\textbf{Step 4:} Because $\varphi\in C_b^2(\mathbb R^m)$, the vectors $\xi_i$ are fixed, and
+$\textcolor{magenta}{\Sigma}$ is bounded in $L_2^{0,Q}$, the stochastic integral in
+\eqref{eq:ito-cyl-H} is a square-integrable martingale with zero expectation.
+Taking expectations in \eqref{eq:ito-cyl-H} therefore gives
+\begin{align*}
+  \mathbb E[\phi(\textcolor{blue}{X}(t))]
+  &=
+  \mathbb E[\phi(\textcolor{blue}{X}(0))]
+  +
+  \int_0^t
+  \mathbb E\bigl[\langle \textcolor{blue}{X}(r),L^*\textcolor{orange}{D\phi}(\textcolor{blue}{X}(r))\rangle_H\bigr]\,dr \\
+  &\quad
+  +
+  \int_0^t
+  \mathbb E\bigl[\langle \textcolor{orange}{D\phi}(\textcolor{blue}{X}(r)),b_\mu^\alpha(r,\textcolor{blue}{X}(r))\rangle_H\bigr]\,dr \\
+  &\quad
+  +
+  \frac12\int_0^t
+  \mathbb E\Bigl[
+    \operatorname{Tr}\!\Bigl(
+      \Sigma_\mu^\alpha(r,\textcolor{blue}{X}(r))
+      \bigl(\Sigma_\mu^\alpha(r,\textcolor{blue}{X}(r))\bigr)^*\textcolor{violet}{D^2\phi}(\textcolor{blue}{X}(r))
+    \Bigr)
+  \Bigr]\,dr.
+\end{align*}
+Since $\calL(\textcolor{blue}{X}(\cdot))=\mu_\alpha$ and $\mu_{\alpha,r}=(\mathrm{ev}_r)_\#\mu_\alpha$.
+\end{pf}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+The preceding result is stated for the cylindrical core $\mathfrak T$, which is
+the canonical class of test functions in the Hilbert-space setting. Indeed, for
+$\phi\in\mathfrak T$ the derivatives are finite-dimensional and the second
+derivative is finite-rank, so the weak Kolmogorov identity does not involve any
+additional trace-class or domain assumptions. If one wants to allow
+non-cylindrical test functions, we require additional assumptions stated below.
+
+
+
+
+
+\begin{thm}[Weak Nonlinear Kolmogorov Equation beyond $\mathfrak T$]
+\label{thm:weak-kolmogorov-general}
+Assume \hyperref[Hstar1]{\textbf{(H$^*$1)}}--\hyperref[Hstar8]{\textbf{(H$^*$8)}}.
+Fix $\alpha\in I$, and let $\mu=(\mu_\beta)_{\beta\in I}\in\widetilde{\calN}_\infty$
+be a law-valued solution of \eqref{eq:indep-star}. Write
+\[
+  \mu_{\alpha,t}:=(\mathrm{ev}_t)_\#\mu_\alpha,
+  \qquad t\in[0,T].
+\]
+
+Assume in addition that:
+
+\begin{enumerate}
+\item[(i)] $L$ is self-adjoint on $H$ and admits a complete orthonormal basis
+$(e_k)_{k\in\mathbb N}\subset D(L)$ of eigenvectors. Denote by $P_m$ the orthogonal
+projection onto $\mathrm{span}\{e_1,\dots,e_m\}$.
+
+\item[(ii)] The test function $\phi:H\to\mathbb R$ satisfies
+\[
+  \phi\in C_b(H),
+  \qquad
+  D\phi\in C_b(H;H),
+\]
+\[
+  D\phi(x)\in D(L)\ \text{for all }x\in H,
+  \qquad
+  LD\phi\in C_b(H;H),
+\]
+and
+\[
+  D^2\phi(x)\in \mathcal{S}_1(H)\ \text{for all }x\in H,
+  \qquad
+  D^2\phi\in C_b\bigl(H;\mathcal{S}_1(H)\bigr),
+\]
+where $\mathcal{S}_1(H)$ denotes the trace-class operators on $H$.
+\end{enumerate}
+
+Then, for every $t\in[0,T]$,
+\begin{align}
+  \int_H \phi(x)\,\mu_{\alpha,t}(dx)
+  &=
+  \int_H \phi(x)\,\mu_{\alpha,0}(dx)
+  +\int_0^t\int_H \langle x,LD\phi(x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\int_0^t\int_H \langle D\phi(x),b_\mu^\alpha(s,x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\frac12\int_0^t\int_H
+  \Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi(x)
+  \Bigr)\,\mu_{\alpha,s}(dx)\,ds.
+  \label{eq:weak-kolmogorov-general}
+\end{align}
+\end{thm}
+
+\begin{pf}
+For $m\in\mathbb N$, define
+\[
+  \phi_m(x):=\phi(P_mx), \qquad x\in H.
+\]
+Since
+\[
+  P_mx=\sum_{k=1}^m \langle x,e_k\rangle_H e_k,
+\]
+there exists $\varphi_m\in C_b^2(\mathbb R^m)$ such that $\phi_m(x)
+  =
+  \varphi_m\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_m\rangle_H\bigr)$.\footnote{Indeed, just take \(\varphi_m(a_1,\dots,a_m):=\phi\!\left(\sum_{k=1}^m a_k e_k\right)\)}
+Because $e_1,\dots,e_m\in D(L)$ and $L=L^*$, it follows that $\phi_m$ belongs to the
+cylindrical core $\mathfrak T$ from Definition~\ref{def:cyl-core}. Hence,
+Theorem~\ref{thm:weak-kolmogorov-cyl-core} applies to $\phi_m$ and yields
+\begin{align}
+  \int_H \phi_m(x)\,\mu_{\alpha,t}(dx)
+  &=
+  \int_H \phi_m(x)\,\mu_{\alpha,0}(dx)
+  +\int_0^t\int_H \langle x,LD\phi_m(x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\int_0^t\int_H \langle D\phi_m(x),b_\mu^\alpha(s,x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \nonumber\\
+  &\quad
+  +\frac12\int_0^t\int_H
+  \Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi_m(x)
+  \Bigr)\,\mu_{\alpha,s}(dx)\,ds.
+  \label{eq:weak-kolmogorov-phi-m}
+\end{align}
+
+We now pass to the limit $m\to\infty$.
+
+\medskip\noindent
+\textbf{Step 1: Derivatives of $\phi_m$.}
+By the chain rule,
+\[
+  D\phi_m(x)=P_mD\phi(P_mx),
+\]
+and
+\[
+  D^2\phi_m(x)=P_mD^2\phi(P_mx)P_m.
+\]
+Since $P_m$ commutes with $L$ on $D(L)$, we also have
+\[
+  LD\phi_m(x)=LP_mD\phi(P_mx)=P_mLD\phi(P_mx).
+\]
+
+\medskip\noindent
+\textbf{Step 2: Zero-order terms.}
+For every $x\in H$, one has $P_mx\to x$ in $H$, hence, by continuity of $\phi$,
+\[
+  \phi_m(x)=\phi(P_mx)\to \phi(x).
+\]
+Since $\phi$ is bounded, dominated convergence yields
+\[
+  \int_H \phi_m(x)\,\mu_{\alpha,t}(dx)\to \int_H \phi(x)\,\mu_{\alpha,t}(dx),
+  \qquad
+  \int_H \phi_m(x)\,\mu_{\alpha,0}(dx)\to \int_H \phi(x)\,\mu_{\alpha,0}(dx).
+\]
+
+\medskip\noindent
+\textbf{Step 3: Linear drift term.}
+Fix $x\in H$. Since $P_mx\to x$ and $LD\phi\in C_b(H;H)$,
+\[
+  LD\phi(P_mx)\to LD\phi(x) \qquad\text{in }H.
+\]
+As $P_m\to I$ strongly on $H$, it follows that
+\[
+  LD\phi_m(x)=P_mLD\phi(P_mx)\to LD\phi(x) \qquad\text{in }H.
+\]
+Therefore
+\[
+  \langle x,LD\phi_m(x)\rangle_H \to \langle x,LD\phi(x)\rangle_H.
+\]
+Moreover,
+\[
+  |\langle x,LD\phi_m(x)\rangle_H|
+  \le
+  \|x\|_H\,\|LD\phi_m(x)\|_H
+  \le
+  \|x\|_H\,\|LD\phi\|_{\infty}.
+\]
+Since $\mu_{\alpha,s}$ has finite second moment for every $s\in[0,T]$, it also has finite
+first moment, and hence,
+\[
+  x\mapsto \|x\|_H\,\|LD\phi\|_\infty
+\]
+is $\mu_{\alpha,s}$-integrable. Dominated convergence then yields
+\[
+  \int_H \langle x,LD\phi_m(x)\rangle_H\,\mu_{\alpha,s}(dx)
+  \to
+  \int_H \langle x,LD\phi(x)\rangle_H\,\mu_{\alpha,s}(dx).
+\]
+Since the dominating function is independent of $m$ and $s\in[0,T]$, another application
+of dominated convergence in time gives
+\[
+  \int_0^t\int_H \langle x,LD\phi_m(x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \to
+  \int_0^t\int_H \langle x,LD\phi(x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds.
+\]
+
+\medskip\noindent
+\textbf{Step 4: Convergence of the nonlinear drift term.}
+For every $x\in H$,
+\[
+  D\phi_m(x)=P_mD\phi(P_mx)\to D\phi(x)
+\]
+because $D\phi\in C_b(H;H)$ and $P_m\to I$ strongly.
+Hence,
+\[
+  \langle D\phi_m(x),b_\mu^\alpha(s,x)\rangle_H
+  \to
+  \langle D\phi(x),b_\mu^\alpha(s,x)\rangle_H.
+\]
+By boundedness of $D\phi$ and of $b_\mu^\alpha$, we have
+\[
+  |\langle D\phi_m(x),b_\mu^\alpha(s,x)\rangle_H|
+  \le
+  \|D\phi\|_\infty\,\|b_\mu^\alpha(s,x)\|_H
+  \le
+  \|D\phi\|_\infty\,B_g\,m_\eta.
+\]
+Thus, dominated convergence yields
+\[
+  \int_0^t\int_H \langle D\phi_m(x),b_\mu^\alpha(s,x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds
+  \to
+  \int_0^t\int_H \langle D\phi(x),b_\mu^\alpha(s,x)\rangle_H\,\mu_{\alpha,s}(dx)\,ds.
+\]
+
+\medskip\noindent
+\textbf{Step 5: Trace term.}
+Fix $(s,x)\in[0,T]\times H$ and write
+\[
+  A(s,x):=\Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*\in\mathcal{S}_{\infty}(H).
+\]
+Since $\Sigma_\mu^\alpha(s,x)\in L_2^{0,Q}$, the operator $A(s,x)$ is positive trace-class,
+hence, bounded, and
+\[
+  \|A(s,x)\|_{\mathcal{S}_{\infty}(H)}
+  \le
+  \|\Sigma_\mu^\alpha(s,x)\|_{L_2^{0,Q}}^2
+  \le
+  B_h^2m_{\hat\eta}^2.
+\]
+Also,
+\[
+  D^2\phi_m(x)=P_mD^2\phi(P_mx)P_m.
+\]
+
+
+
+We claim that, for every $x\in H$,
+\[
+  \|D^2\phi_m(x)-D^2\phi(x)\|_{\mathcal{S}_1(H)}\to 0
+  \qquad\text{as }m\to\infty.
+\]
+Indeed, by the triangle inequality,
+\begin{align*}
+  &\|P_mD^2\phi(P_mx)P_m-D^2\phi(x)\|_{\mathcal{S}_1(H)}
+  \\
+  &\qquad\le
+  \|P_m\bigl(D^2\phi(P_mx)-D^2\phi(x)\bigr)P_m\|_{\mathcal{S}_1(H)}
+  +
+  \|P_mD^2\phi(x)P_m-D^2\phi(x)\|_{\mathcal{S}_1(H)}.
+\end{align*}
+For the first term, using $\|P_mAP_m\|_{\mathcal{S}_1(H)}\le\|A\|_{\mathcal{S}_1(H)}$ for every
+$A\in\mathcal{S}_1(H)$ and the continuity hypothesis $D^2\phi\in C_b(H;\mathcal{S}_1(H))$,
+\[
+  \|P_m\bigl(D^2\phi(P_mx)-D^2\phi(x)\bigr)P_m\|_{\mathcal{S}_1(H)}
+  \le
+  \|D^2\phi(P_mx)-D^2\phi(x)\|_{\mathcal{S}_1(H)}
+  \to 0,
+\]
+since $P_mx\to x$ in $H$.
+ 
+For the second term, fix $x\in H$ and $\varepsilon>0$. Since finite-rank operators are
+dense in $\mathcal{S}_1(H)$, there exists a finite-rank operator $T\in\mathcal{S}_1(H)$ with
+\[
+  \|D^2\phi(x)-T\|_{\mathcal{S}_1(H)}<\varepsilon.
+\]
+Then,
+\begin{align*}
+  \|P_mD^2\phi(x)P_m-D^2\phi(x)\|_{\mathcal{S}_1(H)}
+  &\le
+  \|P_m\bigl(D^2\phi(x)-T\bigr)P_m\|_{\mathcal{S}_1(H)}
+  +
+  \|P_mTP_m-T\|_{\mathcal{S}_1(H)}\\
+  &\quad
+  +
+  \|T-D^2\phi(x)\|_{\mathcal{S}_1(H)}\\
+  &\le
+  2\varepsilon
+  +
+  \|P_mTP_m-T\|_{\mathcal{S}_1(H)}.
+\end{align*}
+Write $T=\sum_{k=1}^{r}u_k\otimes v_k$ with $r<\infty$ the rank of $T$, and $u_k,v_k\in H$. Since $P_m\to I_H$ strongly,
+\[
+  P_mTP_m
+  =
+  \sum_{k=1}^{r}(P_mu_k)\otimes(P_mv_k)
+  \xrightarrow[m\to\infty]{\ \|\cdot\|_{\mathcal{S}_1(H)}\ }
+  \sum_{k=1}^{r}u_k\otimes v_k
+  =
+  T,
+\]
+where the trace-norm convergence of each summand follows from
+$\|a\otimes b-a'\otimes b'\|_{\mathcal{S}_1(H)}\le \|a\|_H\|b-b'\|_H+\|a-a'\|_H\|b'\|_H$
+together with the aforementioned strong convergence $P_mu_k\to u_k$ and $P_mv_k\to v_k$ in $H$. Consequently,
+$\limsup_{m\to\infty}\|P_mTP_m-T\|_{\mathcal{S}_1(H)}=0$, and hence,
+\[
+  \limsup_{m\to\infty}\|P_mD^2\phi(x)P_m-D^2\phi(x)\|_{\mathcal{S}_1(H)}\le 2\varepsilon.
+\]
+Since $\varepsilon>0$ was arbitrary, we obtain $\|D^2\phi_m(x)-D^2\phi(x)\|_{\mathcal{S}_1(H)}\to0$.
+
+
+
+
+
+
+Therefore,
+\[
+  \Tr\!\bigl(A(s,x)D^2\phi_m(x)\bigr)\to \Tr\!\bigl(A(s,x)D^2\phi(x)\bigr),
+\]
+since
+\[
+  \bigl|\Tr\!\bigl(A(s,x)(D^2\phi_m(x)-D^2\phi(x))\bigr)\bigr|
+  \le
+  \|A(s,x)\|_{\mathcal{S}_{\infty}(H)}\,
+  \|D^2\phi_m(x)-D^2\phi(x)\|_{\mathcal{S}_1(H)}.
+\]
+Moreover,
+\[
+  \bigl|\Tr\!\bigl(A(s,x)D^2\phi_m(x)\bigr)\bigr|
+  \le
+  \|A(s,x)\|_{\mathcal{S}_{\infty}(H)}\,\|D^2\phi_m(x)\|_{\mathcal{S}_1(H)}
+  \le
+  B_h^2m_{\hat\eta}^2\,\|D^2\phi\|_{\infty,\mathcal{S}_1(H)}.
+\]
+Hence, dominated convergence gives
+\begin{align*}
+  &\int_0^t\int_H
+  \Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi_m(x)
+  \Bigr)\,\mu_{\alpha,s}(dx)\,ds
+  \\
+  &\qquad\to
+  \int_0^t\int_H
+  \Tr\!\Bigl(
+    \Sigma_\mu^\alpha(s,x)\bigl(\Sigma_\mu^\alpha(s,x)\bigr)^*D^2\phi(x)
+  \Bigr)\,\mu_{\alpha,s}(dx)\,ds.
+\end{align*}
+
+Passing to the limit in \eqref{eq:weak-kolmogorov-phi-m} using Steps 2--5 yields
+\eqref{eq:weak-kolmogorov-general}.
+\end{pf}
+
+\begin{rmk}
+\label{rmk:m-to-infty-general}
+The key additional assumption in Theorem~\ref{thm:weak-kolmogorov-general} is not only that $D^2\phi$ maps into the set of trace-class operators, but also the compatibility of the approximation
+with the unbounded operator $L$. The self-adjoint spectral assumption on $L$
+ ensures that the projections $P_m$ preserve $D(L)$ and commute with
+$L$, so that the term $\langle x,LD\phi_m(x)\rangle_H$ converges to
+$\langle x,LD\phi(x)\rangle_H$.
+\end{rmk}
+
+
+
+\begin{sexa}
+Recall the Dirichlet Laplacian setting from Exa. \ref{exa:dirichletlapsim}. There, $D(L)=W^{2,2}(0,1)\cap W_0^{1,2}(0,1)$. Moreover, \(L\) is self-adjoint on \(H = L^2([0,1])\) and admits the complete orthonormal basis
+\[
+e_k(x)=\sqrt{2}\sin(k\pi x),\qquad k\in\mathbb N,
+\]
+with $Le_k=-(\nu k^2\pi^2+\kappa)e_k$. Hence, assumption~(i) in Theorem~\ref{thm:weak-kolmogorov-general} is satisfied.
+
+Fix \(M\in\mathbb N\) and let $\psi\in C_b^2(\mathbb R^M)$. For $x \in H$, define $\phi(x):=\psi\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_M\rangle_H\bigr)$. Then, \(\phi\in C_b(H)\), and for every \(x\in H\),
+\[
+D\phi(x)
+=
+\sum_{k=1}^M
+\partial_k\psi\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_M\rangle_H\bigr)e_k
+\in D(L).
+\]
+Moreover,
+\[
+LD\phi(x)
+=
+-\sum_{k=1}^M
+(\nu k^2\pi^2+\kappa)\,
+\partial_k\psi\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_M\rangle_H\bigr)e_k,
+\]
+so, \(LD\phi\in C_b(H;H)\). Also,
+\[
+D^2\phi(x)
+=
+\sum_{i,j=1}^M
+\partial_{ij}^2\psi\bigl(\langle x,e_1\rangle_H,\dots,\langle x,e_M\rangle_H\bigr)\,
+(e_i\otimes e_j),
+\]
+which is finite-rank, hence trace class. Therefore, $D^2\phi\in C_b\bigl(H;\mathcal S_1(H)\bigr)$. Thus, all additional assumptions of Theorem~\ref{thm:weak-kolmogorov-general} are satisfied for this \(\phi\).
+\end{sexa}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+
+
+\section{On More General Systems}
+\label{sec:general-f}
+
+We conclude by clarifying what can, and what cannot, be done if the linear term
+$Lu_i$ in \eqref{eq:particle-system} is replaced by a general drift $f$. We first note that the semigroup $(S(t))_{t\ge0}$ and a solution in convolution form are tied to the presence of the linear generator $L$.
+For a general nonlinear map $f\colon H\to H$, there is in general no
+corresponding representation obtained by replacing $S(t)$ with an expression such
+as $e^{tf}$, and there is, therefore, no analogous stochastic convolution in that sense. The correct formulation is instead a standard stochastic integral equation.
+
+Suppose that
+\begin{equation}
+\label{eq:Hf}
+  \|f(x)-f(y)\|_H\le L_f\|x-y\|_H,
+  \qquad x,y\in H,
+\end{equation}
+for some $L_f<\infty$. In particular, $\|f(x)\|_H\le \|f(0)\|_H+L_f\|x\|_H$ for all $x\in H$, so $f$ has at most linear growth.
+
+Under \eqref{eq:Hf}, one may directly replace \eqref{eq:particle-system} by
+\begin{equation}
+\label{eq:particle-system-general-f}
+\begin{aligned}
+  du_i^N(t)
+  &=
+  \Biggl[
+    f\bigl(u_i^N(t)\bigr)
+    +
+    \frac1N\sum_{j=1}^N A_{ij}^N
+    g\bigl(u_i^N(t),u_j^N(t)\bigr)
+  \Biggr]dt \\
+  &\quad
+  +
+  \Biggl[
+    \frac1N\sum_{j=1}^N \widehat A_{ij}^N
+    h\bigl(u_i^N(t),u_j^N(t)\bigr)
+  \Biggr]dW_i^Q(t),
+  \qquad i=1,\dots,N.
+\end{aligned}
+\end{equation}
+with initial condition \(u_i^N(0)=u_{i,0}^N\). Similarly, for a law family $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$,
+with $b_\mu^\alpha$ and $\Sigma_\mu^\alpha$ defined by
+\eqref{eq:eff-drift-star}--\eqref{eq:eff-diff-star}, the corresponding independent
+process is now the $H$-valued stochastic integral equation
+\begin{equation}
+\label{eq:indep-general-f}
+  \bar u_\alpha(t)
+  =
+  \bar u_{\alpha,0}
+  +
+  \int_0^t
+  \Bigl[
+    f\bigl(\bar u_\alpha(s)\bigr)
+    +
+    b_\mu^\alpha\bigl(s,\bar u_\alpha(s)\bigr)
+  \Bigr]\,ds
+  +
+  \int_0^t
+  \Sigma_\mu^\alpha\bigl(s,\bar u_\alpha(s)\bigr)\,dW_\alpha^Q(s),
+\end{equation}
+and one again requires $\mu_\alpha=\calL(\bar u_\alpha(\cdot))$ on $\mathcal X_T$.
+
+Under \eqref{eq:Hf}, together with the same hypotheses on $g$, $h$, the DGMs,
+the adjacency matrices, and the initial data,
+the well-posedness and mean-field results proved above remain valid for
+\eqref{eq:particle-system-general-f}--\eqref{eq:indep-general-f}. More precisely:
+
+\begin{enumerate}
+  \item For each fixed $\mu\in\widetilde{\calN}_\infty$ and each $\alpha\in I$,
+  the maps
+  \[
+    x\mapsto f(x)+b_\mu^\alpha(t,x),
+    \qquad
+    x\mapsto \Sigma_\mu^\alpha(t,x),
+  \]
+  are globally Lipschitz uniformly in $(t,\alpha)$ and have at most linear growth.
+  Hence, \eqref{eq:indep-general-f} has a unique adapted solution in
+  $L^2(\Omega;\mathcal X_T)$ by the standard Picard--BDG--Gr\"onwall argument
+  for Hilbert-valued stochastic integral equations.
+
+  \item The fixed-point map on $\widetilde{\calN}_\infty$ is defined exactly as
+  before by
+  \[
+    F(\mu)_\alpha:=\calL\bigl(\bar u_\alpha^\mu(\cdot)\bigr),
+  \]
+  where $\bar u_\alpha^\mu$ solves \eqref{eq:indep-general-f}. The only change in
+  the stability estimate is the additional drift term coming from $f$. If
+  $X$ and $Y$ are two solutions driven by the same noise, then,
+  \[
+    \sup_{0\le r\le t}
+    \Bigl\|
+      \int_0^r \bigl(f(X(s))-f(Y(s))\bigr)\,ds
+    \Bigr\|_H^2
+    \le
+    tL_f^2\int_0^t \|X(s)-Y(s)\|_H^2\,ds
+  \]
+  \[
+    \le
+    tL_f^2\int_0^t \|X-Y\|_{*,s}^2\,ds.
+  \]
+  Consequently, the contraction argument for the
+  law-valued independent process goes through with constants depending also on
+  $L_f$ and $\|f(0)\|_H$.
+
+  \item The coupling estimate for the particle system and the independent family is
+  unchanged, at least in its structure. Indeed, taking $e_i(t):=u_i^N(t)-\bar u_{i/N}(t)$, then, the difference equation gets the extra term
+  \[
+    \int_0^t
+    \Bigl[
+      f\bigl(u_i^N(s)\bigr)-f\bigl(\bar u_{i/N}(s)\bigr)
+    \Bigr]\,ds,
+  \]
+  and the preceding estimate shows that this term is again controlled by
+  \[
+    C\int_0^t \mathbb E\|e_i\|_{*,s}^2\,ds
+  \]
+  for some $C<\infty$. Therefore, the same Gr\"onwall argument yields the same type of mean-field bound.
+
+  \item For the weak Kolmogorov equation also has the expected modification: the term $\int_H \langle x,L^*D\phi(x)\rangle_H\,\mu_{\alpha,s}(dx)$ disappears, and is replaced by
+  \[
+    \int_H \langle D\phi(x),f(x)\rangle_H\,\mu_{\alpha,s}(dx).
+  \]
+\end{enumerate}
+
+It is also worth separating this globally Lipschitz case from the
+semilinear SPDE case (cf. \cite{Hairer2023}{, Chapter 7}). If one keeps the linear part and writes $Lu_i + F(u_i)$ instead of just $Lu_i$, then, the mild formulation with the corresponding convolution remains:
+\[
+  u(t)
+  =
+  S(t)u_0
+  +
+  \int_0^t S(t-s)\Bigl[F\bigl(u(s)\bigr)+\cdots\Bigr]\,ds
+  +
+  \int_0^t S(t-s)\,\cdots\,dW^Q(s).
+\]
+In that situation, the stochastic convolution is still the one generated by $L$, and
+only the deterministic drift acquires the extra semilinear term $F$.
+
+By contrast, if one wishes to go beyond the globally Lipschitz assumption on the one-body drift $f\colon H\to H$ (for instance to a merely locally Lipschitz map, a monotone drift, or an unbounded nonlinear operator) then, the semigroup-based mild arguments used in the present chapter do not extend word-for-word. In particular, the framework developed here is the classical semilinear stochastic evolution equation theory on Hilbert spaces built around a linear generator and its $C_0$-semigroup, as in \cite{DPZ2014,Hairer2023}. In more singular or nonlinear situations one typically has to appeal instead to a different well-posedness theory, for example variational or locally monotone methods, and related McKean--Vlasov SPDE techniques; see for instance \cite{LiuRockner2015,HongHuLiu2024,HongHuLiu2025,HongLiLiu2025}. In the chapter that follows, we shall discuss more about the hypotheses and the setting used in this thesis.
+

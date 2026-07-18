@@ -1,0 +1,1400 @@
+\chapter{Application: Recurrent Neural Delay Dynamics on a Large Network}
+\label{sec:application-rnn-delay}
+\setcounter{section}{0}
+
+\section{Mathematical Framework and Motivation}
+
+We now illustrate the results of Chapter~2 through a recurrent learning model:
+a continuous-time recurrent-neural-network analogue with delayed feedback on a
+large heterogeneous directed network. The preceding application considered a
+diffusion kernel learning system in which the evolving object was an
+RKHS-valued predictor. Here, the evolving object is instead a recurrent hidden
+state together with its memory profile. Thus, even when the instantaneous hidden
+state is finite-dimensional, the natural phase space of the model is
+infinite-dimensional, which is consistent with the classical theory
+of functional differential equations, where delay equations are formulated as
+dynamical systems on spaces of histories rather than only on spaces of present
+states \cite{HaleVerduynLunel1993,Diekmann1995,KolmanovskiiMyshkis1999}.
+
+The point of the construction is the following. A neural delay equation is not
+determined only by the present hidden state \(h(t)\), but also by a segment of
+past values, for instance \(h(t-\tau)\) or the full history
+\(h_t(\theta):=h(t+\theta)\), \(\theta\in[-\tau,0]\). This is the standard
+phase-space viewpoint in the theory of delayed functional differential
+equations \cite{HaleVerduynLunel1993,Diekmann1995}. The classical history
+space \(C([-\tau,0];E)\) is well suited for deterministic delay equations, but
+it is a Banach space and not a Hilbert space in its usual supremum norm. Since the mean-field
+theorem used in this thesis is formulated for stochastic interacting particle
+systems in Hilbert spaces, we replace the classical history space by a Hilbert
+phase space with enough regularity to retain the meaning of point
+evaluation. More precisely, we use a Sobolev phase space associated with
+the delay-shift generator. The Sobolev regularity \(\beta>1/2\) turns point
+evaluation into a bounded operation, so that both the present state and a
+delayed readout of the memory are well-defined continuous functionals of the
+phase variable, and the model lands in a setting compatible with the
+Hilbert-space DGM theory of Chapter~2. One caveat is built into this choice and
+we keep it explicit throughout: staying on a compatible Hilbert phase space
+forces the delayed readout to record a short running window of the recent past
+rather than the exact value \(h(t-\tau)\). We make this precise once the
+dynamics are lifted, in Remark~\ref{rmk:smeared-memory}. The semigroup
+reformulation of delay equations as abstract Cauchy
+problems is classical in both Banach and Hilbert settings
+\cite{BatkaiPiazzera2005,EngelNagel2000}, while the Sobolev regularity
+assumption \(\beta>1/2\) is precisely what allows point evaluation through the
+one-dimensional Sobolev--Morrey embedding
+\cite{AdamsFournier2003,Brezis2011,DiNezzaPalatucciValdinoci2012}.
+
+Throughout this chapter, \(I=[0,1]\) denotes the label space, \(T>0\) is a
+fixed time horizon, \(\tau>0\) is a fixed delay length, and \(E\) is a
+separable Hilbert space. In the standard finite-dimensional recurrent-neural
+network case one may take \(E=\mathbb R^m\), where \(m\in\mathbb N\) is the
+hidden-state dimension, but the construction below does not require this
+restriction.
+
+\section{Recurrent Neural Networks as Coupled Differential Equations}
+
+In this section, we build and motivate the model we shall use to apply the theory from Chapter 2 to RNNs.
+
+\subsection{Delay Phase Space}
+
+\begin{sdefn}[Base Hilbert Delay Phase Space]
+Let \(E\) be a separable Hilbert space and let \(\tau>0\). The \textbf{base delay phase space} is
+\[
+  \mathfrak H_0
+  :=
+  E\times L^2([-\tau,0];E),
+\]
+equipped with the inner product
+\[
+  \big\langle (x,\phi),(y,\psi)\big\rangle_{\mathfrak H_0}
+  :=
+  \langle x,y\rangle_E
+  +
+  \int_{-\tau}^0
+  \langle \phi(\theta),\psi(\theta)\rangle_E\,d\theta.
+\]
+An element \(U=(x,\phi)\in\mathfrak H_0\) is interpreted as a \textbf{delayed state},
+\(x\in E\) is the \textbf{present hidden state} and
+\(\phi\in L^2([-\tau,0];E)\) is the \textbf{memory profile}.
+\end{sdefn}
+
+Since \(E\) is separable and \(L^2([-\tau,0];E)\) is separable, the Hilbert
+space \(\mathfrak H_0\) is also separable. The space \(\mathfrak H_0\) is the
+natural \(L^2\)-based ambient space for delay equations in semigroup
+formulations \cite{BatkaiPiazzera2005}, but it is not sufficient for an exact
+point delay, because an element of \(L^2([-\tau,0];E)\) has no canonical value
+at a fixed point such as \(\theta=-\tau\). We therefore choose a more regular
+compatible Sobolev phase space.
+
+\begin{sdefn}[Compatible Sobolev Delay Phase Space]
+Let \(\beta\in(1/2,1)\). Define
+\[
+  \mathfrak H_\beta^{\mathrm c}
+  :=
+  \left\{
+    (x,\phi)\in E\times W^{\beta,2}([-\tau,0];E):
+    \phi(0)=x
+  \right\},
+\]
+equipped with the Hilbert norm
+\[
+  \|U\|_{\mathfrak H_\beta^{\mathrm c}}^2
+  :=
+  \|x\|_E^2
+  +
+  \|\phi\|_{W^{\beta,2}([-\tau,0];E)}^2,
+  \qquad
+  U=(x,\phi)\in\mathfrak H_\beta^{\mathrm c},
+\]
+where
+\begin{equation*}
+    \|\phi\|_{W^{\beta,2}([-\tau,0];E)}^2 := \int_{-\tau}^0 \|\phi(\theta)\|_E^2\,d\theta + \int_{-\tau}^0\int_{-\tau}^0 \frac{\|\phi(\theta)-\phi(r)\|_E^2}{|\theta-r|^{1+2\beta}}\,d\theta\,dr.
+\end{equation*}
+
+The condition \(\phi(0)=x\) is understood in the trace sense.\footnote{That is, since $\beta>1/2$, the Sobolev function $\phi\in W^{\beta,2}([-\tau,0];E)$ has a well-defined boundary trace at $\theta=0$ (the well-defined ''boundary" value of a Sobolev function).}
+\end{sdefn}
+
+\begin{rmk}[The space $W^{\beta+1,2}$]\label{rmk:wbeta1}
+The Gagliardo seminorm above is the correct fractional norm only in the range
+\(\beta\in(0,1)\); for \(\beta\ge1\) the double integral is finite only for
+constant functions, which is why we fix \(\beta\in(1/2,1)\) once and for all.
+The generator domain below uses the higher-order space of order
+\(\beta+1\in(3/2,2)\), which we define by one degree of integer regularity on
+top of the fractional one:
+\[
+  W^{\beta+1,2}([-\tau,0];E)
+  :=
+  \bigl\{\phi\in W^{1,2}([-\tau,0];E):\partial_\theta\phi\in W^{\beta,2}([-\tau,0];E)\bigr\},
+\]
+with the norm
+\(\|\phi\|_{W^{\beta+1,2}}^2:=\|\phi\|_{W^{1,2}}^2+\|\partial_\theta\phi\|_{W^{\beta,2}}^2\).
+\end{rmk}
+
+We recall the Sobolev--Morrey embedding theorem, which justifies the use of the
+above space and the point-evaluation maps below
+\cite{AdamsFournier2003,Brezis2011,DiNezzaPalatucciValdinoci2012}.
+
+\begin{sthm}[Sobolev--Morrey Embedding]
+\label{thm:sobolev-morrey-interval}
+Let \(E\) be a separable Hilbert space, let \(\tau>0\), and let \(\beta\in(1/2,1)\).
+Then, for every \(\gamma\in(0,\beta-\frac12)\), there exists a constant
+\(C_{\beta,\gamma,\tau}>0\) such that every
+\(\phi\in W^{\beta,2}([-\tau,0];E)\) admits a representative, still denoted by
+\(\phi\), in \(C^{0,\gamma}([-\tau,0];E)\), and
+\[
+  \|\phi\|_{C^{0,\gamma}([-\tau,0];E)}
+  \le
+  C_{\beta,\gamma,\tau}
+  \|\phi\|_{W^{\beta,2}([-\tau,0];E)}.
+\]
+In particular, for every \(\theta\in[-\tau,0]\), the point-evaluation map
+\[
+  \operatorname{ev}_\theta:
+  W^{\beta,2}([-\tau,0];E)\to E,
+  \qquad
+  \operatorname{ev}_\theta(\phi)=\phi(\theta),
+\]
+is a bounded linear map. Hence, the boundary values \(\phi(-\tau)\) and
+\(\phi(0)\) are well-defined in the trace sense.
+\end{sthm}
+Moreover, \(\mathfrak H_\beta^{\mathrm c}\) is a
+closed subspace of \( \mathfrak H_\beta := E\times W^{\beta,2}([-\tau,0];E)\). In particular,
+\(\mathfrak H_\beta^{\mathrm c}\) is a separable Hilbert space. In addition, the
+canonical embedding
+\[
+  \iota_\beta^{\mathrm c}:\mathfrak H_\beta^{\mathrm c}\to\mathfrak H_0,
+  \qquad
+  \iota_\beta^{\mathrm c}(x,\phi):=(x,\phi),
+\]
+is continuous. Furthermore, point evaluation is continuous on \(\mathfrak H_\beta^{\mathrm c}\). We denote by
+\[
+  \pi_0:\mathfrak H_\beta^{\mathrm c}\to E,
+  \qquad
+  \pi_{-\tau}:\mathfrak H_\beta^{\mathrm c}\to E
+\]
+the \textbf{present} and \textbf{delayed evaluation maps}
+\[
+  \pi_0(x,\phi):=x=\phi(0),
+  \qquad
+  \pi_{-\tau}(x,\phi):=\phi(-\tau).
+\]
+There exists a constant \(C_{\mathrm{ev}}<\infty\) such that
+\[
+  \|\pi_0 U\|_E+\|\pi_{-\tau}U\|_E
+  \le
+  C_{\mathrm{ev}}\|U\|_{\mathfrak H_\beta^{\mathrm c}},
+  \qquad
+  U\in\mathfrak H_\beta^{\mathrm c}.
+\]
+Thus, if \(U\in\mathfrak H_\beta^{\mathrm c}\) is a (lifted) delayed state, then
+the present hidden state is \(h(t):=\pi_0U(t)\), while \(\pi_{-\tau}U(t)\) is the
+delayed memory readout fed into the recurrent coefficients. As foreshadowed
+above and made precise in Remark~\ref{rmk:smeared-memory}, for the dynamics
+constructed below this readout averages a short window of the recent past,
+not the exact value \(h(t-\tau)\).
+
+\begin{rmk}[Compatibility]
+The compatibility condition \(\phi(0)=x\) ensures that the present coordinate
+and the endpoint of the memory profile describe the same current hidden state.
+Without this condition, the pair \((x,\phi)\) could contain two incompatible
+values at time \(0\). Since the RNN dynamics uses both the present state and a
+delayed reading of the memory, the natural working space is therefore
+\(\mathfrak H_\beta^{\mathrm c}\), not the larger non-compatible product space
+\(\mathfrak H_\beta\). The base space \(\mathfrak H_0\) remains
+useful as the ambient \(L^2\)-delay space, but all coefficients and solutions
+below will be formulated directly on \(\mathfrak H_\beta^{\mathrm c}\).
+\end{rmk}
+
+
+\begin{sdefn}[Delay-Shift Generator with Bounded Linear Drift]\label{def:delayshiftgen}
+Let \(\beta\in(1/2,1)\), and let \(C\in\mathcal S_\infty(E)\). Define
+\[
+  L_{\beta,C}:D(L_{\beta,C})
+  \subset \mathfrak H_\beta^{\mathrm c}
+  \to \mathfrak H_\beta^{\mathrm c}
+\]
+by
+\[
+   L_{\beta,C}
+  \binom{x}{\phi}
+  :=
+  \binom{Cx}{\partial_\theta\phi},
+\]
+with domain
+\[
+  D(L_{\beta,C})
+  :=
+  \left\{
+    (x,\phi)\in \mathfrak H_\beta^{\mathrm c}:
+    \phi\in W^{\beta+1,2}([-\tau,0];E)
+    \text{ and }
+    \partial_\theta\phi(0)=Cx
+  \right\}.
+\]
+\end{sdefn}
+
+\begin{slemma}[Generator on $\mathfrak H_\beta^c$]\label{lemma:delayshiftgen}
+Let \(\beta\in(1/2,1)\) and \(C\in\mathcal S_\infty(E)\). Set
+\[
+  S_{\beta,C}(t)(x,\phi)
+  =
+  \left(
+    e^{tC}x,
+    \theta\mapsto
+    \begin{cases}
+      \phi(t+\theta), & t+\theta\in[-\tau,0],\\
+      e^{(t+\theta)C}x, & t+\theta\ge0.
+    \end{cases}
+  \right).
+\]
+Then,
+\((S_{\beta,C}(t))_{t\ge0}\) is a \(C_0\)-semigroup on
+\(\mathfrak H_\beta^{\mathrm c}\), and its infinitesimal generator is
+\(L_{\beta,C}\). In particular, \hyperref[Hstar1]{\textbf{(H$^*$1)}} holds.
+\end{slemma}
+
+\begin{proof}
+Let \(U=(x,\phi)\in \mathfrak H_\beta^{\mathrm c}\) and define
+\[
+  h_U(s)
+  :=
+  \begin{cases}
+    \phi(s), & s\in[-\tau,0],\\
+    e^{sC}x, & s\ge0.
+  \end{cases}
+\]
+Then,
+\[
+  S_{\beta,C}(t)U
+  =
+  \binom{h_U(t)}{h_U(t+\cdot)}.
+\]
+
+We first check that \(S_{\beta,C}(t)\) maps
+\(\mathfrak H_\beta^{\mathrm c}\) into itself. Since \(\beta>1/2\), the Sobolev
+embedding \(W^{\beta,2}([-\tau,0];E)\hookrightarrow C([-\tau,0];E)\) gives a
+well-defined trace at \(0\). The compatibility condition gives
+\(\phi(0)=x\), and hence the two pieces of \(h_U\) agree at \(s=0\). Since
+\(C\in\mathcal S_\infty(E)\), the map
+\(s\mapsto e^{sC}x\) belongs to \(W^{\beta,2}([0,T];E)\) for every \(T>0\).
+Therefore, by the standard gluing property for fractional Sobolev spaces,\footnote{That is, if
+\(f\in W^{\beta,2}([a,b];E)\), \(g\in W^{\beta,2}([b,c];E)\), and
+\(\beta>1/2\), then the piecewise function equal to \(f\) on \([a,b]\) and
+to \(g\) on \([b,c]\) belongs to \(W^{\beta,2}([a,c];E)\), provided the traces
+match at the joining point, that is, \(f(b)=g(b)\). In the higher-regularity
+case \(W^{\beta+1,2}\), with \(\beta+1\in(3/2,2)\), one additionally requires
+matching first-order traces, namely \(f'(b)=g'(b)\) (cf. \cite{DiNezzaPalatucciValdinoci2012}).}
+\(h_U\in W^{\beta,2}([-\tau,T];E)\) for every \(T>0\). Hence
+\(h_U(t+\cdot)\in W^{\beta,2}([-\tau,0];E)\), and since
+\(h_U(t+0)=h_U(t)\), we have $ S_{\beta,C}(t)U\in \mathfrak H_\beta^{\mathrm c}$.
+
+Linearity is immediate, and boundedness of \(S_{\beta,C}(t)\) follows from the
+boundedness of the translation/restriction maps on \(W^{\beta,2}\) over finite
+intervals, together with the boundedness of \(e^{tC}\).
+
+The semigroup property follows directly from the definition. Indeed, the
+extended trajectory associated with \(S_{\beta,C}(s)U\) is
+\(r\mapsto h_U(s+r)\). Hence, for \(t,s\ge0\),
+\[
+  S_{\beta,C}(t)S_{\beta,C}(s)U
+  =
+  \binom{h_U(t+s)}{h_U(t+s+\cdot)}
+  =
+  S_{\beta,C}(t+s)U.
+\]
+Also \(S_{\beta,C}(0)U=U\).
+
+We now prove strong continuity. Let \(U=(x,\phi)\in
+\mathfrak H_\beta^{\mathrm c}\). For \(t\downarrow0\),
+\[
+  h_U(t)\to h_U(0)=x
+\]
+in \(E\), because \(h_U\in W^{\beta,2}([-\tau,T];E)\) has a continuous
+representative. Moreover, translation is strongly continuous in
+\(W^{\beta,2}\) after extending \(h_U\) to a slightly larger interval. Thus,
+\[
+  \|h_U(t+\cdot)-h_U(\cdot)\|_{W^{\beta,2}([-\tau,0];E)}
+  \longrightarrow 0
+  \qquad\text{as }t\downarrow0.
+\]
+Consequently,
+\[
+  \|S_{\beta,C}(t)U-U\|_{\mathfrak H_\beta^{\mathrm c}}^2
+  =
+  \|h_U(t)-x\|_E^2
+  +
+  \|h_U(t+\cdot)-\phi\|_{W^{\beta,2}([-\tau,0];E)}^2
+  \longrightarrow0.
+\]
+Hence, \((S_{\beta,C}(t))_{t\ge0}\) is a \(C_0\)-semigroup on
+\(\mathfrak H_\beta^{\mathrm c}\). Let \(A\) denote its infinitesimal generator. We first show that
+\(L_{\beta,C}\subset A\). Let \(U=(x,\phi)\in D(L_{\beta,C})\). Then,
+\(\phi\in W^{\beta+1,2}([-\tau,0];E)\), \(\phi(0)=x\), and
+\(\partial_\theta\phi(0)=Cx\). Since \(\beta+1\in(3/2,2)\), the gluing
+property at the \(W^{\beta+1,2}\)-level implies that
+\[
+  h_U\in W^{\beta+1,2}([-\tau,T];E)
+\]
+for every \(T>0\). Therefore, the translation difference quotients satisfy
+\[
+  \frac{h_U(t+\cdot)-h_U(\cdot)}{t}
+  \longrightarrow
+  \partial_\theta\phi
+  \qquad\text{in }W^{\beta,2}([-\tau,0];E),
+\]
+while
+\[
+  \frac{h_U(t)-x}{t}
+  =
+  \frac{e^{tC}x-x}{t}
+  \longrightarrow
+  Cx
+  \qquad\text{in }E.
+\]
+Hence,
+\[
+  \frac{S_{\beta,C}(t)U-U}{t}
+  \longrightarrow
+  \binom{Cx}{\partial_\theta\phi}
+  \qquad\text{in }\mathfrak H_\beta^{\mathrm c}.
+\]
+Thus, \(U\in D(A)\) and \(AU=L_{\beta,C}U\).
+
+For the converse inclusion we argue through the resolvent, which avoids any
+appeal to a translation-semigroup characterization. Note first that the second
+component of \(S_{\beta,C}\) is not a translation semigroup on
+\(W^{\beta,2}([-\tau,0];E)\): the interval \([-\tau,0]\) is not
+translation-invariant, and the values entering from the right endpoint are
+\(e^{(t+\theta)C}x\), so the memory component is coupled to the present
+component through the boundary. We instead solve the resolvent equation
+explicitly. Fix \(\lambda>\max\{\|C\|,\omega_\beta\}\), where \(\omega_\beta\)
+is the growth bound of \((S_{\beta,C}(t))_{t\ge0}\), and let
+\(F=(y,\psi)\in\mathfrak H_\beta^{\mathrm c}\), so that the compatibility
+condition gives \(\psi(0)=y\). We look for \(U=(x,\phi)\in D(L_{\beta,C})\) with
+\((\lambda-L_{\beta,C})U=F\), that is,
+\[
+  (\lambda-C)x=y,
+  \qquad
+  \lambda\phi-\partial_\theta\phi=\psi .
+\]
+Since \(C\) is bounded and \(\lambda>\|C\|\), the first equation has the unique
+solution \(x=(\lambda-C)^{-1}y\). The first-order linear equation in the second
+component, together with the compatibility \(\phi(0)=x\), has the unique
+solution
+\[
+  \phi(\theta)
+  =
+  e^{\lambda\theta}x
+  +
+  \int_\theta^0 e^{\lambda(\theta-r)}\psi(r)\,dr,
+  \qquad \theta\in[-\tau,0].
+\]
+This \(\phi\) satisfies \(\phi(0)=x\) and \(\partial_\theta\phi=\lambda\phi-\psi\in
+W^{\beta,2}([-\tau,0];E)\), hence \(\phi\in W^{\beta+1,2}([-\tau,0];E)\).
+Evaluating the second equation at \(\theta=0\) and using \(\psi(0)=y\) and
+\((\lambda-C)x=y\) gives
+\[
+  \partial_\theta\phi(0)
+  =
+  \lambda\phi(0)-\psi(0)
+  =
+  \lambda x-y
+  =
+  Cx ,
+\]
+so \(U=(x,\phi)\in D(L_{\beta,C})\). Therefore \(\lambda-L_{\beta,C}\) is a
+bijection from \(D(L_{\beta,C})\) onto \(\mathfrak H_\beta^{\mathrm c}\), that
+is, \(\lambda\in\rho(L_{\beta,C})\). Since \(A\) generates a \(C_0\)-semigroup,
+\(\lambda\) also lies in \(\rho(A)\). From \(L_{\beta,C}\subset A\) we have
+\(\lambda-L_{\beta,C}\subset\lambda-A\); two bijections one of which extends the
+other must coincide, so \(D(A)=D(L_{\beta,C})\) and \(A=L_{\beta,C}\).
+\end{proof}
+
+\subsection{Recurrent Coefficients and Lifted Dynamics}
+
+We now define the recurrent coefficients. The construction is
+kept close to a continuous-time recurrent-neural-network architecture: the
+drift depends on the present hidden state, on a delayed reading of its memory,
+and on information received from neighboring nodes.
+
+Let \(\sigma:E\to E\) be a globally Lipschitz and bounded \textbf{activation map}. Thus,
+there exist constants \(L_\sigma,M_\sigma<\infty\) such that
+\[
+  \|\sigma(x)-\sigma(y)\|_E
+  \le
+  L_\sigma\|x-y\|_E,
+  \qquad
+  \|\sigma(x)\|_E\le M_\sigma,
+  \qquad x,y\in E.
+\]
+Let $W_0:I\to\mathcal S_\infty(E)$ and $W_1:I\to\mathcal S_\infty(E)$ be measurable families of bounded linear operators. The operator \(W_0(\alpha)\)
+acts on the present activated state and \(W_1(\alpha)\) acts on the delayed
+activated readout of label \(\alpha\).
+
+Let $b:I\times[0,T]\to E$ be a measurable \textbf{bias field}. Define the \textbf{local recurrent drift} $B:I\times[0,T]\times\mathfrak H_\beta^{\mathrm c}\to E$ by
+\[
+  B(\alpha,t,U)
+  :=
+  W_0(\alpha)\sigma(\pi_0(U))
+  +
+  W_1(\alpha)\sigma(\pi_{-\tau}(U))
+  +
+  b(\alpha,t).
+\]
+Let $\Gamma:I\times I\to\mathcal S_\infty(E)$ be a measurable family of bounded linear operators. Define the \textbf{interaction
+drift} $G:I\times I\times\mathfrak H_\beta^{\mathrm c}\times\mathfrak H_\beta^{\mathrm c}\to E$ by
+\[
+  G(\alpha,\zeta,U,V)
+  :=
+  \Gamma(\alpha,\zeta)
+  \left(
+    \sigma(\pi_0(V))
+    -
+    \sigma(\pi_0(U))
+  \right).
+\]
+Finally, let \(U\) be a separable Hilbert noise space, let
+\(Q:U\to U\) be a non-negative self-adjoint operator, and set
+\(U_0:=Q^{1/2}(U)\) for the associated Cameron--Martin space. As in Chapter~2,
+we write \(L_2^{0,Q}(U_0,E):=L_2(U_0,E)\) for the space of Hilbert--Schmidt
+operators from \(U_0\) to \(E\); the trace-class case is the classical special
+case, while the generalized \(Q\)-Wiener construction of Chapter~1 covers
+non-trace-class \(Q\) as well. Let
+\[
+  \Sigma:I\times[0,T]\times\mathfrak H_\beta^{\mathrm c}\to L_2^{0,Q}(U_0,E)
+\]
+be a measurable \textbf{noise coefficient}.
+
+
+The coefficient \(B\) describes the part of the model that updates each unit
+using its own state. The term \(W_0(\alpha)\sigma(\pi_0(U))\) describes how the
+current value of the hidden state influences its own evolution, while
+\(W_1(\alpha)\sigma(\pi_{-\tau}(U))\) describes how a past value of the hidden
+state still affects the present dynamics. The coefficient \(G\) describes an
+interaction between different units: node \(\alpha\) is moved toward the
+activated current states received from neighboring labels \(\zeta\), with
+directed weight operator \(\Gamma(\alpha,\zeta)\).
+
+To write the stochastic evolution equation on the delay phase space, we lift
+the \(E\)-valued coefficients to \(\mathfrak H_\beta^{\mathrm c}\). Note that there is
+a bounded linear present-coordinate injection
+\[
+  \mathfrak J_\beta^{\mathrm c}:E\to\mathfrak H_\beta^{\mathrm c}
+\]
+such that \(\pi_0\mathfrak J_\beta^{\mathrm c}x=x\) for every \(x\in E\), simply given by $ \mathfrak J_\beta^{\mathrm c}x
+  :=
+  (x,\theta\mapsto x)$. Indeed, the constant history \(\theta\mapsto x\) belongs to
+\(W^{\beta,2}([-\tau,0];E)\), satisfies the compatibility condition
+\(\phi(0)=x\), and depends linearly and continuously on \(x\). We lift all of
+the previously-defined maps using this injection. More precisely,
+\(\mathbf B:I\times[0,T]\times\mathfrak H_\beta^{\mathrm c}\to\mathfrak H_\beta^{\mathrm c}\) with
+\[
+  \mathbf B(\alpha,t,U):=\mathfrak J_\beta^{\mathrm c} B(\alpha,t,U),
+\]
+as well as $\mathbf G:I\times I\times\mathfrak H_\beta^{\mathrm c}\times\mathfrak H_\beta^{\mathrm c}
+  \to\mathfrak H_\beta^{\mathrm c}$ with
+\[
+  \mathbf G(\alpha,\zeta,U,V):=\mathfrak J_\beta^{\mathrm c} G(\alpha,\zeta,U,V),
+\]
+and finally $\mathbf\Sigma:I\times[0,T]\times\mathfrak H_\beta^{\mathrm c}
+  \to L_2^{0,Q}(U_0,\mathfrak H_\beta^{\mathrm c})$ with
+\[
+  \bigl[\mathbf\Sigma(\alpha,t,U)\bigr]z
+  :=
+  \mathfrak J_\beta^{\mathrm c}\bigl([\Sigma(\alpha,t,U)]z\bigr),
+  \qquad z\in U_0.
+\]
+Thus, \(\mathbf B\), \(\mathbf G\), and \(\mathbf\Sigma\) are the lifted
+coefficients to which the abstract Hilbert-space theorem will be applied.
+
+\begin{rmk}[The lifted memory is a running window, not the exact history]
+\label{rmk:smeared-memory}
+The injection \(\mathfrak J_\beta^{\mathrm c}\) is the price of working on the
+compatible space. Any bounded map \(\mathfrak J:E\to\mathfrak H_\beta^{\mathrm c}\)
+with \(\pi_0\mathfrak J=I_E\) must satisfy \([\mathfrak Jx]_2(0)=x\), so for
+\(x\neq0\) it injects a nonzero value into the memory component; the
+delay-correct forcing \((x,0)\), which would leave the history untouched, is
+excluded precisely by the compatibility condition that defines
+\(\mathfrak H_\beta^{\mathrm c}\). The consequence for the dynamics is concrete.
+Write \(h(t):=\pi_0U(t)\) for the present trajectory of a mild solution. A
+direct computation with \(S_{\beta,C}\) and the constant-history lift shows that
+the memory component of the solution is, for \(t+\theta\ge0\),
+\[
+  [U(t)]_2(\theta)
+  =
+  h(t+\theta)
+  +\int_{t+\theta}^{t}\bigl[\text{drift}\bigr](r)\,dr
+  +\int_{t+\theta}^{t}\bigl[\text{noise}\bigr](r)\,dW^Q(r),
+\]
+where \([\text{drift}]\) collects the local and interaction drift and
+\([\text{noise}]\) is the diffusion coefficient. In particular, for
+\(t\ge\tau\),
+\[
+  \pi_{-\tau}U(t)
+  =
+  h(t-\tau)
+  +\int_{t-\tau}^{t}\bigl[\text{drift}\bigr](r)\,dr
+  +\int_{t-\tau}^{t}\bigl[\text{noise}\bigr](r)\,dW^Q(r),
+\]
+so the delayed readout carries the entire last-\(\tau\) window of accumulated
+drift and noise on top of the exact past value \(h(t-\tau)\). The construction
+is therefore not a functional differential equation with a sharp point delay; it
+is a well-posed Hilbert-space SPDE whose memory variable is a smeared,
+running-window record of the recent past. We keep the term
+\(W_1(\alpha)\sigma(\pi_{-\tau}U)\) for its modeling role, a delayed feedback
+channel, but read \(\pi_{-\tau}U(t)\) as this averaged memory rather than as
+\(h(t-\tau)\). All well-posedness and mean-field statements below concern the
+lifted system and do not depend on this reading; only the interpretation does.
+\end{rmk}
+
+Let \(A^N=(A_{ij}^N)_{i,j=1}^N\) be a non-negative adjacency matrix,  $ \eta_{A^N}=(\eta_{A^N}^{\alpha})_{\alpha\in I}$ be the associated DGM, and $\eta=(\eta^\alpha)_{\alpha\in I}$ such that
+\[
+  d_\infty(\eta_{A^N},\eta)\xrightarrow[N\to\infty]{}0.
+\]
+We now explain how the assumptions
+\hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar8]{\textbf{(H$^*$8)}}
+are realized in the present recurrent-delay model by rewriting them as
+\hyperref[RNN1]{\textbf{(RNN1)}}-\hyperref[RNN9]{\textbf{(RNN9)}}. Since we are now
+working in $H=\mathfrak H_\beta^{\mathrm c}$, an abstract state $u\in H$ is now a
+delayed recurrent state $U=(x,\phi)\in\mathfrak H_\beta^{\mathrm c}$, where
+$x\in E$ is the present hidden state and $\phi$ is its compatible memory
+profile. The first eight conditions transcribe
+\hyperref[Hstar1]{\textbf{(H$^*$1)}}-\hyperref[Hstar8]{\textbf{(H$^*$8)}}; the
+ninth records the label-regularity of the recurrent coefficients, which the
+abstract framework of Chapter~2 does not require but the present model does (see
+Section~\ref{subsec:gen-framework}).
+
+\begin{description}
+
+\item[(\textbf{RNN1})\phantomsection\label{RNN1}]
+\textbf{Delay-shift semigroup.}
+The linear part is the compatible delay-shift operator with bounded linear
+drift
+\[
+  L_{\beta,C}:D(L_{\beta,C})\subset H\to H
+\]
+from Definition~\ref{def:delayshiftgen}, where $C\in\calS_\infty(E)$ is fixed.
+By Lemma~\ref{lemma:delayshiftgen}, $L_{\beta,C}$ generates the
+$C_0$-semigroup $(S_{\beta,C}(t))_{t\ge0}$ on $H$. We write
+$S_\beta(t):=S_{\beta,C}(t)$. Every $C_0$-semigroup obeys an exponential growth
+bound (cf. \cite{Pazy1983}{, Thm. 1.2.2} or \cite{EngelNagel2000}{, Prop. I.5.5}),
+so there exist constants $M_\beta\ge1$ and
+$\omega_\beta\in\mathbb R$ such that
+\[
+  \|S_\beta(t)\|_{\calS_\infty(H)}
+  \le M_\beta e^{\omega_\beta t},
+  \qquad t\ge0.
+\]
+
+\item[(\textbf{RNN2})\phantomsection\label{RNN2}]
+\textbf{Drift coefficients.}
+The evaluation maps $\pi_0,\pi_{-\tau}:H\to E$ are bounded linear maps. We fix
+$C_{\mathrm{ev}}<\infty$ such that
+\[
+  \|\pi_0 U\|_E+\|\pi_{-\tau}U\|_E
+  \le C_{\mathrm{ev}}\|U\|_H,
+  \qquad U\in H.
+\]
+Moreover, the present-coordinate injection
+$\mathfrak J_\beta^{\mathrm c}:E\to H$, given by
+$\mathfrak J_\beta^{\mathrm c}x:=(x,\theta\mapsto x)$, is bounded and satisfies
+$\pi_0\mathfrak J_\beta^{\mathrm c}=I_E$. We write
+$C_J:=\|\mathfrak J_\beta^{\mathrm c}\|_{\calS_\infty(E,H)}$.
+
+The activation $\sigma:E\to E$ is globally Lipschitz and bounded: there exist
+constants $L_\sigma,M_\sigma<\infty$ such that, for all $x,y\in E$,
+\[
+  \|\sigma(x)-\sigma(y)\|_E\le L_\sigma\|x-y\|_E,
+  \qquad
+  \|\sigma(x)\|_E\le M_\sigma.
+\]
+The operator fields $W_0,W_1:I\to\calS_\infty(E)$ are measurable and uniformly
+bounded, and the bias field $b:I\times[0,T]\to E$ is measurable and uniformly
+bounded. We assume
+\[
+  M_W:=
+  \sup_{\alpha\in I}
+  \bigl(
+    \|W_0(\alpha)\|_{\calS_\infty(E)}
+    +
+    \|W_1(\alpha)\|_{\calS_\infty(E)}
+  \bigr)
+  <\infty,
+  \qquad
+  M_b:=\sup_{\alpha\in I,\ t\in[0,T]}\|b(\alpha,t)\|_E<\infty.
+\]
+The local recurrent drift $B$ is measurable, uniformly bounded, and globally Lipschitz in $U$, with $ \|B(\alpha,t,U)\|_E
+  \le M_WM_\sigma+M_b$ and $\|B(\alpha,t,U)-B(\alpha,t,V)\|_E
+  \le L_\sigma M_W C_{\mathrm{ev}}\|U-V\|_H$. Consequently, its lifted version
+$\mathbf B(\alpha,t,U):=\mathfrak J_\beta^{\mathrm c}B(\alpha,t,U)$ satisfies
+\[
+  \|\mathbf B(\alpha,t,U)\|_H
+  \le C_J(M_WM_\sigma+M_b),
+\]
+and
+\[
+  \|\mathbf B(\alpha,t,U)-\mathbf B(\alpha,t,V)\|_H
+  \le C_JL_\sigma M_W C_{\mathrm{ev}}\|U-V\|_H.
+\]
+
+Similarly, the interaction operator $\Gamma:I\times I\to\calS_\infty(E)$ is measurable and
+uniformly bounded. Set
+\[
+  M_\Gamma:=
+  \sup_{\alpha,\zeta\in I}
+  \|\Gamma(\alpha,\zeta)\|_{\calS_\infty(E)}
+  <\infty.
+\]
+The interaction drift $G$ is measurable, uniformly bounded, and globally Lipschitz in $(U,V)$,
+with $\|G(\alpha,\zeta,U,V)\|_E
+  \le 2M_\Gamma M_\sigma$ and $\|G(\alpha,\zeta,U_1,V_1)-G(\alpha,\zeta,U_2,V_2)\|_E
+  \le
+  M_\Gamma L_\sigma C_{\mathrm{ev}}
+  \bigl(
+    \|U_1-U_2\|_H+\|V_1-V_2\|_H
+  \bigr)$. Consequently, its lifted version
+$\mathbf G(\alpha,\zeta,U,V):=\mathfrak J_\beta^{\mathrm c}G(\alpha,\zeta,U,V)$
+satisfies
+\[
+  \|\mathbf G(\alpha,\zeta,U,V)\|_H
+  \le 2C_JM_\Gamma M_\sigma,
+\]
+and
+\[
+  \|\mathbf G(\alpha,\zeta,U_1,V_1)-\mathbf G(\alpha,\zeta,U_2,V_2)\|_H
+  \le
+  C_JM_\Gamma L_\sigma C_{\mathrm{ev}}
+  \bigl(
+    \|U_1-U_2\|_H+\|V_1-V_2\|_H
+  \bigr).
+\]
+In particular, the local recurrent drift and the interaction drift are
+uniformly bounded and state-Lipschitz. Together with the label-regularity of
+\hyperref[RNN9]{\textbf{(RNN9)}}, these are the drift inputs required by the
+generalized framework of Section~\ref{subsec:gen-framework}, which extends
+\hyperref[Hstar2]{\textbf{(H$^*$2)}} to a local, label- and time-dependent
+drift together with a two-label interaction kernel.
+
+\item[(\textbf{RNN3})\phantomsection\label{RNN3}]
+\textbf{Noise coefficient.}
+The noise coefficient
+$\Sigma:I\times[0,T]\times H\to L_2^{0,Q}(U_0,E)$ is measurable in
+$(\alpha,t)$, uniformly bounded, and globally Lipschitz in the state variable.
+Thus, there exist constants $B_\Sigma,L_\Sigma<\infty$ such that, for all
+$\alpha\in I$, $t\in[0,T]$, and $U,V\in H$, we have $ \|\Sigma(\alpha,t,U)\|_{L_2^{0,Q}(U_0,E)}
+  \le B_\Sigma$ and $ \|\Sigma(\alpha,t,U)-\Sigma(\alpha,t,V)\|_{L_2^{0,Q}(U_0,E)}
+  \le L_\Sigma\|U-V\|_H$. Hence, the lifted noise coefficient $\mathbf\Sigma$ is measurable, uniformly bounded, and globally Lipschitz
+in $U$, with
+\[
+  \|\mathbf\Sigma(\alpha,t,U)\|_{L_2^{0,Q}(U_0,H)}
+  \le C_JB_\Sigma,
+\]
+and
+\[
+  \|\mathbf\Sigma(\alpha,t,U)-\mathbf\Sigma(\alpha,t,V)\|_{L_2^{0,Q}(U_0,H)}
+  \le C_JL_\Sigma\|U-V\|_H.
+\]
+This is a local, label- and time-dependent noise coefficient. With the
+label-regularity of \hyperref[RNN9]{\textbf{(RNN9)}}, it is the noise input
+required by the generalized framework of Section~\ref{subsec:gen-framework},
+which extends \hyperref[Hstar3]{\textbf{(H$^*$3)}} from a graph-averaged noise
+kernel to such a local coefficient.
+
+\item[(\textbf{RNN4})\phantomsection\label{RNN4}]
+\textbf{Bounded DGM.}
+The limiting DGM $\eta=(\eta^\alpha)_{\alpha\in I}\in\calB(I,\calM_+(I))$ is
+uniformly bounded with
+\[
+  m_\eta:=
+  \sup_{\alpha\in I}\eta^\alpha(I)
+  <\infty.
+\]
+
+\item[(\textbf{RNN5})\phantomsection\label{RNN5}]
+\textbf{Strengthened graph condition.}
+The finite adjacency matrices $A^N=(A_{ij}^N)_{i,j=1}^N$ are non-negative and
+satisfy
+\[
+  \alpha_A
+  :=
+  \sup_{N\ge1}\sup_{1\le i\le N}
+  \frac1N\sum_{j=1}^N (A_{ij}^N)^2
+  <\infty.
+\]
+There is no stochastic adjacency matrix $\hat A^N$ in the present model, and
+therefore no condition involving $\hat\alpha_A$ is imposed here.
+
+\item[(\textbf{RNN6})\phantomsection\label{RNN6}]
+\textbf{Independent initial family and noises on a rich Fubini extension.}
+Let $(I,\mathcal I,\lambda)$ be the label space. There exist a filtered
+probability space $(\Omega,\mathcal F,\mathbb P,(\mathcal F_t)_{t\ge0})$ and a
+rich Fubini extension $(I\times\Omega,\mathcal W,\mathbb Q)$ of
+$(I\times\Omega,\mathcal I\otimes\mathcal F,\lambda\otimes\mathbb P)$ such
+that the following hold.
+
+\begin{enumerate}[label=(\alph*)]
+\item There exists a $\mathcal W$--$\mathcal B(H)$-measurable map $(\alpha,\omega)\longmapsto \bar U_{\alpha,0}(\omega)\in H$  and a measurable family of laws $ I\ni\alpha\longmapsto \bar\mu_{\alpha,0}\in\mathcal P_2(H)$ such that, for $\lambda$-a.e. $\alpha\in I$,
+      $\mathcal L_{\mathbb P}(\bar U_{\alpha,0})=\bar\mu_{\alpha,0}$, and
+      \[
+        \sup_{\alpha\in I}
+        \int_H \|U\|_H^2\,\bar\mu_{\alpha,0}(dU)
+        <\infty.
+      \]
+
+\item There exists a
+      $\mathcal W$--$\mathcal B(C(\mathbb R_+;U_1))$-measurable map
+      \[
+        (\alpha,\omega)\longmapsto
+        W_\alpha^Q(\cdot,\omega)\in C(\mathbb R_+;U_1),
+      \]
+      where $U_1$ is the Hilbert space used in the definition of a generalized
+      $Q$-Wiener process, such that, for $\lambda$-a.e. $\alpha\in I$,
+      $W_\alpha^Q$ is an $(\mathcal F_t)_{t\ge0}$-adapted generalized
+      $Q$-Wiener process.
+
+\item The $H\times C(\mathbb R_+;U_1)$-valued random field
+      $Z_\alpha:=(\bar U_{\alpha,0},W_\alpha^Q)$, $\alpha\in I$, is essentially
+      pairwise independent, and for $\lambda$-a.e. $\alpha\in I$,
+      \[
+        \mathcal L_{\mathbb P}(Z_\alpha)
+        =
+        \bar\mu_{\alpha,0}\otimes\mathbb W^Q,
+      \]
+      where $\mathbb W^Q$ denotes the law on $C(\mathbb R_+;U_1)$ of a
+      generalized $Q$-Wiener process.
+\end{enumerate}
+
+\item[(\textbf{RNN7})\phantomsection\label{RNN7}]
+\textbf{Strengthened particle initial data condition.}
+The finite initial data are $H$-valued random variables
+$U_{i,0}^N$, $i=1,\dots,N$. They satisfy the uniform second-moment bound
+\[
+  \sup_{N\ge1}
+  \frac1N\sum_{i=1}^N
+  \mathbb E\|U_{i,0}^N\|_H^2
+  <\infty,
+\]
+and are coupled with the limiting initial family
+$(\bar U_{\alpha,0})_{\alpha\in I}$ in such a way that
+\[
+  \frac1N\sum_{i=1}^N
+  \mathbb E\|U_{i,0}^N-\bar U_{i/N,0}\|_H^2
+  \xrightarrow[N\to\infty]{ }
+  0.
+\]
+The finite noises $W_i^Q$, $i=1,\dots,N$, are independent generalized
+$Q$-Wiener processes and are independent of the finite initial data.
+
+\item[(\textbf{RNN8})\phantomsection\label{RNN8}]
+\textbf{Initial and DGM label-regularity.}  The initial law family
+$I\ni\alpha\mapsto\bar\mu_{\alpha,0}\in\mathcal P_2(H)$ is label-Lipschitz:
+there exists $L_0\ge0$ such that, for all $\alpha_1,\alpha_2\in I$,
+\[
+  W_2^H(\bar\mu_{\alpha_1,0},\bar\mu_{\alpha_2,0})
+  \le L_0|\alpha_1-\alpha_2|.
+\]
+Here $W_2^H$ denotes the quadratic Wasserstein distance on $\mathcal P_2(H)$.
+The limiting DGM is label-Lipschitz, that is, there exists
+$L_\eta\ge0$ such that, for all $\alpha_1,\alpha_2\in I$,
+\[
+  d_{\mathrm{BL},I}(\eta^{\alpha_1},\eta^{\alpha_2})
+  \le L_\eta|\alpha_1-\alpha_2|.
+\]
+
+\item[(\textbf{RNN9})\phantomsection\label{RNN9}]
+\textbf{Coefficient label-regularity.}
+The label-dependent recurrent coefficients are Lipschitz in the label, and the
+interaction operator is Lipschitz in both label arguments. There exist
+constants $L_W,L_b,L_\Gamma,L_{\Sigma,\mathrm{lab}}\ge0$ such that, for all
+$\alpha_1,\alpha_2,\zeta_1,\zeta_2\in I$, $t\in[0,T]$, and $U\in H$,
+\[
+  \|W_k(\alpha_1)-W_k(\alpha_2)\|_{\calS_\infty(E)}
+  \le L_W|\alpha_1-\alpha_2|\quad(k=0,1),
+  \qquad
+  \|b(\alpha_1,t)-b(\alpha_2,t)\|_E
+  \le L_b|\alpha_1-\alpha_2|,
+\]
+\[
+  \|\Gamma(\alpha_1,\zeta_1)-\Gamma(\alpha_2,\zeta_2)\|_{\calS_\infty(E)}
+  \le L_\Gamma\bigl(|\alpha_1-\alpha_2|+|\zeta_1-\zeta_2|\bigr),
+  \qquad
+  \|\Sigma(\alpha_1,t,U)-\Sigma(\alpha_2,t,U)\|_{L_2^{0,Q}(U_0,E)}
+  \le L_{\Sigma,\mathrm{lab}}|\alpha_1-\alpha_2|.
+\]
+Without some such condition the limiting laws need not depend continuously on
+the label, and the mean-field statements below fail; see the remark after
+Theorem~\ref{thm:gen-framework}.
+
+\end{description}
+
+
+
+
+\subsection{Finite-Particle and Limiting Recurrent Neural Delay Dynamics}
+
+For \(N\in\mathbb N\), consider a directed network with adjacency matrix
+\(A^N=(A_{ij}^N)_{i,j=1}^N\). The lifted state of node \(i\) at time \(t\) is $ U_i^N(t)\in\mathfrak{H}_\beta^c$. The present hidden state is $ h_i^N(t):=\pi_0U_i^N(t)\in E$.
+
+\begin{defn}[Mild Solution of the Finite, Delayed RNN System]
+A family of adapted continuous processes
+\[
+  U_i^N:[0,T]\times\Omega\to\mathfrak{H}_\beta^c,
+  \qquad i=1,\dots,N,
+\]
+is a \textbf{mild solution of the finite delayed RNN system} if, for every
+\(i=1,\dots,N\) and every \(t\in[0,T]\), one has almost surely
+\[
+\begin{aligned}
+U_i^N(t)
+={}&
+S_\beta(t)U_{i,0}^N
++
+\int_0^t
+S_\beta(t-r)\mathbf B(i/N,r,U_i^N(r))\,dr
+\\
+&+
+\int_0^t
+S_\beta(t-r)
+\frac1N\sum_{j=1}^N
+A_{ij}^N
+\mathbf G(i/N,j/N,U_i^N(r),U_j^N(r))\,dr
+\\
+&+
+\int_0^t
+S_\beta(t-r)
+\mathbf\Sigma(i/N,r,U_i^N(r))\,dW_i^Q(r).
+\end{aligned}
+\]
+\end{defn}
+
+Applying \(\pi_0\) formally to the mild equation gives the \textbf{recurrent
+hidden-state dynamics}
+\[
+\begin{aligned}
+dh_i^N(t)
+={}&
+ C h_i^N(t)\,dt
++
+B(i/N,t,U_i^N(t))\,dt
+\\
+&+
+\frac1N\sum_{j=1}^N
+A_{ij}^N
+G(i/N,j/N,U_i^N(t),U_j^N(t))\,dt
++
+\Sigma(i/N,t,U_i^N(t))\,dW_i^Q(t).
+\end{aligned}
+\]
+Using the concrete form of \(B\) and \(G\), this becomes
+\[
+\begin{aligned}
+dh_i^N(t)
+={}&
+C h_i^N(t)\,dt
++
+W_0(i/N)\sigma(h_i^N(t))\,dt
++
+W_1(i/N)\sigma(\pi_{-\tau}(U_i^N(t)))\,dt
+\\
+&+
+b(i/N,t)\,dt
++
+\frac1N\sum_{j=1}^N
+A_{ij}^N
+\Gamma(i/N,j/N)
+\left(
+  \sigma(h_j^N(t))-\sigma(h_i^N(t))
+\right)\,dt
+\\
+&+
+\Sigma(i/N,t,U_i^N(t))\,dW_i^Q(t).
+\end{aligned}
+\]
+
+
+
+For each
+\(\alpha\in I\), the limiting delayed RNN state is denoted by $\bar U_\alpha(t)\in\mathfrak{H}_\beta^c$ for $t \in [0,T]$. Its present hidden state is $\bar h_\alpha(t):=\pi_0\bar U_\alpha(t)\in E$. Let $\mu_\alpha:=\mathcal L(\bar U_\alpha)$ on $C([0,T];\mathfrak{H}_\beta^c)$ and let $\mu_{\alpha,t}:=\mathcal L(\bar U_\alpha(t))$ on $\mathfrak{H}_\beta^c$.
+
+
+
+
+\begin{defn}[RNN Independent Process]
+\label{def:rnn-indep-process}
+Let $\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty$ (with $H=\mathfrak H_\beta^{\mathrm c}$). For each \(\alpha\in I\), define the effective RNN drift
+\[
+  \mathbf b_\mu^\alpha(t,U)
+  :=
+  \mathbf B(\alpha,t,U)
+  +
+  \int_I
+  \int_{\mathfrak H_\beta^{\mathrm c}}
+  \mathbf G(\alpha,\zeta,U,V)\,
+  \mu_{\zeta,t}(dV)\,
+  \eta^\alpha(d\zeta),
+\]
+where $\mu_{\zeta,t}:=(\mathrm{ev}_t)_\#\mu_\zeta$. A family of laws \(\mu=(\mu_\alpha)_{\alpha\in I}\) is called a
+\textbf{law-valued solution of the RNN independent process} if, for every
+\(\alpha\in I\), there exists an adapted continuous mild solution $\bar U_\alpha:[0,T]\times\Omega\to\mathfrak H_\beta^{\mathrm c}$ of
+\[
+\begin{aligned}
+  \bar U_\alpha(t)
+  &=
+  S_\beta(t)\bar U_{\alpha,0}
+  +
+  \int_0^t
+  S_\beta(t-s)\,
+  \mathbf b_\mu^\alpha\bigl(s,\bar U_\alpha(s)\bigr)\,ds
+  \\
+  &\quad
+  +
+  \int_0^t
+  S_\beta(t-s)\,
+  \mathbf\Sigma\bigl(\alpha,s,\bar U_\alpha(s)\bigr)\,
+  dW_\alpha^Q(s),
+  \qquad t\in[0,T],
+\end{aligned}
+\]
+such that $\mu_\alpha
+  =
+  \mathcal L\bigl(\bar U_\alpha(\cdot)\bigr)
+  \in
+  \mathcal P\bigl(C([0,T];\mathfrak H_\beta^{\mathrm c})\bigr)$.
+\end{defn}
+
+The membership $\mu\in\widetilde{\calN}_\infty$ is what makes the inner integral
+well-defined: it requires $\zeta\mapsto\mu_\zeta$ to be measurable and the
+second moments to be uniformly bounded, exactly the conditions under which
+$\zeta\mapsto\mu_{\zeta,t}$ can be integrated against $\eta^\alpha$. This
+matches Definition~\ref{def:indep-process} of Chapter~2, now with
+$H=\mathfrak H_\beta^{\mathrm c}$, the local term $\mathbf B$ added to the
+effective drift, and a local noise $\mathbf\Sigma$ in place of the
+graph-averaged noise kernel.
+
+
+
+In present-coordinate form, the limiting hidden state satisfies the formal
+equation
+\[
+\begin{aligned}
+d\bar h_\alpha(t)
+={}&
+C\bar h_\alpha(t)\,dt
++
+B(\alpha,t,\bar U_\alpha(t))\,dt
+\\
+&+
+\int_I
+\int_{\mathfrak{H}_\beta^c}
+G(\alpha,\zeta,\bar U_\alpha(t),V)\,
+\mu_{\zeta,t}(dV)\,
+\eta^\alpha(d\zeta)\,dt
++
+\Sigma(\alpha,t,\bar U_\alpha(t))\,dW_\alpha^Q(t).
+\end{aligned}
+\]
+Equivalently, using the concrete recurrent coefficients,
+\[
+\begin{aligned}
+d\bar h_\alpha(t)
+={}&
+C\bar h_\alpha(t)\,dt
++
+W_0(\alpha)\sigma(\bar h_\alpha(t))\,dt
++
+W_1(\alpha)\sigma(\pi_{-\tau}(\bar U_\alpha(t)))\,dt
++
+b(\alpha,t)\,dt
+\\
+&+
+\int_I
+\int_{\mathfrak{H}_\beta^c}
+\Gamma(\alpha,\zeta)
+\left(
+  \sigma(\pi_0V)-\sigma(\bar h_\alpha(t))
+\right)
+\mu_{\zeta,t}(dV)\,
+\eta^\alpha(d\zeta)\,dt
+\\
+&+
+\Sigma(\alpha,t,\bar U_\alpha(t))\,dW_\alpha^Q(t).
+\end{aligned}
+\]
+Again, this is interpreted through the lifted mild formulation on
+\(\mathfrak{H}_\beta^c\).
+
+
+\subsection{A Generalized DGM Framework with Local and Label-Dependent Coefficients}
+\label{subsec:gen-framework}
+
+The abstract theorems of Chapter~2 are stated for a single interaction kernel
+\(g:H\times H\to H\) and a graph-averaged noise kernel
+\(h:H\times H\to L_2^{0,Q}\), both independent of the label and of time. The
+recurrent model leaves this setting in three ways. Its drift carries a local
+term \(\mathbf B(\alpha,t,U)\), which is not of graph-interaction form and
+depends on \((\alpha,t)\); its interaction kernel \(\mathbf G(\alpha,\zeta,\cdot)\)
+depends on both labels through \(\Gamma(\alpha,\zeta)\); and its noise
+\(\mathbf\Sigma(\alpha,t,U)\) is local and \((\alpha,t)\)-dependent rather than a
+graph average. None of these is covered by Chapter~2 as written, so the RNN
+results are not literally corollaries of those theorems. We therefore record
+the version of the framework that does cover them. The only genuinely new input
+is the label-regularity; the rest is bookkeeping over the proofs of
+Proposition~\ref{prop:exist-uniq}, Theorem~\ref{prop:label-regularity}, and
+Theorem~\ref{thm:mfl}.
+
+Let \(H\) be a separable Hilbert space and let \(L\) generate a
+\(C_0\)-semigroup \((S(t))_{t\ge0}\) on \(H\) with growth constants
+\((M,\omega)\). Consider data
+\[
+  f:I\times[0,T]\times H\to H,
+  \qquad
+  g:I\times I\times H\times H\to H,
+  \qquad
+  \Sigma:I\times[0,T]\times H\to L_2^{0,Q}(U_0,H),
+\]
+a bounded DGM \(\eta\) with mass bound \(m_\eta\), adjacency matrices satisfying
+the strengthened graph condition, and an initial family as in
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}. We assume the following.
+\begin{enumerate}[label=(G\arabic*)]
+\item \textbf{Uniform bounds and state-Lipschitz continuity.} There are
+constants \(B_f,B_g,B_\Sigma,L_f,L_g,L_\Sigma<\infty\) such that, uniformly in
+the label and time variables,
+\[
+  \|f(\alpha,t,x)\|\le B_f,
+  \quad
+  \|f(\alpha,t,x)-f(\alpha,t,x')\|\le L_f\|x-x'\|,
+\]
+\[
+  \|g(\alpha,\zeta,x,y)\|\le B_g,
+  \quad
+  \|g(\alpha,\zeta,x_1,y_1)-g(\alpha,\zeta,x_2,y_2)\|\le L_g\bigl(\|x_1-x_2\|+\|y_1-y_2\|\bigr),
+\]
+\[
+  \|\Sigma(\alpha,t,x)\|\le B_\Sigma,
+  \quad
+  \|\Sigma(\alpha,t,x)-\Sigma(\alpha,t,x')\|\le L_\Sigma\|x-x'\|.
+\]
+
+\item \textbf{Label and interaction regularity.} There are constants
+\(L_f^{\mathrm{lab}},L_g^{\mathrm{lab}},L_g^{\zeta},L_\Sigma^{\mathrm{lab}}<\infty\)
+such that, uniformly in the remaining variables,
+\[
+  \|f(\alpha_1,t,x)-f(\alpha_2,t,x)\|\le L_f^{\mathrm{lab}}|\alpha_1-\alpha_2|,
+  \qquad
+  \|\Sigma(\alpha_1,t,x)-\Sigma(\alpha_2,t,x)\|\le L_\Sigma^{\mathrm{lab}}|\alpha_1-\alpha_2|,
+\]
+\[
+  \|g(\alpha_1,\zeta,x,y)-g(\alpha_2,\zeta,x,y)\|\le L_g^{\mathrm{lab}}|\alpha_1-\alpha_2|,
+  \qquad
+  \|g(\alpha,\zeta_1,x,y)-g(\alpha,\zeta_2,x,y)\|\le L_g^{\zeta}|\zeta_1-\zeta_2|.
+\]
+
+\item \textbf{DGM and initial regularity.}
+\hyperref[Hstar4]{\textbf{(H$^*$4)}}, \hyperref[Hstar5]{\textbf{(H$^*$5)}} (for
+the single drift graph), \hyperref[Hstar6]{\textbf{(H$^*$6)}},
+\hyperref[Hstar7]{\textbf{(H$^*$7)}}, and
+\hyperref[Hstar8]{\textbf{(H$^*$8)}} hold.
+\end{enumerate}
+
+For \(\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty\), define the
+generalized effective drift and noise
+\[
+  \mathsf b_\mu^\alpha(t,x)
+  :=
+  f(\alpha,t,x)
+  +
+  \int_I\int_H g(\alpha,\zeta,x,y)\,\mu_{\zeta,t}(dy)\,\eta^\alpha(d\zeta),
+  \qquad
+  \mathsf\Sigma^\alpha(t,x):=\Sigma(\alpha,t,x),
+\]
+and call \(\mu\) a law-valued solution of the \textbf{generalized independent
+process} if, for each \(\alpha\in I\), the mild equation with coefficients
+\(\mathsf b_\mu^\alpha,\mathsf\Sigma^\alpha\) and datum \(\bar u_{\alpha,0}\) has
+an adapted solution with law \(\mu_\alpha\).
+
+\begin{thm}[Generalized DGM Mean-Field Limit]
+\label{thm:gen-framework}
+Under \textnormal{(G1)}--\textnormal{(G3)}, the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item There is a unique law-valued solution
+\(\mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty\) of the generalized
+independent process, and for every \(N\) the finite system with drift
+\(f(i/N,t,\cdot)+\frac1N\sum_jA_{ij}^N g(i/N,j/N,\cdot,\cdot)\) and noise
+\(\Sigma(i/N,t,\cdot)\) admits a unique mild solution in
+\(L^2(\Omega;C([0,T];H^N))\).
+\item There is a constant \(C_L<\infty\), depending on
+\(M,\omega,T,B_f,B_g,B_\Sigma,L_f,L_g,L_\Sigma,L_f^{\mathrm{lab}},L_g^{\mathrm{lab}},L_g^{\zeta},L_\Sigma^{\mathrm{lab}},m_\eta,L_0,L_\eta\),
+such that
+\(W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})\le C_L|\alpha_1-\alpha_2|\) for all
+\(t\in[0,T]\) and \(\alpha_1,\alpha_2\in I\).
+\item If \(d_\infty(\eta_{A^N},\eta)\to0\), then
+\(\widehat\mu^N=\frac1N\sum_{i=1}^N\delta_{u_i^N(\cdot)}\Rightarrow\bar\mu=\int_0^1\mu_\alpha\,d\alpha\)
+weakly in probability in \(\calP(C([0,T];H))\).
+\end{enumerate}
+\end{thm}
+
+\begin{pf}
+We indicate the changes to the proofs of Proposition~\ref{prop:exist-uniq},
+Theorem~\ref{prop:label-regularity}, and Theorem~\ref{thm:mfl}. No step is
+structurally new; the local terms add state- and label-Lipschitz contributions
+of the same shape as those already present, and the two-label kernel is handled
+exactly like the single kernel once its \(\zeta\)-Lipschitz bound is in place.
+
+\emph{(i) Well-posedness.} Build the fixed-point map \(F\) on
+\((\widetilde{\calN}_\infty,W_{2,T}^{\widetilde{\calN}_\infty,\infty})\) as in
+Lemma~\ref{lem:admiss}. The local terms \(f\) and \(\Sigma\) do not depend on
+\(\mu\), so they cancel in the difference \(\mathsf b_\mu^\alpha-\mathsf b_\nu^\alpha\)
+and \(\mathsf\Sigma^\alpha-\mathsf\Sigma^\alpha=0\); the contraction estimate is
+therefore driven by the interaction kernel alone, with constant \(C_g m_\eta\)
+and \(C_g:=B_g+L_g\) as in Chapter~2, and \(F\) is a contraction after the usual
+time localization. Boundedness and state-Lipschitz continuity of
+\(\mathsf b_\mu^\alpha\) (constants \(B_f+B_g m_\eta\) and \(L_f+L_g m_\eta\))
+and of \(\mathsf\Sigma^\alpha\) (constants \(B_\Sigma,L_\Sigma\)) give
+well-posedness of the frozen mild equation through the same fixed-point and a
+priori estimates as Theorem~\ref{thm:wp-particle}. The finite system is handled
+identically.
+
+\emph{(ii) Label regularity.} Rerun the coupling of two labels from the proof of
+Theorem~\ref{prop:label-regularity}. With \(\Delta(s)=u_1(s)-u_2(s)\) the coupled
+solutions at labels \(\alpha_1,\alpha_2\), \(\delta=|\alpha_1-\alpha_2|\), and
+\(D_s\) the label modulus
+\(D_s:=\sup_{\alpha_1\ne\alpha_2}W_{2,s}(\mu_{\alpha_1},\mu_{\alpha_2})/|\alpha_1-\alpha_2|\),
+the drift increment \(\mathsf b_\mu^{\alpha_1}(s,u_1)-\mathsf b_\mu^{\alpha_2}(s,u_2)\)
+now splits into four pieces:
+\begin{itemize}
+\item the local part \(f(\alpha_1,s,u_1)-f(\alpha_2,s,u_2)\), bounded by
+\(L_f\|\Delta(s)\|+L_f^{\mathrm{lab}}\delta\);
+\item the state part of the interaction,
+\(\int_I\int(g(\alpha_1,\zeta,u_1,y)-g(\alpha_1,\zeta,u_2,y))\,\mu_{\zeta,s}\,\eta^{\alpha_1}\),
+bounded by \(L_g m_\eta\|\Delta(s)\|\);
+\item the \(\eta\)-difference part
+\(\int_I\int g(\alpha_1,\zeta,u_2,y)\,\mu_{\zeta,s}\,(\eta^{\alpha_1}-\eta^{\alpha_2})\),
+treated by the bounded-Lipschitz metric exactly as in Chapter~2; here the
+\(\zeta\)-Lipschitz bound \(L_g^{\zeta}\) is what places the integrand in
+\(\mathrm{BL}_1(I)\), and the term is bounded by
+\((B_g+L_g^{\zeta}+C_g D_s)\,L_\eta\,\delta\);
+\item the kernel-label part
+\(\int_I\int(g(\alpha_1,\zeta,u_2,y)-g(\alpha_2,\zeta,u_2,y))\,\mu_{\zeta,s}\,\eta^{\alpha_1}\),
+bounded by \(L_g^{\mathrm{lab}}m_\eta\delta\).
+\end{itemize}
+The noise increment \(\Sigma(\alpha_1,s,u_1)-\Sigma(\alpha_2,s,u_2)\) is bounded
+by \(L_\Sigma\|\Delta(s)\|+L_\Sigma^{\mathrm{lab}}\delta\). Substituting these
+into the mild estimate and using the semigroup bound, the Cauchy--Schwarz
+inequality, and the Burkholder--Davis--Gundy inequality reproduces the Volterra
+inequality
+\[
+  D_t^2\le A_0+A_1\int_0^t D_s^2\,ds
+\]
+of Chapter~2. The new label-increment constants
+\(L_f^{\mathrm{lab}},L_g^{\mathrm{lab}},L_g^{\zeta},L_\Sigma^{\mathrm{lab}}\)
+enlarge \(A_0\) only by terms of order \(\delta^2\), while the
+\(\|\Delta(s)\|\)-proportional constants \(L_f,L_\Sigma\) enlarge the Gr\"onwall
+constant inside \(A_1\). The bootstrap on the Picard iterates then gives
+\(C_L=\sqrt{A_0}\,e^{A_1T/2}\), with the stated dependence.
+
+\emph{(iii) Mean-field limit.} The decomposition into \(R_1^N+R_2^N+R_3^N\) of the
+proof of Theorem~\ref{thm:mfl} is unchanged. The coupling term \(R_1^N\) uses
+only state-Lipschitz continuity of the coefficients and the graph convergence
+\(d_\infty(\eta_{A^N},\eta)\to0\); the local terms add state-Lipschitz
+contributions of the same form and are absorbed by Gr\"onwall. The fluctuation
+term \(R_2^N\) uses only the essential pairwise independence of
+\hyperref[Hstar6]{\textbf{(H$^*$6)}}, and is untouched. The Riemann-sum term
+\(R_3^N\) converts \(\frac1N\sum_i f_\Phi(i/N)\) into
+\(\int_0^1 f_\Phi(\alpha)\,d\alpha\) using that
+\(f_\Phi(\alpha)=\int\Phi\,d\mu_\alpha\) is Lipschitz in \(\alpha\), which is
+part (ii). The label-dependence of the local coefficients enters \(R_3^N\) only
+through \(\mu_\alpha\), hence only through (ii), so the argument closes as
+before.
+\end{pf}
+
+\begin{rmk}
+Some label-regularity, as in (G2), cannot be dispensed with. Take \(E=\mathbb R\),
+\(\sigma\equiv1\), \(W_0(\alpha)=\mathbf 1_{\Q}(\alpha)I\), and all remaining
+coefficients and initial data equal to zero. Then (RNN1)--(RNN8) hold, yet the
+limiting laws are \(\mu_\alpha=\delta_{(t\mapsto t\,\mathbf 1_{\Q}(\alpha))}\),
+so \(\alpha\mapsto\mu_\alpha\) jumps on every rational and neither (ii) nor (iii)
+can hold: \(\frac1N\sum_i f(i/N)\to\int_0^1 f\) fails for bounded merely
+measurable \(f\) such as \(\mathbf 1_{\Q}\). Hypothesis (RNN9), the instance of
+(G2) for the recurrent coefficients, rules this out.
+\end{rmk}
+
+
+\subsection{Mean-Field Limits for Recurrent Neural Delay Dynamics}
+
+The recurrent model is the instance of Theorem~\ref{thm:gen-framework} obtained
+by taking \(H=\mathfrak H_\beta^{\mathrm c}\), \(L=L_{\beta,C}\), \(f=\mathbf B\),
+\(g=\mathbf G\), \(\Sigma=\mathbf\Sigma\), and \(\eta\) the limiting DGM.
+Boundedness and state-Lipschitz continuity (G1) are
+\hyperref[RNN2]{\textbf{(RNN2)}}--\hyperref[RNN3]{\textbf{(RNN3)}}. The label and
+interaction regularity (G2) is \hyperref[RNN9]{\textbf{(RNN9)}}: for instance,
+\[
+  \|\mathbf B(\alpha_1,t,U)-\mathbf B(\alpha_2,t,U)\|_H
+  \le C_J\bigl(2L_W M_\sigma+L_b\bigr)|\alpha_1-\alpha_2|,
+  \qquad
+  \|\mathbf G(\alpha_1,\zeta,U,V)-\mathbf G(\alpha_2,\zeta,U,V)\|_H
+  \le 2C_J L_\Gamma M_\sigma|\alpha_1-\alpha_2|,
+\]
+with the \(\zeta\)-increment of \(\mathbf G\) and the label-increment of
+\(\mathbf\Sigma\) estimated in the same way; and (G3) is
+\hyperref[RNN4]{\textbf{(RNN4)}}--\hyperref[RNN8]{\textbf{(RNN8)}}. We read off
+the three resulting statements.
+
+
+\begin{prop}[Well-Posedness of the Delayed RNN Particle System and Limit]
+\label{prop:rnn-delay-wellposed}
+Assume \hyperref[RNN1]{\textbf{(RNN1)}}-\hyperref[RNN9]{\textbf{(RNN9)}}. Then, for every \(N\in\mathbb N\),
+the finite delayed RNN system admits a unique mild solution
+\[
+  (U_1^N,\dots,U_N^N)
+  \in
+  L^2\bigl(\Omega;C([0,T];(\mathfrak H_\beta^c)^N)\bigr).
+\]
+Moreover, there exists a unique law-valued solution
+\[
+  \mu=(\mu_\alpha)_{\alpha\in I}\in\widetilde{\calN}_\infty
+\]
+associated with the limiting independent delayed RNN process.
+\end{prop}
+
+
+Let $\mathcal X_T^{\beta, c}:=C([0,T];\mathfrak H_\beta^c)$ and define the empirical path measure of the finite delayed RNN system
+\[
+  \widehat\mu^N
+  :=
+  \frac1N\sum_{i=1}^N\delta_{U_i^N(\cdot)}
+  \quad\in\mathcal P(\mathcal X_T^{\beta, c}).
+\]
+The averaged limiting path law is
+\[
+  \bar\mu
+  :=
+  \int_0^1\mu_\alpha\,d\alpha
+  \quad\in\mathcal P(\mathcal X_T^{\beta, c}).
+\]
+
+\begin{thm}[Delayed RNN System DGM Mean-Field Limit]
+\label{thm:rnn-delay-mfl}
+Assume  \hyperref[RNN1]{\textbf{(RNN1)}}-\hyperref[RNN9]{\textbf{(RNN9)}}. Let
+\((U_i^N)_{i=1}^N\) be the finite delayed RNN particle system and let
+\(\mu=(\mu_\alpha)_{\alpha\in I}\) be the unique law-valued solution of the
+limiting independent delayed RNN process. If
+\[
+  d_\infty(\eta_{A^N},\eta)\xrightarrow[N\to\infty]{}0,
+\]
+then,
+\[
+  \widehat\mu^N
+  =
+  \frac1N\sum_{i=1}^N\delta_{U_i^N(\cdot)}
+  \quad\Longrightarrow\quad
+  \bar\mu
+  =
+  \int_0^1\mu_\alpha\,d\alpha
+\]
+weakly in probability in \(\mathcal P(\mathcal X_T^{\beta, c})\). Equivalently, for
+every bounded Lipschitz function
+\(\Phi:\mathcal X_T^{\beta, c}\to\mathbb R\),
+\[
+  \left|
+  \int_{\mathcal X_T^{\beta, c}}\Phi(X)\,\widehat\mu^N(dX)
+  -
+  \int_{\mathcal X_T^{\beta, c}}\Phi(X)\,\bar\mu(dX)
+  \right|
+  \xrightarrow{\mathbb P}0.
+\]
+\end{thm}
+
+
+
+
+\begin{cor}[Convergence of Hidden-State Path Laws]
+\label{cor:rnn-hidden-state-convergence}
+Under the assumptions of Theorem~\ref{thm:rnn-delay-mfl},
+\[
+  \frac1N\sum_{i=1}^N\delta_{h_i^N(\cdot)}
+  \quad\Longrightarrow\quad
+  \int_0^1\mathcal L(\bar h_\alpha(\cdot))\,d\alpha
+\]
+weakly in probability in \(\mathcal P(C([0,T];E))\), where
+\(h_i^N(t)=\pi_0U_i^N(t)\) and
+\(\bar h_\alpha(t)=\pi_0\bar U_\alpha(t)\).
+\end{cor}
+
+
+
+For every fixed \(t\in[0,T]\), the fixed-time version of the mean-field
+theorem, the analogue of Corollary~\ref{cor:fixed-time}, gives
+\[
+  \frac1N\sum_{i=1}^N\delta_{U_i^N(t)}
+  \quad\Longrightarrow\quad
+  \int_0^1\mu_{\alpha,t}\,d\alpha
+\]
+weakly in probability in \(\mathcal P(\mathfrak H_\beta^{\mathrm c})\). Applying the
+continuous map \(\pi_0:\mathfrak H_\beta^{\mathrm c}\to E\) yields
+\[
+  \frac1N\sum_{i=1}^N\delta_{h_i^N(t)}
+  \quad\Longrightarrow\quad
+  \int_0^1\mathcal L(\bar h_\alpha(t))\,d\alpha
+\]
+weakly in probability in \(\mathcal P(E)\).
+
+
+Theorem~\ref{thm:rnn-delay-mfl} says that a large heterogeneous directed
+network of recurrent neural delay units admits a macroscopic law-valued
+description. The finite system consists of \(N\) interacting hidden-state
+trajectories, each carrying a running-window memory variable in the sense of
+Remark~\ref{rmk:smeared-memory}. In the limit, the empirical path law of the
+lifted delay states converges to the mixture
+\[
+  \bar\mu=\int_0^1\mu_\alpha\,d\alpha
+\]
+of label-dependent representative recurrent units. The representative unit
+with label \(\alpha\) is not coupled to the other labels through their realized
+sample paths, but through the family of marginal laws
+\((\mu_{\zeta,t})_{\zeta\in I,t\in[0,T]}\) and the DGM
+\(\eta^\alpha(d\zeta)\).
+
+This is the recurrent-neural-network analogue of the DGM mean-field limit of
+Chapter~2. The continuum system retains the directed heterogeneous graph
+structure through \(\eta\), the memory structure through the phase space
+\(\mathfrak H_\beta^{\mathrm c}\), and the recurrent architecture through the
+coefficients \(W_0\), \(W_1\), \(\sigma\), and \(\Gamma\).
+
+\begin{thm}[Label Regularity for the RNN Limit]
+\label{prop:rnn-label-regularity}
+Assume \hyperref[RNN1]{\textbf{(RNN1)}}--\hyperref[RNN9]{\textbf{(RNN9)}}.
+Let $\mu=(\mu_\alpha)_{\alpha\in I}$ be the law-valued solution of the
+RNN independent process. Then there exists a constant
+\[
+  C_L
+  =
+  C_L\bigl(
+    T,\tau,\beta,C,M_\beta,\omega_\beta,
+    L_\sigma,M_\sigma,
+    C_{\mathrm{ev}},C_J,
+    M_W,M_\Gamma,M_b,
+    B_\Sigma,L_\Sigma,
+    m_\eta,L_0,L_\eta,
+    L_W,L_b,L_\Gamma,L_{\Sigma,\mathrm{lab}}
+  \bigr)
+  <\infty
+\]
+such that, for all $\alpha_1,\alpha_2\in I$ and all $t\in[0,T]$,
+\[
+  W_{2,t}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L|\alpha_1-\alpha_2|.
+\]
+In particular,
+\[
+  W_{2,T}(\mu_{\alpha_1},\mu_{\alpha_2})
+  \le
+  C_L|\alpha_1-\alpha_2|,
+  \qquad
+  \alpha_1,\alpha_2\in I.
+\]
+\end{thm}
+Thus, nearby labels have nearby laws of the whole recurrent hidden-state
+history, not merely nearby expected present states. This provides a stability
+statement for large recurrent networks with spatially or structurally varying
+directed interactions.

@@ -1,0 +1,26 @@
+/*
+ * LocalTex design tokens — CSS custom properties.
+ *
+ * M0 ships a single default dark preset applied on :root. Additional
+ * presets (light / sepia / solarized) + accent picker land in M5
+ * (theme/presets.ts will emit the same variable set at runtime).
+ */
+
+:root {
+  --lt-bg: #14161a;
+  --lt-surface: #1b1e24;
+  --lt-surface-2: #23262e;
+  --lt-text: #e6e8ec;
+  --lt-muted: #9aa1ac;
+  --lt-border: #2f333c;
+  --lt-accent: #5b8cff;
+  --lt-accent-hover: #7ba1ff;
+  --lt-editor-bg: #1e2127;
+  --lt-editor-text: #d8dbe2;
+  --lt-gutter: #565c68;
+  --lt-selection: #3a5480;
+  --lt-pdf-bg: #2a2d34;
+  --lt-error: #e5534b;
+  --lt-warning: #d9a441;
+  --lt-success: #4caf7d;
+}

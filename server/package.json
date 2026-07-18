@@ -1,0 +1,19 @@
+{
+  "name": "localtex-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^9.4.0",
+    "@fastify/static": "^9.3.0",
+    "@fastify/websocket": "^11.3.0",
+    "adm-zip": "^0.5.18",
+    "chokidar": "^4.0.3",
+    "fastify": "^5.10.0"
+  }
+}

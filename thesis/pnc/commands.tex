@@ -149,25 +149,25 @@
 % =========================================
 
 \mdfsetup{
-    linewidth = 0.3mm,
-    innertopmargin = 3.5mm,
-    innerbottommargin = 3.5mm,
-    innerleftmargin = 3mm,
-    innerrightmargin = 3mm
+	linewidth = 0.3mm,
+	innertopmargin = 3.5mm,
+	innerbottommargin = 3.5mm,
+	innerleftmargin = 3mm,
+	innerrightmargin = 3mm
 }
 
 \newcommand{\thmboxstyle}[4]{
-    \mdfdefinestyle{#2}{
-        linecolor = #3,
-        backgroundcolor = #4,
-        nobreak = true
-    }
-    \declaretheoremstyle[
-        headfont = \bfseries\color{#3},
-        mdframed = {style = #2},
-        headpunct = {\\[0.4pt]},
-        postheadspace = {0pt},
-    ]{#1}
+	\mdfdefinestyle{#2}{
+		linecolor = #3,
+		backgroundcolor = #4,
+		nobreak = true
+	}
+	\declaretheoremstyle[
+		headfont = \bfseries\color{#3},
+		mdframed = {style = #2},
+		headpunct = {\\[0.4pt]},
+		postheadspace = {0pt},
+	]{#1}
 }
 
 % --- Box Style Definitions ---
@@ -287,4 +287,4 @@
 % Ensure proofs are blue
 \AtBeginEnvironment{proof}{\color{black}}
 \AtBeginEnvironment{pf}{\color{black}}
-\AtBeginEnvironment{pfi}{\color{black}} 
+\AtBeginEnvironment{pfi}{\color{black}}
