@@ -35,6 +35,9 @@ interface FileTreeProps {
    * progress and errors (plan section 12: "Progress/errors via the
    * existing toast pattern"). */
   onToast: (message: string) => void;
+  /** Post-v1 fix: App.tsx drives this pane's width via the tree/editor
+   * splitter (inline style overrides the CSS fallback width). */
+  style?: React.CSSProperties;
 }
 
 const FILE_ICONS: Record<string, string> = {
@@ -76,6 +79,7 @@ export function FileTree({
   onFileSelect,
   onProjectsChanged,
   onToast,
+  style,
 }: FileTreeProps) {
   const [tree, setTree] = useState<TreeNode[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -281,6 +285,7 @@ export function FileTree({
   return (
     <div
       className={dragOver ? 'lt-pane lt-filetree lt-filetree--dragover' : 'lt-pane lt-filetree'}
+      style={style}
       onDragOver={handleDragOver}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}

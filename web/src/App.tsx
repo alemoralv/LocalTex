@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileTree } from './components/FileTree';
-import { EditorPane, type JumpTarget } from './components/EditorPane';
+import { EditorPane, type EditorPaneHandle, type JumpTarget } from './components/EditorPane';
 import { PdfViewer, type HighlightTarget } from './components/PdfViewer';
 import { Toolbar } from './components/Toolbar';
 import { LogPanel } from './components/LogPanel';
 import { SettingsPanel } from './components/SettingsPanel';
+import { Splitter } from './components/Splitter';
 import {
   compile,
   fetchChapters,
@@ -31,6 +32,65 @@ function normalizeFragment(p: string): string {
 interface LastCompile {
   target: CompileTarget;
   path?: string;
+}
+
+// --- Post-v1 fix: resizable panes -----------------------------------------
+// Sizes (tree/PDF pane widths in px, log panel height in px) are owned here
+// (the only place that sees every pane's current size at once, needed to
+// clamp one pane's drag against its neighbors' minimums) and persisted to
+// localStorage -- "instant", not the disk-backed localtex.config.json M5
+// built for the theme (plan's FIX 3 explicitly says config-file persistence
+// is not required here).
+const PANE_SIZES_STORAGE_KEY = 'localtex.paneSizes.v1';
+const SPLITTER_PX = 6;
+const DEFAULT_TREE_WIDTH = 240;
+const DEFAULT_LOG_HEIGHT = 160;
+const MIN_TREE_WIDTH = 160;
+const MIN_EDITOR_WIDTH = 320;
+const MIN_PDF_WIDTH = 280;
+const MIN_LOG_HEIGHT = 80;
+
+interface PaneSizes {
+  treeWidth: number;
+  pdfWidth: number;
+  logHeight: number;
+}
+
+/** Matches the pane's pre-splitter CSS default (45% of the body width) so a
+ * first-ever load (nothing in localStorage yet) looks identical to before
+ * this fix. Falls back to a fixed px value if `window` is unavailable. */
+function defaultPdfWidth(): number {
+  if (typeof window === 'undefined') return 560;
+  return Math.round(window.innerWidth * 0.45);
+}
+
+function clampNum(v: number, lo: number, hi: number): number {
+  return Math.min(Math.max(v, lo), Math.max(lo, hi));
+}
+
+function loadPaneSizes(): PaneSizes {
+  const fallback: PaneSizes = { treeWidth: DEFAULT_TREE_WIDTH, pdfWidth: defaultPdfWidth(), logHeight: DEFAULT_LOG_HEIGHT };
+  try {
+    const raw = localStorage.getItem(PANE_SIZES_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<PaneSizes>;
+    return {
+      treeWidth: Number.isFinite(parsed.treeWidth) ? (parsed.treeWidth as number) : fallback.treeWidth,
+      pdfWidth: Number.isFinite(parsed.pdfWidth) ? (parsed.pdfWidth as number) : fallback.pdfWidth,
+      logHeight: Number.isFinite(parsed.logHeight) ? (parsed.logHeight as number) : fallback.logHeight,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function savePaneSizes(sizes: PaneSizes): void {
+  try {
+    localStorage.setItem(PANE_SIZES_STORAGE_KEY, JSON.stringify(sizes));
+  } catch {
+    // Best-effort -- e.g. localStorage disabled/full. Sizes just won't
+    // survive a reload; nothing else depends on this succeeding.
+  }
 }
 
 // App.tsx owns all compile-related state (this is the M3 "state lives at
@@ -99,6 +159,86 @@ export function App() {
     },
     [],
   );
+
+  // --- Post-v1 fix: resizable panes ----------------------------------------
+  // Imperative handle onto EditorPane, used by handleCompile (FIX 2) to
+  // flush any pending/dirty/errored save before every compile POST.
+  const editorRef = useRef<EditorPaneHandle | null>(null);
+
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const [paneSizes, setPaneSizes] = useState<PaneSizes>(loadPaneSizes);
+  const paneSizesRef = useRef(paneSizes);
+  paneSizesRef.current = paneSizes;
+
+  const handleTreeDrag = useCallback((delta: number) => {
+    setPaneSizes((prev) => {
+      const bodyWidth = bodyRef.current?.clientWidth ?? window.innerWidth;
+      const maxTree = bodyWidth - SPLITTER_PX * 2 - prev.pdfWidth - MIN_EDITOR_WIDTH;
+      const treeWidth = clampNum(prev.treeWidth + delta, MIN_TREE_WIDTH, maxTree);
+      if (treeWidth === prev.treeWidth) return prev;
+      return { ...prev, treeWidth };
+    });
+  }, []);
+
+  const handlePdfDrag = useCallback((delta: number) => {
+    setPaneSizes((prev) => {
+      const bodyWidth = bodyRef.current?.clientWidth ?? window.innerWidth;
+      const maxPdf = bodyWidth - SPLITTER_PX * 2 - prev.treeWidth - MIN_EDITOR_WIDTH;
+      // Dragging this splitter right shrinks the PDF pane (grows the
+      // editor); dragging left grows it -- opposite sign from the tree
+      // splitter, since the PDF pane sits to the *right* of its splitter.
+      const pdfWidth = clampNum(prev.pdfWidth - delta, MIN_PDF_WIDTH, maxPdf);
+      if (pdfWidth === prev.pdfWidth) return prev;
+      return { ...prev, pdfWidth };
+    });
+  }, []);
+
+  const handleLogDrag = useCallback((delta: number) => {
+    setPaneSizes((prev) => {
+      const maxLog = Math.round(window.innerHeight * 0.6);
+      // The splitter sits above the log panel: dragging up (negative delta)
+      // grows it, dragging down shrinks it.
+      const logHeight = clampNum(prev.logHeight - delta, MIN_LOG_HEIGHT, maxLog);
+      if (logHeight === prev.logHeight) return prev;
+      return { ...prev, logHeight };
+    });
+  }, []);
+
+  // Persist on drag end (not on every drag-move -- "instant" persistence
+  // means no debounce/server-round-trip delay, not "write localStorage on
+  // every pixel of movement") and nudge resize-sensitive consumers
+  // (PdfViewer's fit-width re-measurement) via a synthetic window resize.
+  const handleSplitterDragEnd = useCallback(() => {
+    savePaneSizes(paneSizesRef.current);
+    window.dispatchEvent(new Event('resize'));
+  }, []);
+
+  const resetTreeWidth = useCallback(() => {
+    setPaneSizes((prev) => {
+      const next = { ...prev, treeWidth: DEFAULT_TREE_WIDTH };
+      savePaneSizes(next);
+      return next;
+    });
+    window.dispatchEvent(new Event('resize'));
+  }, []);
+
+  const resetPdfWidth = useCallback(() => {
+    setPaneSizes((prev) => {
+      const next = { ...prev, pdfWidth: defaultPdfWidth() };
+      savePaneSizes(next);
+      return next;
+    });
+    window.dispatchEvent(new Event('resize'));
+  }, []);
+
+  const resetLogHeight = useCallback(() => {
+    setPaneSizes((prev) => {
+      const next = { ...prev, logHeight: DEFAULT_LOG_HEIGHT };
+      savePaneSizes(next);
+      return next;
+    });
+    window.dispatchEvent(new Event('resize'));
+  }, []);
 
   /** Maps a SynctexError's backend error code to a short user-facing hint,
    * per plan section 12/M4's acceptance note ("Compile first" / "No sync
@@ -254,30 +394,58 @@ export function App() {
     });
   }, [project, showToast]);
 
+  // Post-v1 fix (FIX 2 -- correctness guarantee): /api/compile builds from
+  // whatever is on DISK. Nothing used to flush the editor's pending/dirty/
+  // failed autosave before that POST, so a compile could (and, per the
+  // diagnosed bug, did) render the PDF from stale content while the editor
+  // showed "Save failed" with no indication the PDF was now wrong. Every
+  // compile path in this app funnels through this one handleCompile
+  // (Toolbar's three render buttons, Recompile) so awaiting
+  // editorRef.current.flushPendingSave() here covers all of them, including
+  // a paste-then-click-compile within the 800ms autosave debounce window --
+  // flushPendingSave cancels that pending debounce and does one fresh save
+  // attempt for the current content before this function's own compile()
+  // call ever fires. (The M6 auto-recompile toggle does NOT go through this
+  // handler -- it's a server-side chokidar watch on disk, see
+  // server/src/lib/autoRecompile.js; it can only ever see what the last
+  // successful PUT /api/file wrote, so there's no separate "stale content"
+  // failure mode to guard there.)
   const handleCompile = useCallback(
     (target: CompileTarget, path?: string) => {
       if (!project || compiling) return;
       setCompileError(null);
-      setCompiling(true); // optimistic; WS compile:start corroborates moments later
-      setLastCompile({ target, path });
-      compile({ project, target, path, main: mainFile ?? undefined, mode })
-        .then((result) => {
-          // WS compile:done/error already updates compiling/pdfUrl/job/
-          // reloadToken/compileError for the happy path; the HTTP response
-          // is the only place diagnostics come from (not on the WS event).
-          setDiagnostics(result.diagnostics);
-          setLastCompileTarget(target);
-          if (!result.ok && result.error) setCompileError(result.error);
-        })
-        .catch((err) => {
-          // Covers HTTP-level failures the WS broadcast might miss (e.g. a
-          // 409 from an overlapping request, or a network error) — belt and
-          // suspenders alongside the WS-driven path above.
+      setCompiling(true); // optimistic; also covers the flush below in the busy indicator
+      void (async () => {
+        const flush = editorRef.current
+          ? await editorRef.current.flushPendingSave()
+          : { ok: true as const };
+        if (!flush.ok) {
           setCompiling(false);
-          setCompileError(err instanceof Error ? err.message : String(err));
-        });
+          showToast(
+            `Save failed (${flush.error ?? 'unknown error'}) — compile aborted so it wouldn't build stale content.`,
+          );
+          return;
+        }
+        setLastCompile({ target, path });
+        compile({ project, target, path, main: mainFile ?? undefined, mode })
+          .then((result) => {
+            // WS compile:done/error already updates compiling/pdfUrl/job/
+            // reloadToken/compileError for the happy path; the HTTP response
+            // is the only place diagnostics come from (not on the WS event).
+            setDiagnostics(result.diagnostics);
+            setLastCompileTarget(target);
+            if (!result.ok && result.error) setCompileError(result.error);
+          })
+          .catch((err) => {
+            // Covers HTTP-level failures the WS broadcast might miss (e.g. a
+            // 409 from an overlapping request, or a network error) — belt
+            // and suspenders alongside the WS-driven path above.
+            setCompiling(false);
+            setCompileError(err instanceof Error ? err.message : String(err));
+          });
+      })();
     },
-    [project, compiling, mainFile, mode],
+    [project, compiling, mainFile, mode, showToast],
   );
 
   const handleRecompile = useCallback(() => {
@@ -293,6 +461,17 @@ export function App() {
     setActiveFile(file);
     setJumpToLine({ line, nonce: Date.now() });
   }, []);
+
+  // Post-v1 fix: surfaces a give-up autosave failure (after EditorPane's own
+  // 2 retries) via the existing toast, since the editor header's status text
+  // alone is easy to miss if focus is elsewhere (e.g. the user already
+  // clicked over to the PDF pane).
+  const handleSaveError = useCallback(
+    (filePath: string, reason: string) => {
+      showToast(`Autosave failed for ${filePath}: ${reason}`);
+    },
+    [showToast],
+  );
 
   // Inverse SyncTeX (PDF -> editor): PdfViewer calls this on a page
   // double-click with the page number, the click position in PDF-point
@@ -397,7 +576,7 @@ export function App() {
         autoRecompileEnabled={autoRecompileEnabled}
         onToggleAutoRecompile={handleToggleAutoRecompile}
       />
-      <div className="lt-body">
+      <div className="lt-body" ref={bodyRef}>
         <FileTree
           projects={projects}
           project={project}
@@ -406,22 +585,53 @@ export function App() {
           onFileSelect={setActiveFile}
           onProjectsChanged={handleProjectsChanged}
           onToast={showToast}
+          style={{ width: paneSizes.treeWidth }}
+        />
+        <Splitter
+          orientation="vertical"
+          ariaLabel="Resize file tree"
+          onDrag={handleTreeDrag}
+          onDragEnd={handleSplitterDragEnd}
+          onReset={resetTreeWidth}
         />
         <EditorPane
+          ref={editorRef}
           project={project}
           filePath={activeFile}
           diagnostics={diagnostics}
           jumpToLine={jumpToLine}
           onCursorChange={handleCursorChange}
+          onSaveError={handleSaveError}
+        />
+        <Splitter
+          orientation="vertical"
+          ariaLabel="Resize PDF preview"
+          onDrag={handlePdfDrag}
+          onDragEnd={handleSplitterDragEnd}
+          onReset={resetPdfWidth}
         />
         <PdfViewer
           pdfUrl={pdfUrl}
           reloadToken={reloadToken}
           onPdfDoubleClick={handlePdfDoubleClick}
           highlightTarget={highlightTarget}
+          style={{ width: paneSizes.pdfWidth }}
         />
       </div>
-      <LogPanel project={project} job={job} diagnostics={diagnostics} onJumpToLine={handleJumpToLine} />
+      <Splitter
+        orientation="horizontal"
+        ariaLabel="Resize log panel"
+        onDrag={handleLogDrag}
+        onDragEnd={handleSplitterDragEnd}
+        onReset={resetLogHeight}
+      />
+      <LogPanel
+        project={project}
+        job={job}
+        diagnostics={diagnostics}
+        onJumpToLine={handleJumpToLine}
+        style={{ height: paneSizes.logHeight }}
+      />
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       {toast ? (
         <div className="lt-toast" key={toast.nonce} role="status" aria-live="polite">

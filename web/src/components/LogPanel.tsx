@@ -24,11 +24,14 @@ export interface LogPanelProps {
   /** Opens `file` in the editor and scrolls CodeMirror to `line` (1-based).
    * Only called for rows that have both a file and a line. */
   onJumpToLine: (file: string, line: number) => void;
+  /** Post-v1 fix: App.tsx drives this panel's height via the log splitter
+   * (inline style overrides the CSS fallback height). */
+  style?: React.CSSProperties;
 }
 
 type Tab = 'errors' | 'warnings' | 'raw';
 
-export function LogPanel({ project, job, diagnostics, onJumpToLine }: LogPanelProps) {
+export function LogPanel({ project, job, diagnostics, onJumpToLine, style }: LogPanelProps) {
   const [tab, setTab] = useState<Tab>('errors');
   const [rawLog, setRawLog] = useState<string | null>(null);
   const [rawJob, setRawJob] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function LogPanel({ project, job, diagnostics, onJumpToLine }: LogPanelPr
   }
 
   return (
-    <div className="lt-logpanel">
+    <div className="lt-logpanel" style={style}>
       <div className="lt-logpanel__tabs">
         <button
           className={tab === 'errors' ? 'lt-logpanel__tab lt-logpanel__tab--active' : 'lt-logpanel__tab'}

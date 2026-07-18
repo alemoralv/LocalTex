@@ -59,6 +59,9 @@ export interface PdfViewerProps {
    * to show nothing. Auto-clears itself ~2s after being set (internally),
    * so the caller doesn't need to null it back out. */
   highlightTarget: HighlightTarget | null;
+  /** Post-v1 fix: App.tsx drives this pane's width via the editor/PDF
+   * splitter (inline style overrides the CSS fallback width). */
+  style?: React.CSSProperties;
 }
 
 const HIGHLIGHT_DURATION_MS = 2000;
@@ -73,10 +76,16 @@ function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v));
 }
 
-export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick, highlightTarget }: PdfViewerProps) {
+export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick, highlightTarget, style }: PdfViewerProps) {
   const [numPages, setNumPages] = useState(0);
   const [pageBaseSize, setPageBaseSize] = useState<{ width: number; height: number } | null>(null);
   const [scale, setScale] = useState(1);
+  // Post-v1 fix: tracks whether the last explicit zoom action was "Fit
+  // width", so dragging a pane splitter (which changes this container's
+  // width) can re-run the same fit computation instead of leaving the PDF
+  // rendered at a now-stale scale. Cleared by any manual zoom in/out so it
+  // never fights a deliberately-chosen zoom level.
+  const [fitMode, setFitMode] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -257,14 +266,37 @@ export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick, highlightTarg
     [numPages, pageStridePx],
   );
 
-  const zoomIn = useCallback(() => setScale((s) => clamp(Math.round((s + SCALE_STEP) * 100) / 100, MIN_SCALE, MAX_SCALE)), []);
-  const zoomOut = useCallback(() => setScale((s) => clamp(Math.round((s - SCALE_STEP) * 100) / 100, MIN_SCALE, MAX_SCALE)), []);
+  const zoomIn = useCallback(() => {
+    setFitMode(false);
+    setScale((s) => clamp(Math.round((s + SCALE_STEP) * 100) / 100, MIN_SCALE, MAX_SCALE));
+  }, []);
+  const zoomOut = useCallback(() => {
+    setFitMode(false);
+    setScale((s) => clamp(Math.round((s - SCALE_STEP) * 100) / 100, MIN_SCALE, MAX_SCALE));
+  }, []);
   const fitWidth = useCallback(() => {
     const el = containerRef.current;
     if (!el || !pageBaseSize) return;
     const available = el.clientWidth - PAGE_PAD_PX * 2 - 4;
     setScale(clamp(available / pageBaseSize.width, MIN_SCALE, MAX_SCALE));
+    setFitMode(true);
   }, [pageBaseSize]);
+
+  // Post-v1 fix: while in "Fit width" mode, re-run the fit computation on
+  // any window resize -- including the synthetic `resize` event App.tsx
+  // dispatches after a splitter drag ends (the pane's actual DOM width has
+  // already changed live during the drag via CSS, but the *scale* used to
+  // rasterize each page's canvas only re-derives from the container's
+  // current clientWidth when this fires; without it, a pane resized while
+  // in fit-width mode would leave the PDF rendered at a now-stale scale).
+  // A plain manual zoom (zoomIn/zoomOut) clears fitMode above, so this never
+  // fights a deliberately chosen zoom level.
+  useEffect(() => {
+    if (!fitMode) return;
+    const onResize = () => fitWidth();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [fitMode, fitWidth]);
 
   const handleDoubleClick = useCallback(
     async (pageNum: number, e: React.MouseEvent<HTMLDivElement>) => {
@@ -353,7 +385,7 @@ export function PdfViewer({ pdfUrl, reloadToken, onPdfDoubleClick, highlightTarg
   const pages = useMemo(() => Array.from({ length: numPages }, (_, i) => i + 1), [numPages]);
 
   return (
-    <div className="lt-pane lt-pdf">
+    <div className="lt-pane lt-pdf" style={style}>
       <div className="lt-pane__header lt-pdf__header">
         <span>PDF Preview</span>
         <div className="lt-pdf__controls">

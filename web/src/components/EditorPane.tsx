@@ -1,13 +1,34 @@
 // Center pane: CodeMirror 6 editor with LaTeX highlighting
-// (codemirror-lang-latex), debounced autosave, and cursor tracking. Cursor
-// position is lifted to App.tsx via `onCursorChange` (M4) so the Toolbar's
-// "Locate in PDF" button / Ctrl+Alt+J shortcut can read the live
-// {file, line, col} for forward SyncTeX without this component needing to
-// know anything about synctex itself.
+// (codemirror-lang-latex), debounced autosave with resilience, and cursor
+// tracking. Cursor position is lifted to App.tsx via `onCursorChange` (M4)
+// so the Toolbar's "Locate in PDF" button / Ctrl+Alt+J shortcut can read the
+// live {file, line, col} for forward SyncTeX without this component needing
+// to know anything about synctex itself.
+//
+// Post-v1 fix (autosave resilience + manual save): the original autosave
+// made exactly one attempt per debounce and, on failure, sat in an 'error'
+// state with no retry, no error detail anywhere, and no way to force a save
+// short of typing another character. Root cause of the user-reported bug: a
+// save that rejected client-side (never reached the server) left stale
+// content on disk, and a subsequent compile built from that stale disk
+// content with no warning. This file now retries failed autosaves (2x,
+// 500ms/1500ms backoff), logs+surfaces the failure reason, adds a Ctrl+S /
+// header "Save" manual trigger, and exposes an imperative `flushPendingSave`
+// (via forwardRef/useImperativeHandle) that App.tsx awaits before every
+// compile POST -- see App.tsx's handleCompile.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import CodeMirror, { EditorView, type Statistics } from '@uiw/react-codemirror';
-import { EditorSelection, type Extension } from '@codemirror/state';
+import { EditorSelection, Prec, type Extension } from '@codemirror/state';
+import { keymap } from '@codemirror/view';
 import { linter, lintGutter, setDiagnostics, type Diagnostic as CmDiagnostic } from '@codemirror/lint';
 import { latex } from 'codemirror-lang-latex';
 import { fetchFile, saveFile, type Diagnostic } from '../lib/api';
@@ -36,6 +57,11 @@ interface EditorPaneProps {
    * in the "Ln N, Col N" header) — lifted to App.tsx for forward SyncTeX
    * (M4), which needs the live cursor position outside this component. */
   onCursorChange?: (pos: { line: number; col: number }) => void;
+  /** Fires once an autosave has exhausted its retries and given up (post-v1
+   * fix). App.tsx wires this to the existing toast mechanism so a save
+   * failure is visible even if the user isn't looking at the editor header's
+   * status text. */
+  onSaveError?: (filePath: string, reason: string) => void;
 }
 
 interface CursorPos {
@@ -45,7 +71,23 @@ interface CursorPos {
 
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 
+/** Imperative handle exposed to App.tsx (post-v1 fix, FIX 2's
+ * compile-flushes-first guarantee). If a save is pending/dirty/in-error,
+ * awaits ONE fresh `saveFile` attempt for the editor's CURRENT content
+ * (deliberately not the retrying autosave chain — a compile-time flush
+ * should fail fast, not sit through up to ~2s of backoff) and resolves
+ * `{ok:false, error}` on failure so the caller can abort the compile rather
+ * than build from stale disk content. Resolves `{ok:true}` immediately for
+ * the trivial "nothing dirty" case. */
+export interface EditorPaneHandle {
+  flushPendingSave: () => Promise<{ ok: boolean; error?: string }>;
+}
+
 const AUTOSAVE_DELAY_MS = 800;
+/** Backoff (ms) before each of the 2 automatic retries following a failed
+ * background autosave. Does not apply to the single-shot `flushPendingSave`
+ * attempt (see above). */
+const AUTOSAVE_RETRY_BACKOFFS_MS = [500, 1500];
 
 // Editor theme (chrome only: background/text/caret/selection/gutters) built
 // from the *active* design tokens (M5) instead of hardcoded hex. Passed as
@@ -115,7 +157,27 @@ const latexExtension = latex({
 // the same lint state automatically.
 const extensions = [latexExtension, linter(() => []), lintGutter()];
 
-export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCursorChange }: EditorPaneProps) {
+/** `performSave`'s low-level result shape — used by both the retrying
+ * background autosave path and the single-shot flush path so error
+ * formatting/logging stays in one place. */
+interface SaveAttemptResult {
+  ok: boolean;
+  error?: string;
+}
+
+async function performSave(project: string, filePath: string, content: string): Promise<SaveAttemptResult> {
+  try {
+    await saveFile(project, filePath, content);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export const EditorPane = forwardRef<EditorPaneHandle, EditorPaneProps>(function EditorPane(
+  { project, filePath, diagnostics, jumpToLine, onCursorChange, onSaveError },
+  ref,
+) {
   const { tokens, resolvedPreset } = useTheme();
   const editorTheme = useMemo(
     () => buildEditorTheme(tokens, PRESET_IS_DARK[resolvedPreset]),
@@ -126,10 +188,17 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [cursor, setCursor] = useState<CursorPos>({ line: 1, col: 1 });
 
   const contentRef = useRef(content);
   contentRef.current = content;
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const filePathRef = useRef(filePath);
+  filePathRef.current = filePath;
+  const saveStateRef = useRef(saveState);
+  saveStateRef.current = saveState;
 
   const viewRef = useRef<EditorView | null>(null);
   const handleCreateEditor = useCallback((view: EditorView) => {
@@ -137,11 +206,150 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
   }, []);
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Backoff timer for a pending automatic retry (distinct from `saveTimer`,
+  // which is the 800ms debounce before the *first* attempt of a given edit).
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bumped on every new save attempt "session" (a scheduled autosave firing,
+  // a manual trigger, or a flush). Any in-flight retry loop checks this
+  // before touching state after an `await`, so a newer attempt always wins
+  // and a superseded one never clobbers fresher state (e.g. flushPendingSave
+  // superseding an autosave retry that's mid-backoff).
+  const saveSeq = useRef(0);
   // (project, filePath) the pending/last-scheduled save targets — kept in a
   // ref so the debounce callback and the flush-on-switch logic always save
   // to the file that was actually edited, not whatever is active by the
   // time the timer fires.
   const saveTarget = useRef<{ project: string; filePath: string } | null>(null);
+
+  /** Background autosave with resilience: on failure, retries automatically
+   * (2x, 500ms/1500ms backoff) before settling into 'error'. Every failure
+   * (including ones that get retried) is logged via console.error so it's
+   * diagnosable even if the user never notices the status text; the final
+   * give-up also calls `onSaveError` (App.tsx's toast). */
+  const runAutosaveWithRetry = useCallback(
+    async (target: { project: string; filePath: string }, text: string) => {
+      const seq = ++saveSeq.current;
+      setSaveState('saving');
+      for (let attempt = 0; ; attempt += 1) {
+        const result = await performSave(target.project, target.filePath, text);
+        if (saveSeq.current !== seq) return; // superseded by a newer attempt/flush
+        if (result.ok) {
+          setSaveState('saved');
+          setSaveError(null);
+          saveTarget.current = null;
+          return;
+        }
+        const reason = result.error ?? 'Unknown error';
+        // eslint-disable-next-line no-console
+        console.error(
+          `[EditorPane] autosave failed for ${target.filePath} (attempt ${attempt + 1}):`,
+          result.error,
+        );
+        if (attempt >= AUTOSAVE_RETRY_BACKOFFS_MS.length) {
+          setSaveState('error');
+          setSaveError(reason);
+          onSaveError?.(target.filePath, reason);
+          return;
+        }
+        setSaveError(reason);
+        await new Promise<void>((resolve) => {
+          retryTimer.current = setTimeout(() => {
+            retryTimer.current = null;
+            resolve();
+          }, AUTOSAVE_RETRY_BACKOFFS_MS[attempt]);
+        });
+        if (saveSeq.current !== seq) return; // superseded while waiting on backoff
+      }
+    },
+    [onSaveError],
+  );
+
+  /** Forces an immediate save attempt for the current content, bypassing
+   * the 800ms debounce (still goes through the retry-with-backoff path, same
+   * as a normal autosave) — the header "Save" button and Ctrl+S both call
+   * this. */
+  const triggerManualSave = useCallback(() => {
+    const proj = projectRef.current;
+    const path = filePathRef.current;
+    if (!proj || !path) return;
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    if (retryTimer.current) {
+      clearTimeout(retryTimer.current);
+      retryTimer.current = null;
+    }
+    saveTarget.current = { project: proj, filePath: path };
+    void runAutosaveWithRetry({ project: proj, filePath: path }, contentRef.current);
+  }, [runAutosaveWithRetry]);
+  const triggerManualSaveRef = useRef(triggerManualSave);
+  triggerManualSaveRef.current = triggerManualSave;
+
+  /** Imperative flush for App.tsx's flush-before-compile guarantee (FIX 2).
+   * A single fresh attempt (not the retry chain) so a compile click fails
+   * fast rather than waiting out ~2s of autosave backoff. */
+  const flushPendingSave = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    const st = saveStateRef.current;
+    const nothingPending = saveTimer.current == null && retryTimer.current == null && (st === 'idle' || st === 'saved');
+    if (nothingPending) return { ok: true };
+
+    const proj = projectRef.current;
+    const path = filePathRef.current;
+    const target = proj && path ? { project: proj, filePath: path } : saveTarget.current;
+    if (!target) return { ok: true }; // nothing open, nothing to flush
+
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    if (retryTimer.current) {
+      clearTimeout(retryTimer.current);
+      retryTimer.current = null;
+    }
+    // Supersede any in-flight autosave retry loop so it bails out on its
+    // next continuation instead of racing this attempt's state updates.
+    saveSeq.current += 1;
+    setSaveState('saving');
+    const result = await performSave(target.project, target.filePath, contentRef.current);
+    if (result.ok) {
+      saveTarget.current = null;
+      setSaveError(null);
+      setSaveState('saved');
+      return { ok: true };
+    }
+    const reason = result.error ?? 'Unknown error';
+    // eslint-disable-next-line no-console
+    console.error(`[EditorPane] flush save failed for ${target.filePath}:`, result.error);
+    setSaveError(reason);
+    setSaveState('error');
+    return { ok: false, error: reason };
+  }, []);
+
+  useImperativeHandle(ref, () => ({ flushPendingSave }), [flushPendingSave]);
+
+  // Ctrl+S / Cmd+S: force an immediate save and prevent the browser's own
+  // "Save Page As" dialog. Wired via a ref indirection (triggerManualSaveRef)
+  // so this extension object is created exactly once and never forces a CM6
+  // reconfigure on every render/keystroke. `Prec.highest` so it wins even if
+  // some other extension also happens to bind Mod-s.
+  const saveKeymapExtension = useMemo(
+    () =>
+      Prec.highest(
+        keymap.of([
+          {
+            key: 'Mod-s',
+            preventDefault: true,
+            run: () => {
+              triggerManualSaveRef.current();
+              return true;
+            },
+          },
+        ]),
+      ),
+    [],
+  );
+  const allExtensions = useMemo(() => [...extensions, saveKeymapExtension], [saveKeymapExtension]);
 
   // Load file content whenever the active file changes; flush any pending
   // autosave for the *previous* file first so a quick file switch never
@@ -150,15 +358,24 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
-      const pending = saveTarget.current;
-      if (pending) {
-        saveFile(pending.project, pending.filePath, contentRef.current).catch(() => {
-          // Best-effort flush; nothing actionable to do if this fails.
-        });
-      }
+    }
+    if (retryTimer.current) {
+      clearTimeout(retryTimer.current);
+      retryTimer.current = null;
+    }
+    saveSeq.current += 1; // supersede any in-flight retry loop for the old file
+    const pending = saveTarget.current;
+    if (pending) {
+      performSave(pending.project, pending.filePath, contentRef.current).then((result) => {
+        if (!result.ok) {
+          // eslint-disable-next-line no-console
+          console.error(`[EditorPane] flush-on-switch save failed for ${pending.filePath}:`, result.error);
+        }
+      });
     }
     saveTarget.current = null;
     setSaveState('idle');
+    setSaveError(null);
     setLoadError(null);
 
     if (!project || !filePath) {
@@ -193,17 +410,18 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
       saveTarget.current = { project, filePath };
       setSaveState('dirty');
       if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (retryTimer.current) {
+        clearTimeout(retryTimer.current);
+        retryTimer.current = null;
+      }
       saveTimer.current = setTimeout(() => {
         const target = saveTarget.current;
         saveTimer.current = null;
         if (!target) return;
-        setSaveState('saving');
-        saveFile(target.project, target.filePath, nextContent)
-          .then(() => setSaveState('saved'))
-          .catch(() => setSaveState('error'));
+        void runAutosaveWithRetry(target, nextContent);
       }, AUTOSAVE_DELAY_MS);
     },
-    [project, filePath],
+    [project, filePath, runAutosaveWithRetry],
   );
 
   const handleChange = useCallback(
@@ -281,6 +499,12 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
     }
   }, [saveState]);
 
+  // Diagnosable failure reason: shown as a title (tooltip) on the status
+  // text, and console.error'd wherever the failure actually happens (see
+  // runAutosaveWithRetry/flushPendingSave above) -- addresses the root cause
+  // (a save that failed with NO error detail anywhere, not even console).
+  const statusTitle = saveState === 'error' && saveError ? `Save failed: ${saveError}` : undefined;
+
   if (!project || !filePath) {
     return (
       <div className="lt-pane lt-editor">
@@ -294,7 +518,17 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
     <div className="lt-pane lt-editor">
       <div className="lt-pane__header lt-editor__header">
         <span className="lt-editor__filename">{filePath}</span>
-        <span className={`lt-editor__status lt-editor__status--${saveState}`}>{statusLabel}</span>
+        <button
+          type="button"
+          className="lt-btn lt-btn--sm lt-editor__savebtn"
+          onClick={triggerManualSave}
+          title="Save now (Ctrl+S)"
+        >
+          Save
+        </button>
+        <span className={`lt-editor__status lt-editor__status--${saveState}`} title={statusTitle}>
+          {statusLabel}
+        </span>
         <span className="lt-editor__cursor">
           Ln {cursor.line}, Col {cursor.col}
         </span>
@@ -308,7 +542,7 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
             value={content}
             height="100%"
             theme={editorTheme}
-            extensions={extensions}
+            extensions={allExtensions}
             onChange={handleChange}
             onStatistics={handleStatistics}
             onCreateEditor={handleCreateEditor}
@@ -317,4 +551,4 @@ export function EditorPane({ project, filePath, diagnostics, jumpToLine, onCurso
       </div>
     </div>
   );
-}
+});

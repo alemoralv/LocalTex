@@ -193,6 +193,34 @@ body {
   min-height: 0;
 }
 
+/* --- Resizable pane splitters (post-v1 fix) --------------------------
+ * ~6px hit area, hand-rolled (pointer events, no dependency). Idle state
+ * uses --lt-border (barely visible, matches the existing pane dividers);
+ * hover/active switch to --lt-accent so the draggable affordance is obvious
+ * without the panel needing a permanent visible seam. */
+
+.lt-splitter {
+  flex-shrink: 0;
+  background: var(--lt-border);
+  touch-action: none;
+  transition: background-color 0.1s ease;
+}
+
+.lt-splitter--vertical {
+  width: 6px;
+  cursor: col-resize;
+}
+
+.lt-splitter--horizontal {
+  height: 6px;
+  cursor: row-resize;
+}
+
+.lt-splitter:hover,
+.lt-splitter--active {
+  background: var(--lt-accent);
+}
+
 .lt-pane {
   overflow: auto;
   min-width: 0;
@@ -358,11 +386,16 @@ body {
   white-space: nowrap;
 }
 
+.lt-editor__savebtn {
+  flex-shrink: 0;
+}
+
 .lt-editor__status {
   font-size: 11px;
   text-transform: none;
   letter-spacing: normal;
   color: var(--lt-muted);
+  cursor: default;
 }
 
 .lt-editor__status--saved {
